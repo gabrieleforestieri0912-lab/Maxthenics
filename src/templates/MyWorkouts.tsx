@@ -64,11 +64,9 @@ const MyWorkouts: React.FC = () => {
   useEffect(() => {
     const local: SavedProgram[] = safeJsonParse(localStorage.getItem("maxthenicsPrograms"), []);
 
-    const token = localStorage.getItem("token");
-    if (token) {
-      fetch("/api/programs/user", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+    // Sessione via cookie httpOnly: basta sapere se l'utente è autenticato
+    if (user) {
+      fetch("/api/programs/user", { credentials: "include" })
         .then((res) => (res.ok ? res.json() : []))
         .then((serverPrograms: any[]) => {
           const server: SavedProgram[] = serverPrograms.map((p: any) => ({
@@ -110,7 +108,7 @@ const MyWorkouts: React.FC = () => {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (local.length) setPrograms(local);
     }
-  }, [locale]);
+  }, [locale, user]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -153,14 +151,14 @@ const MyWorkouts: React.FC = () => {
 
   const handleDelete = async (id: string, index: number) => {
     if (window.confirm(t("Eliminare definitivamente questo programma?", "Permanently delete this program?"))) {
-      const token = localStorage.getItem("token");
-      if (token) {
+      if (user) {
         try {
           const res = await fetch(`/api/programs/user?id=${id}`, {
             method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
           });
-          if (!res.ok) {
+          // 404: programma solo locale, mai sincronizzato -> si elimina comunque
+          if (!res.ok && res.status !== 404) {
             addNotification(t("Eliminazione sul server non riuscita.", "Server deletion failed."), "error");
             return;
           }
@@ -430,7 +428,7 @@ const MyWorkouts: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("Cerca per nome, focus, obiettivi...", "Search by name, focus, goals...")}
                   aria-label={t("Cerca programmi", "Search programs")}
-                  className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950/60 pl-11 pr-4 py-3 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500/30 transition-colors"
+                  className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950/60 pl-11 pr-4 py-3 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500/30 transition-colors"
                 />
                 {searchQuery && (
                   <button

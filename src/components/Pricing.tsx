@@ -6,6 +6,7 @@ import { Check, Zap, Star, ShieldCheck, Dumbbell } from 'lucide-react';
 import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 import { subscriptionPlans, SubscriptionPlan } from '../config/plans';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 // Mapping icon names to Lucide-react components
 const iconMap: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -64,6 +65,7 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
   const mouseY = useMotionValue(0);
   const [loading, setLoading] = useState(false);
   const { locale, t } = useLanguage();
+  const { user, addNotification } = useAuth();
 
   const features = locale === 'en' ? (plan.featuresEn ?? plan.features) : plan.features;
   const description = locale === 'en' ? (plan.descriptionEn ?? plan.description) : plan.description;
@@ -71,10 +73,8 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
   const cta = locale === 'en' ? (plan.ctaEn ?? plan.cta) : plan.cta;
 
   const handleSubscription = async () => {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      window.location.href = '/login';
+    if (!user) {
+      window.location.href = '/login?redirect=/calisthenics-room';
       return;
     }
 
@@ -86,9 +86,7 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
     setLoading(true);
     try {
       // Get user profile to get ID
-      const profileRes = await fetch('/api/auth/me', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const profileRes = await fetch('/api/auth/me', { credentials: 'include' });
       if (!profileRes.ok) {
         window.location.href = '/login';
         return;
@@ -111,8 +109,8 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
+        credentials: 'include',
         body: JSON.stringify({
           userId,
           priceId: plan.id, // Assuming plan.id is the Stripe Price ID or mapped
@@ -132,11 +130,11 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert(t('Errore durante il checkout: ', 'Checkout error: ') + (data.message || t('Problema sconosciuto', 'Unknown issue')));
+        addNotification(t('Errore durante il checkout: ', 'Checkout error: ') + (data.message || t('Problema sconosciuto', 'Unknown issue')));
       }
     } catch (error) {
       console.error('Errore checkout:', error);
-      alert(t('Si è verificato un errore.', 'An error occurred.'));
+      addNotification(t('Si è verificato un errore.', 'An error occurred.'));
     } finally {
       setLoading(false);
     }

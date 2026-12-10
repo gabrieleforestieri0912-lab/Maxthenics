@@ -8,12 +8,20 @@ import React from 'react';
 import { organizationJsonLd, websiteJsonLd } from '../lib/seo';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Inter } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
+});
+
+// Display: asse "wdth" per titoli larghi (vedi h1/h2 e page-title in globals.css)
+const archivo = Archivo({
+  subsets: ["latin"],
+  display: "swap",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
@@ -84,7 +92,7 @@ if (googleVerification) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${inter.variable} dark`}>
+    <html lang="it" className={`${inter.variable} ${archivo.variable} dark`}>
       <body className={`${inter.className} relative antialiased bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-gray-200`}>
         <StructuredData data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers>

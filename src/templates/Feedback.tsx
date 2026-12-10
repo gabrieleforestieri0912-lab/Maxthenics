@@ -25,7 +25,7 @@ const categories: Category[] = [
 ];
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 px-4 py-3 text-sm text-zinc-900 dark:text-white transition-colors placeholder:text-zinc-700 focus:border-red-500/50 focus:outline-none focus:ring-2 focus:ring-red-500/30";
+  "w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 px-4 py-3 text-sm text-zinc-900 dark:text-white transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-red-500/50 focus:outline-none focus:ring-2 focus:ring-red-500/30";
 
 const Feedback: React.FC = () => {
   const { t } = useLanguage();

@@ -199,7 +199,7 @@ export default function ChatToggle() {
   }, [dragging, setIsChatOpen, corner, setCorner]);
 
   const pathname = usePathname();
-  const authPaths = ['/login', '/register'];
+  const authPaths = ['/login', '/register', '/welcome'];
 
   const isCornerBottom = corner.startsWith("bottom");
   const isCornerRight = corner.endsWith("right");

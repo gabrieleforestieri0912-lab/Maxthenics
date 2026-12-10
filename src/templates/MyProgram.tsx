@@ -66,7 +66,7 @@ interface Program {
 
 const MyProgram: React.FC = () => {
   const navigate = useNavigate();
-  const { addNotification } = useAuth();
+  const { addNotification, user, loading: authLoading } = useAuth();
   const { locale, t } = useLanguage();
   const [program, setProgram] = useState<Program | null>(null);
   const [loading, setLoading] = useState(true);
@@ -113,16 +113,14 @@ const MyProgram: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const token = localStorage.getItem('token');
-        if (!token) {
+        if (authLoading) return;
+        if (!user) {
           setProgram({ weeks: [], weeklyPlan: [], message: "Accedi per visualizzare il tuo programma personalizzato." });
           setLoading(false);
           return;
         }
 
-        const profileResponse = await fetch(`${API_URL}/auth/me`, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        });
+        const profileResponse = await fetch(`${API_URL}/auth/me`, { credentials: 'include' });
 
         if (!profileResponse.ok) {
           if (profileResponse.status === 401 || profileResponse.status === 403) {
@@ -140,9 +138,7 @@ const MyProgram: React.FC = () => {
           return;
         }
 
-        const programResponse = await fetch(`${API_URL}/programs/myprogram`, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        });
+        const programResponse = await fetch(`${API_URL}/programs/myprogram`, { credentials: 'include' });
 
         if (!programResponse.ok) {
           if (programResponse.status === 404) {
@@ -194,7 +190,7 @@ const MyProgram: React.FC = () => {
       }
     };
     fetchProgram();
-  }, [navigate]);
+  }, [navigate, user, authLoading]);
 
   const programMessage = (msg?: string) => {
     if (!msg) return msg;
@@ -220,8 +216,7 @@ const MyProgram: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
+      if (!user) {
         setError(t("Devi effettuare l'accesso per salvare il programma", "You must be logged in to save the program"));
         setLoading(false);
         return;
@@ -229,7 +224,8 @@ const MyProgram: React.FC = () => {
 
       const response = await fetch(`${API_URL}/programs/myprogram`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(editedProgram),
       });
 

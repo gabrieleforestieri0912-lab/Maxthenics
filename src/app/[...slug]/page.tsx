@@ -27,6 +27,7 @@ const STATIC_SLUGS = [
   ["auth", "callback"],
   ["success"],
   ["feedback"],
+  ["welcome"],
 ];
 
 export async function generateStaticParams() {

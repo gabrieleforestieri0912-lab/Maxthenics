@@ -22,6 +22,7 @@ import CalisthenicsRoom from '../templates/CalisthenicsRoom';
 import PrivacyPolicyPage from '../templates/PrivacyPolicy';
 import TermsPage from '../templates/TermsPage';
 import Feedback from '../templates/Feedback';
+import Welcome from '../templates/Welcome';
 
 import Dashboard from '../templates/Dashboard';
 import Success from '../templates/Success';
@@ -30,7 +31,7 @@ import NotFound from '../templates/NotFound';
 const AppContent: React.FC = () => {
   const location = useLocation();
   const isChatPage = location.pathname === '/chat';
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const isAuthPage = ['/login', '/register', '/welcome'].includes(location.pathname);
   const isCartPage = location.pathname === '/cart';
 
   return (
@@ -59,6 +60,7 @@ const AppContent: React.FC = () => {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/feedback" element={<Feedback />} />
+          <Route path="/welcome" element={<Welcome />} />
 
           <Route path="/success" element={<Success />} />
           <Route path="*" element={<NotFound />} />

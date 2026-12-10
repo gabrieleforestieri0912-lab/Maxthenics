@@ -5,7 +5,9 @@
 
 @theme {
   --breakpoint-nav: 1000px;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Display: Archivo allargato. Unico punto "rumoroso" del sistema tipografico. */
+  --font-display: var(--font-archivo), "Archivo", var(--font-sans);
   --z-overlay: 9999;
   --z-modal: 150;
   --spacing-section: 7rem;
@@ -41,9 +43,9 @@
   }
 
   body {
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.5;
-    @apply bg-zinc-100 text-zinc-900 antialiased selection:bg-red-500/30 selection:text-red-200 overflow-x-hidden dark:bg-zinc-950 dark:text-gray-200;
+    @apply bg-zinc-100 text-zinc-900 antialiased selection:bg-red-500/25 selection:text-red-900 overflow-x-hidden dark:bg-zinc-950 dark:text-gray-200 dark:selection:text-red-100;
     
     /* Premium background with subtle depth */
     background-image: 
@@ -56,7 +58,18 @@
   /* Typography reset */
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold tracking-tight text-zinc-900 dark:text-white;
+    font-family: var(--font-display);
     margin: 0;
+  }
+
+  /* Titoli grandi: Archivo largo e pesante, come il lettering stampato sulle sbarre */
+  h1, h2 {
+    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-red-500;
   }
 
   p {
@@ -108,14 +121,6 @@
   @apply min-h-screen pt-24 pb-20 bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-white;
 }
 
-@utility section-padding {
-  @apply py-20 lg:py-24 px-6 lg:px-8;
-}
-
-@utility container-max {
-  @apply max-w-7xl mx-auto;
-}
-
 /* Surfaces */
 @utility card {
   @apply bg-white border border-zinc-200 rounded-2xl dark:bg-zinc-900/30 dark:border-white/10;
@@ -125,7 +130,7 @@
    that intensifies as the pointer moves. Pair with `card-lift` for the
    gradient sheen that fades in on top of the surface. */
 @utility card-hover {
-  @apply transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-1 hover:border-red-500/40 hover:bg-zinc-900/50 hover:shadow-[0_18px_40px_-12px_rgba(220,38,38,0.35)];
+  @apply transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-1 hover:border-red-500/40 hover:bg-white dark:hover:bg-zinc-900/50 hover:shadow-[0_18px_40px_-12px_rgba(220,38,38,0.35)];
 }
 
 /* Gradient sheen overlay. Apply to an absolutely-positioned child of the
@@ -136,6 +141,20 @@
 
 @utility glass-card {
   @apply bg-white/70 backdrop-blur-md border border-zinc-200 hover:border-red-500/30 transition-all duration-300 dark:bg-zinc-900/40 dark:border-white/10;
+}
+
+/* Form */
+@utility input-field {
+  @apply w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 transition-smooth placeholder:text-zinc-400 focus:border-red-500/50 focus:outline-none focus:ring-2 focus:ring-red-500/30 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600;
+}
+
+/* Scelta selezionabile (radio a card): onboarding, form di creazione */
+@utility choice {
+  @apply flex items-start gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-left transition-smooth hover:border-zinc-400 dark:border-white/10 dark:bg-zinc-950/40 dark:hover:border-white/25;
+}
+
+@utility choice-active {
+  @apply border-red-500/60 bg-red-500/[0.06] hover:border-red-500/60 dark:border-red-500/60 dark:bg-red-500/[0.08] dark:hover:border-red-500/60;
 }
 
 @utility hairline {
@@ -185,7 +204,10 @@
 }
 
 @utility page-title {
-  @apply text-3xl md:text-5xl font-bold text-zinc-900 tracking-tight leading-tight dark:text-white;
+  @apply text-3xl md:text-5xl font-extrabold text-zinc-900 leading-[1.05] dark:text-white;
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.03em;
 }
 
 @utility meta-mono {

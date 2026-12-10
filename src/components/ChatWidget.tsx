@@ -125,7 +125,7 @@ const ChatWidgetContent = () => {
     }
   }, [isChatOpen, messages, setMessages]);
 
-  const hiddenPaths = ['/chat', '/login', '/register'];
+  const hiddenPaths = ['/chat', '/login', '/register', '/welcome'];
   const isHidden = hiddenPaths.includes(location.pathname);
 
   const handleSend = async () => {

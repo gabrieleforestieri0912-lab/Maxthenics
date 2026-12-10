@@ -6,6 +6,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getSupabaseBrowser } from "../lib/supabase-browser";
+import { postAuthPath } from "../lib/onboarding";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 
@@ -45,7 +46,7 @@ const AuthCallback: React.FC = () => {
         if (!res.ok) return false;
 
         await fetchCurrentUser();
-        navigate("/", { replace: true });
+        navigate(postAuthPath(session.user?.email, "/dashboard"), { replace: true });
         return true;
       } catch {
         return false;

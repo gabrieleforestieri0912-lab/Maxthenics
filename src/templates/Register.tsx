@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getSupabaseBrowser } from "../lib/supabase-browser";
+import { postAuthPath } from "../lib/onboarding";
 import AuthShell, {
   AuthDivider,
   Field,
@@ -12,8 +13,7 @@ import AuthShell, {
   PasswordInput,
 } from "../components/AuthShell";
 
-const INPUT_CLASS =
-  "w-full rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 px-3 py-2.5 text-sm text-zinc-900 dark:text-white transition-colors placeholder:text-zinc-700 focus:border-red-500/50 focus:outline-none focus:ring-2 focus:ring-red-500/30";
+const INPUT_CLASS = "input-field";
 
 const Register: React.FC = () => {
   const { t } = useLanguage();
@@ -39,7 +39,7 @@ const Register: React.FC = () => {
 
     const success = await register(formData.name, formData.email, formData.password);
     if (success) {
-      navigate("/");
+      navigate(postAuthPath(formData.email, "/dashboard"), { replace: true });
     }
   };
 

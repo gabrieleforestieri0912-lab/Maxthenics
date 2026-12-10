@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { loadPrefs } from "../lib/onboarding";
 import { useLanguage } from "../context/LanguageContext";
 import {
   User,
@@ -506,16 +507,18 @@ const Create: React.FC = () => {
   const [age, setAge] = useState("");
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
-  const [level, setLevel] = useState("principiante");
+  // Precompila con le risposte dell'onboarding (/welcome), se presenti
+  const [prefs] = useState(() => loadPrefs());
+  const [level, setLevel] = useState<string>(prefs?.level ?? "principiante");
   const [experience, setExperience] = useState("0-1");
-  const [daysPerWeek, setDaysPerWeek] = useState(3);
+  const [daysPerWeek, setDaysPerWeek] = useState(prefs?.daysPerWeek ?? 3);
   const [trainingType, setTrainingType] = useState("street-workout");
-  const [equipment, setEquipment] = useState("nessuna");
-  const [focus, setFocus] = useState("ipertrofia");
+  const [equipment, setEquipment] = useState<string>(prefs?.equipment ?? "nessuna");
+  const [focus, setFocus] = useState<string>(prefs?.goal ?? "ipertrofia");
   const [intensity, setIntensity] = useState("media");
   const [sessionDuration, setSessionDuration] = useState("60");
   const [goals, setGoals] = useState("");
-  const [injury, setInjury] = useState("");
+  const [injury, setInjury] = useState(prefs?.injuries ?? "");
   const [bodyFocus, setBodyFocus] = useState<string[]>([]);
 
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -904,7 +907,7 @@ const Create: React.FC = () => {
                       value={field.val}
                       onChange={(e) => field.set(e.target.value)}
                       placeholder={t(field.ph.it, field.ph.en)}
-                      className="w-full bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 rounded-xl px-4 py-3 text-zinc-900 dark:text-white font-bold text-2xl focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/40 transition-all placeholder:text-zinc-700 placeholder:font-normal placeholder:text-sm"
+                      className="w-full bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 rounded-xl px-4 py-3 text-zinc-900 dark:text-white font-bold text-2xl focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/40 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 placeholder:font-normal placeholder:text-sm"
                     />
                   </div>
                 );
@@ -1352,7 +1355,7 @@ const Create: React.FC = () => {
                   onChange={(e) => setGoals(e.target.value)}
                   rows={4}
                   placeholder={t("Es. Sbloccare la Planche, aumentare le trazioni senza aiuto, migliorare la resistenza per un trail di 10km...", "E.g. Unlock the Planche, increase unassisted pull-ups, improve endurance for a 10km trail...")}
-                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/30 transition-all placeholder:text-zinc-700 resize-none"
+                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/30 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none"
                 />
                 <div className="absolute bottom-3 right-3 text-[10px] text-zinc-700">
                   {goals.length > 0 ? `${goals.length} ${t("caratteri", "characters")}` : ""}
@@ -1372,7 +1375,7 @@ const Create: React.FC = () => {
                   onChange={(e) => setInjury(e.target.value)}
                   rows={3}
                   placeholder={t("Descrivi eventuali infortuni, limitazioni fisiche, dolori articolari o patologie che dobbiamo considerare...", "Describe any injuries, physical limitations, joint pain or conditions we should consider...")}
-                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all placeholder:text-zinc-700 resize-none"
+                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none"
                 />
                 {injury && (
                   <div className="absolute top-3 right-3 text-amber-500">

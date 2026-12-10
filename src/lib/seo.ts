@@ -375,6 +375,7 @@ const STATIC_NOINDEX_PATHS = new Set([
   "/auth/callback",
   "/success",
   "/feedback",
+  "/welcome",
 ]);
 
 export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
