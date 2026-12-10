@@ -85,19 +85,6 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
 
     setLoading(true);
     try {
-      // Get user profile to get ID
-      const profileRes = await fetch('/api/auth/me', { credentials: 'include' });
-      if (!profileRes.ok) {
-        window.location.href = '/login';
-        return;
-      }
-      const profile = await profileRes.json();
-      const userId = profile.user?._id;
-
-      if (!userId) {
-        window.location.href = '/login';
-        return;
-      }
 
       // Membership plans are subscriptions
       const isSubscription = ['Free', 'Base', 'Pro', 'Elite'].includes(plan.name);
@@ -112,7 +99,6 @@ function PricingCard({ plan, IconComponent, index }: PricingCardProps) {
         },
         credentials: 'include',
         body: JSON.stringify({
-          userId,
           priceId: plan.id, // Assuming plan.id is the Stripe Price ID or mapped
           tier: plan.name.toLowerCase(),
           cartItems: isSubscription ? undefined : [{

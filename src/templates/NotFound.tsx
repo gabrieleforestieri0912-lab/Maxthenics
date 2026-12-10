@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import Button from "../components/Button";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function NotFound() {
   const { t } = useLanguage();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // true solo nel client dopo l'hydrate, senza setState in un effect
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   return (
     <div className="page-shell relative overflow-hidden flex items-center justify-center px-6">

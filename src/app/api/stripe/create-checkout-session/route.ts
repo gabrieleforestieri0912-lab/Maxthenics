@@ -4,17 +4,19 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { getEnv } from '@/lib/env';
 import { getStripe } from '@/lib/clients';
+import { getUserId } from '@/lib/auth';
 import { getProgramByIdList } from '@/data/programs';
 
 const CLIENT_URL = getEnv().CLIENT_URL;
 
 export async function POST(request: Request) {
+  // Mai fidarsi di un userId dal body: lega cliente Stripe e acquisti all'account
+  const userId = getUserId(request);
   try {
     await dbConnect();
 
-    const { cartItems, userId, tier } = await request.json() as {
+    const { cartItems, tier } = await request.json() as {
       cartItems?: Array<{ id?: string; title?: string; price?: number; image?: string; quantity?: number; level?: string; description?: string }>;
-      userId?: string;
       tier?: string;
     };
 

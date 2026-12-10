@@ -230,7 +230,6 @@ const CalisthenicsRoom: React.FC = () => {
               quantity: 1,
             },
           ],
-          userId: user?.id,
         }),
       });
 

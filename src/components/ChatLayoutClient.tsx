@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import ChatToggle from './ChatToggle';
 import ChatWidget from './ChatWidget';
@@ -19,11 +19,8 @@ function ChatLayoutInner() {
 }
 
 export default function ChatLayoutClient() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // true solo nel client dopo l'hydrate, senza setState in un effect
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   // Prima dell'hydrate (e senza router) non renderizzare nulla
   if (!mounted) return null;

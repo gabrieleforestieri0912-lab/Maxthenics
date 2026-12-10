@@ -2,6 +2,15 @@
 
 Tutte le modifiche rilevanti a Maxthenics. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), date in formato ISO.
 
+## [0.2.2] - 2026-12-10
+
+### Sicurezza
+- Checkout Stripe (`create-checkout-session`, `create-subscription-session`): l'utente ora si legge dal cookie di sessione con `getUserId()`, non più dal body della richiesta. Prima chiunque poteva indicare un altro `userId` e legare il checkout al cliente Stripe e all'account di qualcun altro.
+
+### Corretto
+- Acquisti da Carrello e Calisthenics Room registrati come `guest`: il client inviava `user.id`, che è sempre vuoto. Ora l'account viene riconosciuto dal cookie.
+- Errori di lint in `ChatLayoutClient` e `NotFound` (setState dentro un effect): sostituito con `useSyncExternalStore`.
+
 ## [0.2.1] - 2026-12-10
 
 ### Modificato

@@ -94,7 +94,6 @@ const Cart: React.FC = () => {
         },
         body: JSON.stringify({
           cartItems,
-          userId: user?.id,
         }),
       });
 
