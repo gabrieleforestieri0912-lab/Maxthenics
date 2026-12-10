@@ -2,7 +2,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { loadPrefs } from "../lib/onboarding";
 import { useLanguage } from "../context/LanguageContext";
@@ -44,12 +43,16 @@ import {
   HeartPulse,
   RefreshCw,
   Layers,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
 import { downloadTxt, downloadJson, downloadPdf } from "../lib/exportProgram";
 import type { ProgramForExport } from "../lib/exportProgram";
 import { safeJsonParse } from "../lib/safeJson";
 import SEO from "../components/SEO";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import Button from "../components/Button";
 import type { SavedProgram } from "../types/program";
 
 interface LocalizedText {
@@ -208,16 +211,16 @@ const StepProgress: React.FC<StepProgressProps> = ({ step, setStep }) => {
           key={s.n}
           type="button"
           onClick={() => s.n <= step && setStep(s.n)}
-          className={`flex items-center gap-4 w-full text-left transition-all duration-300 ease-out group ${
+          className={`flex items-center gap-4 w-full text-left transition-smooth group ${
             s.n > step ? "opacity-40 cursor-default" : "cursor-pointer hover:opacity-100"
           }`}
         >
           <div
-            className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm transition-all duration-300 ease-out shrink-0 ${
+            className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm transition-smooth shrink-0 ${
               done
-                ? "bg-red-600 text-white shadow-lg shadow-red-900/30"
+                ? "bg-red-600 text-white"
                 : active
-                ? "bg-red-600/15 border border-red-600/40 text-red-500 scale-110"
+                ? "bg-red-500/10 border border-red-500/40 text-red-500"
                 : "bg-zinc-200 dark:bg-zinc-800/50 border border-zinc-200 dark:border-white/5 text-zinc-600 group-hover:border-zinc-300 dark:group-hover:border-white/10"
             }`}
           >
@@ -225,25 +228,35 @@ const StepProgress: React.FC<StepProgressProps> = ({ step, setStep }) => {
           </div>
           <div className="flex-1 min-w-0">
             <p
-              className={`text-xs font-black uppercase tracking-widest transition-colors ${
+              className={`text-sm font-bold transition-smooth ${
                 done || active ? "text-zinc-900 dark:text-white" : "text-zinc-600"
               }`}
             >
               {t(s.label.it, s.label.en)}
             </p>
-            <div className={`h-0.5 rounded-full mt-2 transition-all duration-500 ${done || active ? "bg-red-600" : "bg-zinc-200 dark:bg-zinc-800"}`}>
+            <div className={`h-0.5 rounded-full mt-2 transition-smooth ${done || active ? "bg-red-600" : "bg-zinc-200 dark:bg-zinc-800"}`}>
               <div className={`h-full rounded-full ${done || active ? "bg-red-600 w-full" : "w-0"}`} />
             </div>
           </div>
-          {active && (
-            <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(220,38,38,0.8)]" />
-          )}
         </button>
       );
     })}
   </div>
   );
 };
+
+/* Intestazione di ogni passo del wizard */
+const StepTitle: React.FC<{ icon: LucideIcon; title: string; description: string }> = ({ icon: Icon, title, description }) => (
+  <div className="flex items-center gap-3 mb-2">
+    <span className="w-10 h-10 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center shrink-0">
+      <Icon className="w-5 h-5" aria-hidden />
+    </span>
+    <div>
+      <h2 className="text-xl font-bold text-zinc-900 dark:text-white">{title}</h2>
+      <p className="text-sm text-zinc-500 mt-0.5">{description}</p>
+    </div>
+  </div>
+);
 
 interface StepHintProps {
   step: number;
@@ -280,7 +293,7 @@ const StepHint: React.FC<StepHintProps> = ({ step }) => {
       <div className="flex items-start gap-3">
         <BrainCircuit className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-red-500 mb-1">{t(hint.title.it, hint.title.en)}</p>
+          <p className="meta-mono text-red-500 mb-1">{t(hint.title.it, hint.title.en)}</p>
           <p className="text-[11px] text-zinc-500 leading-relaxed">{t(hint.body.it, hint.body.en)}</p>
         </div>
       </div>
@@ -331,7 +344,7 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
           return (
             <div
               key={i}
-              className="group bg-white dark:bg-zinc-900/60 backdrop-blur-sm p-5 rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-red-500/25 transition-all duration-300 ease-out hover:bg-zinc-100 dark:hover:bg-zinc-900/80"
+              className="group bg-white dark:bg-zinc-900/60 backdrop-blur-sm p-5 rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-red-500/25 transition-smooth hover:bg-zinc-100 dark:hover:bg-zinc-900/80"
             >
               {/* Header row */}
               <div className="flex justify-between items-start gap-3">
@@ -351,7 +364,7 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="text-base font-black text-zinc-900 dark:text-white truncate">{p.title}</p>
+                  <p className="text-base font-bold text-zinc-900 dark:text-white truncate">{p.title}</p>
                   <p className="text-[11px] text-zinc-500 mt-1">
                     {p.daysPerWeek} {t("giorni/sett", "days/week")} · {p.sessionDuration}min ·&nbsp;
                     {p.goals ? `"${p.goals.length > 60 ? p.goals.slice(0, 60) + "..." : p.goals}"` : t("Senza obiettivi", "No goals")}
@@ -360,14 +373,14 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
                 <div className="flex gap-0.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 ease-out">
                   <button
                     onClick={() => handleEdit(i)}
-                    className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-all duration-300 ease-out"
+                    className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-smooth"
                     title={t("Modifica programma", "Edit program")}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(i)}
-                    className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-red-500 hover:bg-red-600/10 rounded-xl transition-all duration-300 ease-out"
+                    className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-red-500 hover:bg-red-600/10 rounded-xl transition-smooth"
                     title={t("Elimina programma", "Delete program")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -375,7 +388,7 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
                   <div className="relative">
                     <button
                       onClick={() => setOpenExportIdx(openExportIdx === i ? null : i)}
-                      className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all duration-300 ease-out"
+                      className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-smooth"
                       title={t("Esporta", "Export")}
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -386,21 +399,21 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
                         <div className="absolute right-0 top-full mt-1 z-50 w-44 bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl shadow-2xl overflow-hidden">
                           <button
                             onClick={() => handleExport("txt", p)}
-                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
+                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-smooth"
                           >
                             <FileText size={14} className="text-zinc-500" />
                             {t("Esporta TXT", "Export TXT")}
                           </button>
                           <button
                             onClick={() => handleExport("json", p)}
-                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
+                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-smooth"
                           >
                             <FileJson size={14} className="text-zinc-500" />
                             {t("Esporta JSON", "Export JSON")}
                           </button>
                           <button
                             onClick={() => handleExport("pdf", p)}
-                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
+                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-smooth"
                           >
                             <Printer size={14} className="text-zinc-500" />
                             {t("Stampa / PDF", "Print / PDF")}
@@ -468,15 +481,15 @@ const GenerationProgressBar: React.FC<GenerationProgressBarProps> = ({ isGenerat
   return (
     <div className="mt-6 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase tracking-wider text-red-500 flex items-center gap-2">
+        <span className="meta-mono text-red-500 flex items-center gap-2">
           <div className="w-3 h-3 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
           {t("Generazione in corso...", "Generating...")}
         </span>
-        <span className="text-[10px] font-black text-zinc-500">{Math.min(100, Math.round(generationProgress))}%</span>
+        <span className="text-[10px] font-bold text-zinc-500">{Math.min(100, Math.round(generationProgress))}%</span>
       </div>
       <div className="h-2 bg-zinc-200 dark:bg-zinc-900 rounded-full overflow-hidden border border-zinc-200 dark:border-white/5">
         <div
-          className="h-full bg-linear-to-r from-red-600 via-orange-500 to-red-600 rounded-full transition-all duration-500 ease-out shadow-[0_0_20px_rgba(220,38,38,0.4)]"
+          className="h-full bg-linear-to-r from-red-600 to-orange-500 rounded-full transition-all duration-500 ease-out"
           style={{ width: `${Math.min(100, generationProgress)}%` }}
         />
       </div>
@@ -804,15 +817,10 @@ const Create: React.FC = () => {
   if (!authLoading && !user) {
     return (
       <div className="page-shell flex items-center justify-center px-6">
-        <div className="text-center max-w-sm">
-          <h2 className="text-2xl font-black text-zinc-900 dark:text-white mb-3">{t("Accedi per creare", "Log in to create")}</h2>
-          <p className="text-zinc-500 text-sm mb-6">{t("Devi accedere per generare il tuo programma personalizzato.", "You need to log in to generate your custom program.")}</p>
-          <Link
-            to="/login"
-            className="inline-block px-8 py-3 bg-linear-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 ease-out shadow-lg shadow-red-900/30"
-          >
-            {t("Accedi", "Log in")}
-          </Link>
+        <div className="w-full max-w-sm">
+          <EmptyState icon={Lock} title={t("Accedi per creare", "Log in to create")} description={t("Devi accedere per generare il tuo programma personalizzato.", "You need to log in to generate your custom program.")}>
+            <Button to="/login?redirect=/create" className="w-full">{t("Accedi", "Log in")}</Button>
+          </EmptyState>
         </div>
       </div>
     );
@@ -825,15 +833,7 @@ const Create: React.FC = () => {
       case 1:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-900/20">
-                <User className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-zinc-900 dark:text-white">{t("Identità Atletica", "Athletic Identity")}</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">{t("Definisci il tuo profilo per un programma su misura", "Define your profile for a tailored program")}</p>
-              </div>
-            </div>
+            <StepTitle icon={User} title={t("Identità Atletica", "Athletic Identity")} description={t("Definisci il tuo profilo per un programma su misura", "Define your profile for a tailored program")} />
 
             {/* Gender */}
             <div className="space-y-3">
@@ -846,10 +846,10 @@ const Create: React.FC = () => {
                     key={g.val}
                     type="button"
                     onClick={() => setGender(g.val)}
-                    className={`p-3.5 rounded-2xl border transition-all duration-300 ease-out text-center ${
+                    className={`p-3.5 choice text-center ${
                       gender === g.val
-                        ? "bg-red-600/10 border-red-600/40 shadow-[0_0_16px_rgba(220,38,38,0.1)]"
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                        ? "choice-active"
+                        : ""
                     }`}
                   >
                     <p className={`text-[10px] font-bold text-zinc-700 dark:text-zinc-300 leading-tight ${gender === g.val ? "text-zinc-900 dark:text-white" : ""}`}>
@@ -870,7 +870,6 @@ const Create: React.FC = () => {
                   icon: Calendar,
                   unit: { it: "anni", en: "yrs" },
                   ph: { it: "Es. 25", en: "E.g. 25" },
-                  cls: "bg-linear-to-br from-red-600/5 to-orange-600/5",
                   iconCls: "text-red-500",
                 },
                 {
@@ -880,8 +879,7 @@ const Create: React.FC = () => {
                   icon: Scale,
                   unit: { it: "kg", en: "kg" },
                   ph: { it: "Es. 75", en: "E.g. 75" },
-                  cls: "bg-linear-to-br from-blue-600/5 to-red-600/5",
-                  iconCls: "text-blue-400",
+                  iconCls: "text-red-500",
                 },
                 {
                   val: height,
@@ -890,13 +888,12 @@ const Create: React.FC = () => {
                   icon: Ruler,
                   unit: { it: "cm", en: "cm" },
                   ph: { it: "Es. 180", en: "E.g. 180" },
-                  cls: "bg-linear-to-br from-emerald-600/5 to-blue-600/5",
-                  iconCls: "text-emerald-400",
+                  iconCls: "text-red-500",
                 },
               ].map((field) => {
                 const FI = field.icon;
                 return (
-                  <div key={field.label.it} className={`rounded-2xl border border-zinc-200 dark:border-white/5 ${field.cls} p-4`}>
+                  <div key={field.label.it} className="rounded-xl border hairline bg-zinc-50 dark:bg-zinc-950/40 p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <FI className={`w-4 h-4 ${field.iconCls}`} />
                       <span className="meta-mono">{t(field.label.it, field.label.en)}</span>
@@ -907,7 +904,7 @@ const Create: React.FC = () => {
                       value={field.val}
                       onChange={(e) => field.set(e.target.value)}
                       placeholder={t(field.ph.it, field.ph.en)}
-                      className="w-full bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 rounded-xl px-4 py-3 text-zinc-900 dark:text-white font-bold text-2xl focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/40 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 placeholder:font-normal placeholder:text-sm"
+                      className="input-field px-4 py-3 text-2xl font-bold placeholder:text-sm placeholder:font-normal"
                     />
                   </div>
                 );
@@ -932,15 +929,7 @@ const Create: React.FC = () => {
       case 2:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-900/20">
-                <Award className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-zinc-900 dark:text-white">{t("Livello & Esperienza", "Level & Experience")}</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">{t("Scegli il tuo livello: l'IA lo rispeterà in ogni dettaglio", "Choose your level: the AI will respect it in every detail")}</p>
-              </div>
-            </div>
+            <StepTitle icon={Award} title={t("Livello & Esperienza", "Level & Experience")} description={t("Scegli il tuo livello: l'IA lo rispeterà in ogni dettaglio", "Choose your level: the AI will respect it in every detail")} />
 
             {/* Level cards */}
             <div className="space-y-3">
@@ -988,23 +977,18 @@ const Create: React.FC = () => {
                     key={lvl.val}
                     type="button"
                     onClick={() => setLevel(lvl.val)}
-                    className={`p-5 rounded-3xl border-2 transition-all text-left group relative overflow-hidden ${
+                    className={`p-5 choice text-left group relative overflow-hidden ${
                       level === lvl.val
-                        ? `${lvl.style.bg} ${lvl.style.border} ${lvl.style.glow} scale-[1.02]`
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15 hover:bg-zinc-100 dark:hover:bg-zinc-950/60"
+                        ? `choice-active`
+                        : ""
                     }`}
                   >
-                    <div
-                      className={`absolute top-0 right-0 w-32 h-32 rounded-full blur-[60px] -mr-10 -mt-10 transition-all ${
-                        level === lvl.val ? "opacity-40" : "opacity-0"
-                      }`}
-                    />
                     <lvl.icon
                       size={28}
                       className={`mb-3 ${level === lvl.val ? lvl.style.accent : "text-zinc-600"}`}
                       aria-hidden
                     />
-                    <p className={`text-base font-bold mb-0.5 transition-colors ${level === lvl.val ? lvl.style.accent : "text-zinc-900 dark:text-white"}`}>
+                    <p className={`text-base font-bold mb-0.5 transition-smooth ${level === lvl.val ? lvl.style.accent : "text-zinc-900 dark:text-white"}`}>
                       {t(lvl.title.it, lvl.title.en)}
                     </p>
                     <p className="text-[11px] text-zinc-500 mb-4">{t(lvl.subt.it, lvl.subt.en)}</p>
@@ -1041,20 +1025,20 @@ const Create: React.FC = () => {
                     key={exp.val}
                     type="button"
                     onClick={() => setExperience(exp.val)}
-                    className={`flex-1 py-4 rounded-2xl border transition-all duration-300 ease-out text-center group ${
+                    className={`flex-1 py-4 choice text-center group ${
                       experience === exp.val
-                        ? "bg-red-600/12 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.1)]"
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                        ? "choice-active"
+                        : ""
                     }`}
                   >
                     <exp.icon
                       size={22}
-                      className={`mx-auto mb-1.5 transition-colors duration-300 ease-out ${
+                      className={`mx-auto mb-1.5 transition-smooth ${
                         exp.color
                       } ${experience === exp.val ? "scale-110" : "opacity-50 group-hover:opacity-80"}`}
                       aria-hidden
                     />
-                    <p className={`text-xs font-bold transition-colors duration-300 ease-out ${experience === exp.val ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
+                    <p className={`text-xs font-bold transition-smooth ${experience === exp.val ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
                       {t(exp.label.it, exp.label.en)}
                     </p>
                     <p className="text-[10px] text-zinc-600 mt-0.5">{t(exp.desc.it, exp.desc.en)}</p>
@@ -1069,15 +1053,7 @@ const Create: React.FC = () => {
       case 3:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-900/20">
-                <Activity className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-zinc-900 dark:text-white">{t("Configura il Tuo Allenamento", "Set Up Your Training")}</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">{t("Completa i dettagli logistici e scegli come vuoi allenarti", "Fill in the logistics details and choose how you want to train")}</p>
-              </div>
-            </div>
+            <StepTitle icon={Activity} title={t("Configura il Tuo Allenamento", "Set Up Your Training")} description={t("Completa i dettagli logistici e scegli come vuoi allenarti", "Fill in the logistics details and choose how you want to train")} />
 
             {/* Days/week + session duration */}
             <div className="space-y-5">
@@ -1101,9 +1077,9 @@ const Create: React.FC = () => {
                     {Array.from({ length: 7 }, (_, i) => i + 2).map((d) => (
                       <span
                         key={d}
-                        className={`w-6 h-6 rounded-full text-[10px] font-black flex items-center justify-center transition-all duration-300 ${
+                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center transition-smooth ${
                           daysPerWeek >= d
-                            ? "bg-linear-to-r from-red-500 to-orange-500 text-white shadow-[0_0_12px_rgba(220,38,38,0.6)] scale-110"
+                            ? "bg-red-500 text-white"
                             : "bg-zinc-200 dark:bg-zinc-800 text-zinc-600"
                         }`}
                       >
@@ -1113,7 +1089,7 @@ const Create: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-center mt-4">
-                  <span className="text-4xl font-black bg-linear-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">
+                  <span className="text-4xl font-extrabold text-zinc-900 dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
                     {daysPerWeek}
                   </span>
                   <span className="text-zinc-600 text-sm font-medium ml-1">{t("giorni / settimana", "days / week")}</span>
@@ -1131,13 +1107,13 @@ const Create: React.FC = () => {
                       key={d.val}
                       type="button"
                       onClick={() => setSessionDuration(d.val)}
-                      className={`flex-1 py-3.5 rounded-2xl border transition-all duration-300 ease-out text-center ${
+                      className={`flex-1 py-3.5 choice text-center ${
                         sessionDuration === d.val
-                          ? "bg-red-600/12 border-red-600/40 shadow-[0_0_16px_rgba(220,38,38,0.1)]"
-                          : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                          ? "choice-active"
+                          : ""
                       }`}
                     >
-                      <p className={`text-base font-black transition-colors ${sessionDuration === d.val ? "text-zinc-900 dark:text-white" : "text-zinc-500"}`}>
+                      <p className={`text-base font-bold transition-smooth ${sessionDuration === d.val ? "text-zinc-900 dark:text-white" : "text-zinc-500"}`}>
                         {d.label}
                       </p>
                       <p className="text-[10px] text-zinc-600 mt-0.5">{t(d.sub.it, d.sub.en)}</p>
@@ -1158,15 +1134,15 @@ const Create: React.FC = () => {
                     key={tr.val}
                     type="button"
                     onClick={() => setTrainingType(tr.val)}
-                    className={`p-3 rounded-2xl border-2 transition-all duration-300 ease-out text-center group ${
+                    className={`p-3 choice text-center group ${
                       trainingType === tr.val
-                        ? "bg-red-600/10 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.12)]"
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                        ? "choice-active"
+                        : ""
                     }`}
                   >
                     <tr.icon
                       size={20}
-                      className={`mx-auto mb-1 transition-colors duration-300 ease-out ${
+                      className={`mx-auto mb-1 transition-smooth ${
                         trainingType === tr.val
                           ? "text-red-500"
                           : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
@@ -1193,15 +1169,15 @@ const Create: React.FC = () => {
                     key={eq.val}
                     type="button"
                     onClick={() => setEquipment(eq.val)}
-                    className={`p-3 rounded-2xl border transition-all duration-300 ease-out text-center group ${
+                    className={`p-3 choice text-center group ${
                       equipment === eq.val
-                        ? "bg-red-600/10 border-red-600/40 shadow-[0_0_16px_rgba(220,38,38,0.1)]"
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                        ? "choice-active"
+                        : ""
                     }`}
                   >
                     <eq.icon
                       size={18}
-                      className={`mx-auto mb-1 transition-colors ${
+                      className={`mx-auto mb-1 transition-smooth ${
                         equipment === eq.val ? "text-red-500" : "text-zinc-600"
                       }`}
                       aria-hidden
@@ -1224,15 +1200,15 @@ const Create: React.FC = () => {
                     key={opt.value}
                     type="button"
                     onClick={() => setIntensity(opt.value)}
-                    className={`p-4 rounded-2xl border transition-all duration-300 ease-out text-left group ${
+                    className={`p-4 choice text-left group ${
                       intensity === opt.value
-                        ? "bg-red-600/10 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.1)]"
-                        : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                        ? "choice-active"
+                        : ""
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-2">
                       <Zap className={`w-4 h-4 ${intensity === opt.value ? "text-red-500" : "text-zinc-600"}`} />
-                      <p className={`text-sm font-black ${intensity === opt.value ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
+                      <p className={`text-sm font-bold ${intensity === opt.value ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
                         {t(opt.label.it, opt.label.en)}
                       </p>
                     </div>
@@ -1248,15 +1224,7 @@ const Create: React.FC = () => {
       case 4:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-900/20">
-                <Target className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-zinc-900 dark:text-white">{t("Obiettivi & Focus", "Goals & Focus")}</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">{t("Specifica cosa vuoi raggiungere e dove concentrarti", "Specify what you want to achieve and where to focus")}</p>
-              </div>
-            </div>
+            <StepTitle icon={Target} title={t("Obiettivi & Focus", "Goals & Focus")} description={t("Specifica cosa vuoi raggiungere e dove concentrarti", "Specify what you want to achieve and where to focus")} />
 
             {/* Focus principale */}
             <div>
@@ -1269,15 +1237,14 @@ const Create: React.FC = () => {
                     key={opt.val}
                     type="button"
                     onClick={() => setFocus(opt.val)}
-                    className={`p-4 rounded-2xl border-2 transition-all duration-300 ease-out text-center relative overflow-hidden group ${
-                      focus === opt.val ? "border-red-600/50 shadow-lg shadow-red-900/10" : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/15"
+                    className={`p-4 choice text-center relative overflow-hidden group ${
+                      focus === opt.val ? "choice-active" : ""
                     }`}
                   >
-                    <div className={`absolute inset-0 bg-linear-to-br ${opt.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out`} />
                     <div className="relative z-10">
                       <opt.icon
                         size={20}
-                        className={`mb-1.5 transition-colors duration-300 ease-out ${
+                        className={`mb-1.5 transition-smooth ${
                           focus === opt.val
                             ? "text-red-500"
                             : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
@@ -1322,15 +1289,15 @@ const Create: React.FC = () => {
                       key={bf.label.it}
                       type="button"
                       onClick={() => toggleBodyFocus(label)}
-                      className={`p-3 rounded-xl border transition-all duration-300 ease-out text-center ${
+                      className={`p-3 choice text-center ${
                         active
-                          ? "bg-red-600/12 border-red-600/40 text-zinc-900 dark:text-white shadow-[0_0_12px_rgba(220,38,38,0.1)]"
-                          : "bg-white dark:bg-zinc-950/40 border-zinc-200 dark:border-white/5 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:border-zinc-300 dark:hover:border-white/10"
+                          ? "choice-active text-zinc-900 dark:text-white"
+                          : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
                       }`}
                     >
                       <bf.icon
                         size={16}
-                        className={`mx-auto transition-colors duration-300 ease-out ${
+                        className={`mx-auto transition-smooth ${
                           active
                             ? "text-red-500"
                             : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
@@ -1355,7 +1322,7 @@ const Create: React.FC = () => {
                   onChange={(e) => setGoals(e.target.value)}
                   rows={4}
                   placeholder={t("Es. Sbloccare la Planche, aumentare le trazioni senza aiuto, migliorare la resistenza per un trail di 10km...", "E.g. Unlock the Planche, increase unassisted pull-ups, improve endurance for a 10km trail...")}
-                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500/30 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none"
+                  className="input-field px-4 py-3 leading-relaxed resize-none"
                 />
                 <div className="absolute bottom-3 right-3 text-[10px] text-zinc-700">
                   {goals.length > 0 ? `${goals.length} ${t("caratteri", "characters")}` : ""}
@@ -1375,7 +1342,7 @@ const Create: React.FC = () => {
                   onChange={(e) => setInjury(e.target.value)}
                   rows={3}
                   placeholder={t("Descrivi eventuali infortuni, limitazioni fisiche, dolori articolari o patologie che dobbiamo considerare...", "Describe any injuries, physical limitations, joint pain or conditions we should consider...")}
-                  className="w-full bg-white dark:bg-zinc-950/60 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-zinc-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none"
+                  className="input-field px-4 py-3 leading-relaxed resize-none"
                 />
                 {injury && (
                   <div className="absolute top-3 right-3 text-amber-500">
@@ -1395,15 +1362,7 @@ const Create: React.FC = () => {
       case 5:
         return (
           <div className="space-y-6 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-900/20">
-                <Layout className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-zinc-900 dark:text-white">{t("Riepilogo Finale", "Final Summary")}</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">{t("Verifica i dati prima di generare il tuo programma", "Review your data before generating your program")}</p>
-              </div>
-            </div>
+            <StepTitle icon={Layout} title={t("Riepilogo Finale", "Final Summary")} description={t("Verifica i dati prima di generare il tuo programma", "Review your data before generating your program")} />
 
             {/* Grand Summary Card */}
             <div className="bg-linear-to-br from-zinc-200 via-white to-zinc-100 dark:from-zinc-900 dark:via-zinc-950 dark:to-black border border-zinc-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl relative overflow-hidden">
@@ -1412,7 +1371,7 @@ const Create: React.FC = () => {
 
               {/* Header row */}
               <div className="relative z-10 flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">
+                <span className="meta-mono text-red-500">
                   {level.charAt(0).toUpperCase() + level.slice(1)} — {focus}
                 </span>
                 <span className="text-[10px] font-bold text-zinc-600">
@@ -1431,8 +1390,8 @@ const Create: React.FC = () => {
                   { label: { it: "Esperienza", en: "Experience" }, value: `${experience} ${t("anni", "yrs")}`, col: "text-amber-400" },
                 ].map((stat) => (
                   <div key={stat.label.it} className="bg-white dark:bg-zinc-950/60 rounded-xl p-3.5 border border-zinc-200 dark:border-white/5">
-                    <p className="text-[9px] font-black uppercase tracking-wider text-zinc-600 mb-1">{t(stat.label.it, stat.label.en)}</p>
-                    <p className={`text-base font-black ${stat.col}`}>{stat.value}</p>
+                    <p className="meta-mono text-zinc-600 mb-1">{t(stat.label.it, stat.label.en)}</p>
+                    <p className={`text-base font-bold ${stat.col}`}>{stat.value}</p>
                   </div>
                 ))}
               </div>
@@ -1465,7 +1424,7 @@ const Create: React.FC = () => {
                   : []),
               ].map((row) => (
                 <div key={row.label.it} className="relative z-10 flex items-center justify-between py-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500 flex items-center gap-2">
+                  <span className="meta-mono text-zinc-500 flex items-center gap-2">
                     <row.icon className={`w-3.5 h-3.5 ${row.iconCol}`} />
                     {t(row.label.it, row.label.en)}
                   </span>
@@ -1477,7 +1436,7 @@ const Create: React.FC = () => {
                 <>
                   <div className="h-px bg-zinc-900/5 dark:bg-white/5 relative z-10" />
                   <div className="relative z-10">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500 mb-2">{t("Obiettivi", "Goals")}</p>
+                    <p className="meta-mono text-zinc-500 mb-2">{t("Obiettivi", "Goals")}</p>
                     <div className="bg-white dark:bg-zinc-950/60 rounded-xl p-4 border border-zinc-200 dark:border-white/5 border-l-2 border-l-red-500/60">
                       <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">&ldquo;{goals}&rdquo;</p>
                     </div>
@@ -1489,7 +1448,7 @@ const Create: React.FC = () => {
                 <>
                   <div className="h-px bg-zinc-900/5 dark:bg-white/5 relative z-10" />
                   <div className="relative z-10">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-2">
+                    <p className="meta-mono text-zinc-500 mb-2 flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
                       {t("Note su Infortuni / Condizioni", "Injury / Condition Notes")}
                     </p>
@@ -1541,54 +1500,31 @@ const Create: React.FC = () => {
         keywords={t("creare programma calisthenics, personalizza workout, allenamento personalizzato", "create calisthenics program, customize workout, personalized training")}
       />
       <div className="page-shell relative overflow-hidden px-6 lg:px-8">
-        {/* Background blobs */}
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-red-600/4 rounded-full blur-[140px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-orange-600/4 rounded-full blur-[140px] pointer-events-none -z-10" />
         {/* Confetti container */}
           <div ref={confettiRef} className="fixed inset-0 [z-index:var(--z-overlay)] pointer-events-none" />
 
         <div className="max-w-6xl mx-auto">
           {/* Page header */}
-          <div className="text-center mb-12 animate-fadeIn">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600/10 border border-red-500/20 text-red-400 text-[10px] font-black uppercase tracking-[0.2em] mb-5">
-              <Sparkles className="w-3 h-3" />
-              {t("Allenamento AI-Powered", "AI-Powered Training")}
-            </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-6 text-zinc-900 dark:text-white tracking-tight leading-[1.1]">
-              {editingIndex !== null ? t("Ricalibra", "Recalibrate") : t("Costruisci", "Build")} {t("il tuo", "your")}{" "}
-              <span className="bg-linear-to-r from-red-500 via-orange-500 to-red-500 bg-clip-text text-transparent bg-[length:200%_100%] animate-gradient">
-                {t("Programma", "Program")}
-              </span>
-            </h1>
-            <p className="text-zinc-500 max-w-lg mx-auto text-sm leading-relaxed">
-              {t("In 5 passaggi creiamo un piano di allenamento su misura per le tue caratteristiche, i tuoi obiettivi e la tua disponibilità. Più dettagli fornisci, più efficace sarà il programma.", "In 5 steps we build a training plan tailored to your profile, goals and availability. The more details you provide, the more effective the program.")}
-            </p>
-
-            {/* Steps bar */}
-            <div className="flex items-center justify-center gap-1.5 mt-8">
+          <div className="mb-10">
+            <PageHeader
+              align="center"
+              eyebrow={t("Generatore AI", "AI generator")}
+              title={editingIndex !== null ? t("Ricalibra il tuo programma", "Recalibrate your program") : t("Costruisci il tuo programma", "Build your program")}
+              description={t("Cinque passaggi: profilo, livello, logistica, obiettivi, riepilogo. Più dettagli dai, più il programma ti somiglia.", "Five steps: profile, level, logistics, goals, summary. The more detail you give, the closer the program fits you.")}
+            />
+            {/* Avanzamento compatto per mobile: su desktop c'è la colonna laterale */}
+            <ol className="grid grid-cols-5 gap-2 mt-8 lg:hidden" aria-label={t("Passaggi", "Steps")}>
               {[1, 2, 3, 4, 5].map((s) => (
-                <React.Fragment key={s}>
-                  <div
-                    className={`h-2 rounded-full transition-all duration-500 ${
-                      step >= s ? "bg-red-500 w-8 shadow-[0_0_8px_rgba(239,68,68,0.5)]" : "bg-zinc-200 dark:bg-zinc-800 w-3"
-                    }`}
-                  />
-                  {s < 5 && <div className={`h-px w-4 transition-colors ${step > s ? "bg-red-500" : "bg-zinc-200 dark:bg-zinc-800"}`} />}
-                </React.Fragment>
+                <li key={s} aria-current={s === step ? "step" : undefined} className={`h-1.5 rounded-full transition-smooth ${step >= s ? "bg-red-500" : "bg-zinc-300 dark:bg-zinc-800"}`} />
               ))}
-            </div>
-            <p className="text-[10px] text-zinc-600 mt-2 font-black uppercase tracking-[0.2em]">
-              {t("Passo", "Step")} {step} {t("di", "of")} {totalSteps}
-            </p>
+            </ol>
           </div>
 
           {/* Main layout */}
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* ── LEFT: Wizard ────────────────────────────────── */}
             <div className="lg:col-span-7 xl:col-span-8">
-              <div className="bg-white dark:bg-zinc-900/30 backdrop-blur-2xl p-6 sm:p-8 md:p-10 rounded-2xl border border-zinc-200 dark:border-white/10 shadow-2xl relative overflow-hidden">
-                {/* Top glow bar */}
-                <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-red-500/60 to-transparent" />
+              <div className="card p-6 sm:p-8 md:p-10">
 
                 <form onSubmit={handleSubmit} noValidate>
                   {renderStep()}
@@ -1602,7 +1538,7 @@ const Create: React.FC = () => {
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="flex-1 bg-zinc-200 dark:bg-zinc-800/60 hover:bg-zinc-300 dark:hover:bg-zinc-700/80 text-zinc-900 dark:text-white py-4 rounded-2xl font-bold transition-all duration-300 ease-out flex items-center justify-center gap-2 border border-zinc-200 dark:border-white/5"
+                        className="btn-secondary flex-1 py-4"
                       >
                         <ChevronLeft className="w-5 h-5" />
                         {t("Indietro", "Back")}
@@ -1613,9 +1549,7 @@ const Create: React.FC = () => {
                         type="button"
                         onClick={nextStep}
                         disabled={!canNext}
-                        className={`flex-1 bg-linear-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white py-4 rounded-2xl font-black transition-all duration-300 ease-out shadow-lg shadow-red-900/20 flex items-center justify-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed ${
-                          step === totalSteps - 1 ? "from-red-600 via-orange-600 to-red-600 bg-[length:200%_100%] animate-gradient" : ""
-                        }`}
+                        className="btn-primary flex-1 py-4"
                       >
                         {t("Continua", "Continue")}
                         <ChevronRight className="w-5 h-5" />
@@ -1624,7 +1558,7 @@ const Create: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isGenerating}
-                        className="w-full bg-linear-to-r from-red-600 via-orange-600 to-red-600 bg-[length:200%_100%] hover:bg-right text-white py-6 rounded-2xl font-black text-lg transition-all duration-300 ease-out hover:scale-[1.01] shadow-2xl shadow-red-900/40 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-40 disabled:cursor-not-allowed animate-gradient"
+                        className="btn-primary w-full py-5 text-base"
                       >
                         {isGenerating ? (
                           <>

@@ -583,7 +583,7 @@ const Chat: React.FC = () => {
                       : "text-zinc-500 hover:bg-zinc-900/5 dark:hover:bg-white/5 hover:text-zinc-700 dark:hover:text-zinc-300 border-transparent"
                       }`}
                   >
-                    <MessageSquare size={14} className={activeChatId === chat._id ? "text-red-500" : "text-zinc-400 dark:text-zinc-700 group-hover:text-zinc-500"} />
+                    <MessageSquare size={14} className={activeChatId === chat._id ? "text-red-500" : "text-zinc-400 dark:text-zinc-600 group-hover:text-zinc-500"} />
                     {renamingChatId === chat._id ? (
                       <input
                         value={renamingChatTitle}
@@ -604,14 +604,14 @@ const Chat: React.FC = () => {
                     <button
                       onClick={(e) => { e.stopPropagation(); startRename(chat._id, chat.title); }}
                       title={t("Rinomina", "Rename")}
-                      className="p-1.5 text-zinc-400 dark:text-zinc-700 hover:text-amber-500 opacity-0 group-hover/item:opacity-100 transition-colors duration-300 ease-out"
+                      className="p-1.5 text-zinc-400 dark:text-zinc-500 hover:text-amber-500 opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 transition-smooth"
                     >
                       <Pencil size={12} />
                     </button>
                     <button
                       onClick={(e) => handleDeleteChat(e, chat._id)}
                       title={t("Elimina chat", "Delete chat")}
-                      className="p-1.5 text-zinc-400 dark:text-zinc-700 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition-colors duration-300 ease-out"
+                      className="p-1.5 text-zinc-400 dark:text-zinc-500 hover:text-red-500 opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 transition-smooth"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -656,7 +656,7 @@ const Chat: React.FC = () => {
                 <button
                   onClick={handleLogout}
                   aria-label={t("Esci", "Logout")}
-                  className="p-2 text-zinc-400 dark:text-zinc-700 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors duration-300 ease-out"
+                  className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors duration-300 ease-out"
                 >
                   <LogOut size={14} />
                 </button>
@@ -712,7 +712,7 @@ const Chat: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => handleSearch(e.target.value)}
                     placeholder={t("Cerca nei messaggi...", "Search messages...")}
-                    className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white px-4 py-2 rounded-xl text-xs outline-none focus:border-red-500/30 w-64 transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
+                    className="input-field w-64 rounded-xl px-4 py-2 text-xs"
                     autoFocus
                   />
                   <div className="flex items-center gap-1">
@@ -968,7 +968,7 @@ const Chat: React.FC = () => {
                                       {/* Copy button */}
                                       <button
                                         onClick={() => copyMessage(msg.content, globalIdx)}
-                                        className="p-1 text-zinc-500 dark:text-zinc-700 hover:text-zinc-700 dark:hover:text-zinc-400 transition-colors duration-300 ease-out"
+                                        className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-400 transition-colors duration-300 ease-out"
                                         title={t("Copia messaggio", "Copy message")}
                                       >
                                         {copiedMessageId === globalIdx ? (
@@ -982,7 +982,7 @@ const Chat: React.FC = () => {
                                       {msg.role === "user" && !isStreaming && (
                                         <button
                                           onClick={() => startEdit(globalIdx, msg.content)}
-                                          className="p-1 text-zinc-500 dark:text-zinc-700 hover:text-amber-500 transition-colors duration-300 ease-out"
+                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-amber-500 transition-colors duration-300 ease-out"
                                           title={t("Modifica messaggio", "Edit message")}
                                         >
                                           <Pencil size={10} />
@@ -993,7 +993,7 @@ const Chat: React.FC = () => {
                                       {msg.role === "assistant" && !isStreaming && !isLoading && globalIdx === messages.length - 1 && (
                                         <button
                                           onClick={() => regenerate()}
-                                          className="p-1 text-zinc-500 dark:text-zinc-700 hover:text-blue-500 transition-colors duration-300 ease-out"
+                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-blue-500 transition-colors duration-300 ease-out"
                                           title={t("Rigenera risposta", "Regenerate response")}
                                         >
                                           <RefreshCw size={10} />
@@ -1014,7 +1014,7 @@ const Chat: React.FC = () => {
                                         className={`p-1.5 border rounded-lg transition-colors duration-300 ease-out disabled:opacity-40 ${
                                           msg.feedback === "up"
                                             ? "bg-green-500/10 border-green-500/40 text-green-500"
-                                            : "bg-white dark:bg-zinc-900/60 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-600 hover:text-green-500 hover:border-green-500/30"
+                                            : "bg-white dark:bg-zinc-900/60 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-green-500 hover:border-green-500/30"
                                         }`}
                                       >
                                         <ThumbsUp size={10} />
@@ -1028,7 +1028,7 @@ const Chat: React.FC = () => {
                                         className={`p-1.5 border rounded-lg transition-colors duration-300 ease-out disabled:opacity-40 ${
                                           msg.feedback === "down"
                                             ? "bg-red-500/10 border-red-500/40 text-red-500"
-                                            : "bg-white dark:bg-zinc-900/60 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-600 hover:text-red-500 hover:border-red-500/30"
+                                            : "bg-white dark:bg-zinc-900/60 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-red-500 hover:border-red-500/30"
                                         }`}
                                       >
                                         <ThumbsDown size={10} />
@@ -1185,7 +1185,7 @@ const Chat: React.FC = () => {
                       {guestMessageCount >= 5 ? (
                         <span className="text-red-500">{t("Accesso Limitato.", "Limited Access.")} <Link to="/register" className="underline">{t("Registrati", "Sign up")}</Link></span>
                       ) : (
-                        <span className="text-zinc-500 dark:text-zinc-600">{t("Buffer ospite:", "Guest buffer:")} {5 - guestMessageCount} msg</span>
+                        <span className="text-zinc-500 dark:text-zinc-500">{t("Buffer ospite:", "Guest buffer:")} {5 - guestMessageCount} msg</span>
                       )}
                     </p>
                   ) : (

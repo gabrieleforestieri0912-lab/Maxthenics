@@ -159,7 +159,7 @@ const Welcome: React.FC = () => {
                   {GOALS.map((g) => {
                     const active = answers.goal === g.val;
                     return (
-                      <button key={g.val} type="button" role="radio" aria-checked={active} onClick={() => set("goal", g.val)} className={`choice ${active ? "choice-active" : ""}`}>
+                      <button key={g.val} type="button" role="radio" aria-checked={active} onClick={() => set("goal", g.val)} className={`choice flex items-start gap-3 p-4 text-left ${active ? "choice-active" : ""}`}>
                         <g.icon size={20} className={`mt-0.5 shrink-0 ${active ? "text-red-500" : "text-zinc-500"}`} aria-hidden />
                         <span>
                           <span className="block text-sm font-bold text-zinc-900 dark:text-white">{pick(g.label)}</span>
@@ -185,7 +185,7 @@ const Welcome: React.FC = () => {
                   {LEVELS.map((l) => {
                     const active = answers.level === l.val;
                     return (
-                      <button key={l.val} type="button" role="radio" aria-checked={active} onClick={() => set("level", l.val)} className={`choice items-center ${active ? "choice-active" : ""}`}>
+                      <button key={l.val} type="button" role="radio" aria-checked={active} onClick={() => set("level", l.val)} className={`choice flex items-center gap-3 p-4 text-left ${active ? "choice-active" : ""}`}>
                         <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-smooth ${active ? "border-red-500 bg-red-500 text-white" : "border-zinc-300 dark:border-white/20"}`}>
                           {active && <Check size={12} strokeWidth={3} aria-hidden />}
                         </span>
@@ -209,7 +209,7 @@ const Welcome: React.FC = () => {
                     {EQUIPMENT.map((e) => {
                       const active = answers.equipment === e.val;
                       return (
-                        <button key={e.val} type="button" role="radio" aria-checked={active} onClick={() => set("equipment", e.val)} className={`choice flex-col gap-1 ${active ? "choice-active" : ""}`}>
+                        <button key={e.val} type="button" role="radio" aria-checked={active} onClick={() => set("equipment", e.val)} className={`choice flex flex-col items-start gap-1 p-4 text-left ${active ? "choice-active" : ""}`}>
                           <span className="text-sm font-bold text-zinc-900 dark:text-white">{pick(e.label)}</span>
                           <span className="text-xs text-zinc-500">{pick(e.desc)}</span>
                         </button>
@@ -224,7 +224,7 @@ const Welcome: React.FC = () => {
                     {[2, 3, 4, 5, 6].map((d) => {
                       const active = answers.daysPerWeek === d;
                       return (
-                        <button key={d} type="button" role="radio" aria-checked={active} aria-label={`${d} ${t("giorni", "days")}`} onClick={() => set("daysPerWeek", d)} className={`choice h-12 w-12 items-center justify-center p-0 text-base font-bold text-zinc-900 dark:text-white ${active ? "choice-active" : ""}`}>
+                        <button key={d} type="button" role="radio" aria-checked={active} aria-label={`${d} ${t("giorni", "days")}`} onClick={() => set("daysPerWeek", d)} className={`choice flex h-12 w-12 items-center justify-center text-base font-bold text-zinc-900 dark:text-white ${active ? "choice-active" : ""}`}>
                           {d}
                         </button>
                       );

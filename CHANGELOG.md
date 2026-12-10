@@ -2,6 +2,17 @@
 
 Tutte le modifiche rilevanti a Maxthenics. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), date in formato ISO.
 
+## [0.2.1] - 2026-12-10
+
+### Modificato
+- **Generatore AI (`/create`) migrato al design system**: intestazione con `PageHeader`, contenitore `card`, bottoni `btn-primary` / `btn-secondary`, campi `input-field`, tutte le opzioni selezionabili con `choice` / `choice-active`. Rimossi bagliori, sfumature decorative, blob di sfondo, bordi doppi e `font-black`. Un componente `StepTitle` sostituisce le cinque intestazioni copiate a mano. Avanzamento compatto su mobile, colonna laterale su desktop.
+- Pagina "Accedi per creare" ora usa `EmptyState` e riporta a `/create` dopo il login.
+- Token `choice` reso indipendente dal layout: padding e disposizione li decide chi lo usa.
+
+### Corretto
+- Guida: nella sidebar la sezione attiva era bianca anche in tema chiaro, quindi invisibile.
+- Chat: icone di azione (rinomina, elimina, copia, feedback) quasi invisibili in tema scuro; rinomina ed elimina ora compaiono anche con la tastiera. Campo di ricerca con `input-field`.
+
 ## [0.2.0] - 2026-12-10
 
 ### Aggiunto

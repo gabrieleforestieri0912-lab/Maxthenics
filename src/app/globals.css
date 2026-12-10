@@ -148,9 +148,10 @@
   @apply w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 transition-smooth placeholder:text-zinc-400 focus:border-red-500/50 focus:outline-none focus:ring-2 focus:ring-red-500/30 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600;
 }
 
-/* Scelta selezionabile (radio a card): onboarding, form di creazione */
+/* Scelta selezionabile (radio a card): solo superficie e stato.
+   Layout e padding li decide chi la usa. Abbinare a `choice-active`. */
 @utility choice {
-  @apply flex items-start gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-left transition-smooth hover:border-zinc-400 dark:border-white/10 dark:bg-zinc-950/40 dark:hover:border-white/25;
+  @apply rounded-xl border border-zinc-200 bg-white transition-smooth hover:border-zinc-400 dark:border-white/10 dark:bg-zinc-950/40 dark:hover:border-white/25;
 }
 
 @utility choice-active {

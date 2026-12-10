@@ -386,17 +386,17 @@ const Guide: React.FC = () => {
                             <li key={sub.id} className="relative">
                               <span
                                 aria-hidden
-                                className={`absolute -left-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full transition-colors ${
-                                  subActive ? dot : "bg-zinc-700"
+                                className={`absolute -left-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full transition-smooth ${
+                                  subActive ? dot : "bg-zinc-300 dark:bg-zinc-700"
                                 }`}
                               />
                               <button
                                 onClick={() => scrollToSection(sub.id)}
                                 aria-current={subActive ? "true" : undefined}
-                                className={`w-full rounded-md px-1 py-1 text-left text-xs transition-colors duration-300 ease-out ${
+                                className={`w-full rounded-md px-1 py-1 text-left text-xs transition-smooth ${
                                   subActive
-                                    ? "font-bold text-white"
-                                    : "font-medium text-zinc-500 hover:text-zinc-200"
+                                    ? "font-bold text-zinc-900 dark:text-white"
+                                    : "font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                                 }`}
                               >
                                 <span className="truncate block">{t(sub.title.it, sub.title.en)}</span>
