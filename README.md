@@ -25,6 +25,8 @@ Validate in `src/lib/env.ts`.
 | --- | --- |
 | `JWT_SECRET` | firma del cookie di sessione `token` |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | database e login Google (Supabase Auth) |
+| `SUPABASE_SECRET_KEY` | chiave segreta usata dal server per il database; va impostata prima di eseguire `supabase-rls.sql` |
+| `EMAIL_FROM`, `CONTACT_EMAIL` | mittente delle email e casella che riceve contatti e feedback (facoltative) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth Google legacy (`/api/auth/google`) |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | generatore programmi e chat Sthenox |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | checkout, abbonamenti, webhook |

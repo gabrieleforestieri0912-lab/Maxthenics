@@ -1,6 +1,6 @@
 -- ============================================
 -- Maxthenics Database Schema (Supabase/PostgreSQL)
--- Esegui questo script nello SQL Editor di Supabase
+-- ATTENZIONE: cancella e ricrea le tabelle. Solo per un database nuovo, mai su quello con utenti.
 -- ============================================
 
 -- Drop existing tables if they exist (in correct order due to foreign keys)
@@ -68,3 +68,12 @@ CREATE INDEX idx_programs_level ON programs(level);
 CREATE INDEX idx_chats_user_id ON chats(user_id);
 CREATE INDEX idx_chats_guest_id ON chats(guest_id);
 CREATE INDEX idx_chats_updated_at ON chats(updated_at DESC);
+
+
+-- ============================================
+-- Accesso: solo dal server (vedi supabase-rls.sql)
+-- ============================================
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE programs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chats ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON users, programs, chats FROM anon, authenticated;
