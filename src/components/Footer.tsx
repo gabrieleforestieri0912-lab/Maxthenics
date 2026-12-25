@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Mail, ArrowUpRight } from "lucide-react";
+import { Mail } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -79,130 +79,57 @@ function Footer() {
     ],
   };
 
-  return (
-    <footer id="site-footer" className="relative bg-white border-t border-zinc-200 px-6 lg:px-8 pt-20 lg:pt-28 pb-12 overflow-hidden dark:bg-black dark:border-black">
+  const columns = [
+    { title: t("Programmi", "Programs"), links: footerLinks.protocolli },
+    { title: t("Risorse", "Resources"), links: footerLinks.risorse },
+    { title: t("Legale", "Legal"), links: footerLinks.legale },
+  ];
 
-      <div className="container-max relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 mb-16">
-          {/* Brand Section */}
-          <div className="lg:col-span-2 space-y-6">
-            <Link to="/" className="inline-flex items-center space-x-3 group">
-              <Image
-                src="/maxthenics.png"
-                alt="Maxthenics"
-                width={32}
-                height={32}
-                className="h-8 sm:h-10 w-auto group-hover:scale-110 transition-transform duration-500 ease-out"
-                priority
-              />
-              <span className="text-xl sm:text-2xl font-black tracking-tighter text-zinc-900 dark:text-white">
-                MAX<span className="text-red-600">THENICS</span>
-              </span>
+  return (
+    <footer id="site-footer" className="border-t hairline px-6 pb-10 pt-16 lg:px-8">
+      <div className="container-max">
+        <div className="grid gap-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div className="sm:col-span-3 lg:col-span-1">
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <Image src="/maxthenics.png" alt="" width={32} height={32} className="h-8 w-auto" />
+              <span className="text-xl font-semibold text-zinc-900 dark:text-white" style={{ fontStretch: "116%" }}>Maxthenics</span>
             </Link>
-            <p className="text-zinc-500 text-xs sm:text-sm max-w-sm leading-relaxed font-medium">
+            <p className="mt-4 max-w-sm text-[15px]">
               {t(
-                "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
-                "Week-by-week calisthenics programs, an AI plan generator and a chat coach. Three programs are free."
+                "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat.",
+                "Week-by-week calisthenics programs, an AI plan generator and a chat coach."
               )}
             </p>
-            <div className="flex items-center gap-3">
+            <div className="mt-5 flex gap-2">
               {[
-                { icon: <InstagramIcon size={16} />, href: "https://www.instagram.com/maxthenics" },
-                { icon: <YoutubeIcon size={16} />, href: "https://www.youtube.com/@maxthenics" },
-                {
-                  icon: <Mail size={16} />,
-                  href: "/feedback",
-                },
-              ].map((social, i) => (
-                <a
-                  key={i}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:border-zinc-400 transition-colors duration-300 ease-out group dark:bg-black dark:border-white/10 dark:hover:text-white dark:hover:border-white/30"
-                >
-                  {social.icon}
+                { label: "Instagram", icon: <InstagramIcon size={18} />, href: "https://www.instagram.com/maxthenics" },
+                { label: "YouTube", icon: <YoutubeIcon size={18} />, href: "https://www.youtube.com/@maxthenics" },
+              ].map(({ label, icon, href }) => (
+                <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="btn-secondary h-11 w-11">
+                  {icon}
                 </a>
               ))}
+              <Link to="/feedback" aria-label={t("Contattaci", "Contact us")} className="btn-secondary h-11 w-11">
+                <Mail size={18} />
+              </Link>
             </div>
           </div>
-
-          {/* Links Sections */}
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-red-500 mb-6">
-              {t("Protocolli", "Protocols")}
-            </h4>
-            <ul className="space-y-3">
-              {footerLinks.protocolli.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    to={link.to}
-                    className="text-xs sm:text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out flex items-center group"
-                  >
-                    {link.name}
-                    <ArrowUpRight
-                      size={10}
-                      className="ml-1 opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-300 ease-out"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400 mb-6">
-              {t("Risorse", "Resources")}
-            </h4>
-            <ul className="space-y-3">
-              {footerLinks.risorse.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    to={link.to}
-                    className="text-xs sm:text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out flex items-center group"
-                  >
-                    {link.name}
-                    <ArrowUpRight
-                      size={10}
-                      className="ml-1 opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-300 ease-out"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400 mb-6">
-              {t("Legale", "Legal")}
-            </h4>
-            <ul className="space-y-3">
-              {footerLinks.legale.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    to={link.to}
-                    className="text-xs sm:text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out flex items-center group"
-                  >
-                    {link.name}
-                    <ArrowUpRight
-                      size={10}
-                      className="ml-1 opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-300 ease-out"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {columns.map(({ title, links }) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="text-[15px] font-semibold tracking-normal text-zinc-900 dark:text-white" style={{ fontStretch: "100%" }}>{title}</h2>
+              <ul className="mt-3">
+                {links.map((link) => (
+                  <li key={link.name}>
+                    <Link to={link.to} className="inline-block py-1.5 text-[15px] text-zinc-600 transition-smooth hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-zinc-200 dark:border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-4">
-            <p className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">
-              © {currentYear} Maxthenics
-            </p>
-          </div>
-        </div>
+        <p className="mt-12 border-t hairline pt-6 text-sm">© {currentYear} Maxthenics</p>
       </div>
     </footer>
   );

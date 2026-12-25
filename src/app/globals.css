@@ -5,21 +5,39 @@
 
 @theme {
   --breakpoint-nav: 1000px;
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Display: Archivo allargato. Unico punto "rumoroso" del sistema tipografico. */
-  --font-display: var(--font-archivo), "Archivo", var(--font-sans);
+  /* Una sola famiglia: Archivo. Largo nei titoli, normale nel testo. */
+  --font-sans: var(--font-archivo), "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  /* La gerarchia la fanno misura e colore: nessun peso oltre 600. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  /* Neutri "magnesite": la scala zinc di Tailwind, scaldata verso il gesso. */
+  --color-zinc-50: #faf8f4;
+  --color-zinc-100: #f3f0ea;
+  --color-zinc-200: #e4dfd6;
+  --color-zinc-300: #cdc6ba;
+  --color-zinc-400: #a9a297;
+  --color-zinc-500: #7f786e;
+  --color-zinc-600: #5d574e;
+  --color-zinc-700: #433e37;
+  --color-zinc-800: #2b2824;
+  --color-zinc-900: #1d1b18;
+  --color-zinc-950: #131210;
+  --color-gray-200: var(--color-zinc-200);
   --z-overlay: 9999;
   --z-modal: 150;
   --spacing-section: 7rem;
   --spacing-section-lg: 9rem;
-  --radius-card: 1.5rem;
-  --radius-card-lg: 2rem;
+  --radius-card: 0.875rem;
+  --radius-card-lg: 1rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
 }
 
 @layer base {
   :root {
     --brand-red: #dc2626;
-    --brand-orange: #f97316;
     color-scheme: dark;
   }
 
@@ -46,13 +64,6 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     @apply bg-zinc-100 text-zinc-900 antialiased selection:bg-red-500/25 selection:text-red-900 overflow-x-hidden dark:bg-zinc-950 dark:text-gray-200 dark:selection:text-red-100;
-    
-    /* Premium background with subtle depth */
-    background-image: 
-      radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.12), transparent 40%),
-      radial-gradient(circle at 0% 50%, rgba(249, 115, 22, 0.05), transparent 30%),
-      radial-gradient(circle at 100% 100%, rgba(220, 38, 38, 0.05), transparent 30%);
-    background-attachment: fixed;
   }
 
   /* Typography reset */
@@ -62,10 +73,10 @@
     margin: 0;
   }
 
-  /* Titoli grandi: Archivo largo e pesante, come il lettering stampato sulle sbarre */
+  /* Titoli grandi: Archivo largo, come il lettering stampato sui dischi */
   h1, h2 {
-    font-variation-settings: "wdth" 118;
-    letter-spacing: -0.025em;
+    font-stretch: 116%;
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
@@ -88,7 +99,7 @@
     @apply bg-zinc-950;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-zinc-800 rounded-full border-2 border-zinc-950 hover:bg-red-600 transition-colors;
+    @apply bg-zinc-800 rounded-full border-2 border-zinc-950 hover:bg-zinc-600;
   }
 }
 
@@ -103,7 +114,7 @@
 }
 
 @utility section-padding {
-  @apply py-20 lg:py-24 px-6 lg:px-8;
+  @apply py-20 lg:py-32 px-6 lg:px-8;
 }
 
 @utility container-max {
@@ -123,24 +134,12 @@
 
 /* Surfaces */
 @utility card {
-  @apply bg-white border border-zinc-200 rounded-2xl dark:bg-zinc-900/30 dark:border-white/10;
+  @apply bg-white border border-zinc-200 rounded-2xl dark:bg-zinc-900 dark:border-white/8;
 }
 
-/* Elevated hover: lifts the card, warms the border and adds a soft red glow
-   that intensifies as the pointer moves. Pair with `card-lift` for the
-   gradient sheen that fades in on top of the surface. */
+/* Hover: solo un passo di superficie e di bordo, niente spostamenti o aloni. */
 @utility card-hover {
-  @apply transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-1 hover:border-red-500/40 hover:bg-white dark:hover:bg-zinc-900/50 hover:shadow-[0_18px_40px_-12px_rgba(220,38,38,0.35)];
-}
-
-/* Gradient sheen overlay. Apply to an absolutely-positioned child of the
-   card so it can fade in without affecting layout. */
-@utility card-lift {
-  @apply pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-linear-to-b from-red-500/[0.07] to-transparent;
-}
-
-@utility glass-card {
-  @apply bg-white/70 backdrop-blur-md border border-zinc-200 hover:border-red-500/30 transition-all duration-300 dark:bg-zinc-900/40 dark:border-white/10;
+  @apply transition-smooth hover:border-zinc-400 dark:hover:border-white/20 dark:hover:bg-zinc-800/60;
 }
 
 /* Form */
@@ -164,55 +163,51 @@
 
 /* Buttons */
 @utility btn-base {
-  @apply inline-flex items-center justify-center gap-2 font-bold transition-all duration-300 ease-out select-none;
+  @apply inline-flex items-center justify-center gap-2 font-semibold transition-smooth select-none active:scale-[0.98];
 }
 
 @utility btn-primary {
-  @apply btn-base bg-linear-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white rounded-xl shadow-lg shadow-red-900/20 hover:shadow-red-900/40 disabled:opacity-50 disabled:pointer-events-none;
+  @apply btn-base bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50 disabled:pointer-events-none;
 }
 
 @utility btn-secondary {
-  @apply btn-base bg-white hover:bg-zinc-100 border border-zinc-200 hover:border-zinc-300 text-zinc-900 rounded-xl dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-white/10 dark:hover:border-white/25 dark:text-zinc-100;
+  @apply btn-base bg-white hover:bg-zinc-100 border border-zinc-200 hover:border-zinc-300 text-zinc-900 rounded-lg dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-white/10 dark:hover:border-white/25 dark:text-zinc-100;
 }
 
 @utility btn-ghost {
-  @apply btn-base text-zinc-600 hover:text-zinc-900 rounded-xl dark:text-zinc-400 dark:hover:text-white;
+  @apply btn-base text-zinc-600 hover:text-zinc-900 rounded-lg dark:text-zinc-400 dark:hover:text-white;
 }
 
 @utility btn-primary-sm {
-  @apply btn-primary px-5 py-2.5 text-[13px];
+  @apply btn-primary px-5 py-2.5 text-sm;
 }
 
 @utility btn-secondary-sm {
-  @apply btn-secondary px-5 py-2.5 text-[13px];
+  @apply btn-secondary px-5 py-2.5 text-sm;
 }
 
 @utility btn-primary-lg {
-  @apply btn-primary px-7 py-3.5 text-sm;
+  @apply btn-primary px-6 py-3.5 text-[15px];
 }
 
 @utility btn-secondary-lg {
-  @apply btn-secondary px-7 py-3.5 text-sm;
+  @apply btn-secondary px-6 py-3.5 text-[15px];
 }
 
 /* Type */
 @utility eyebrow {
-  @apply text-xs font-bold uppercase tracking-widest text-red-600;
-}
-
-@utility eyebrow-pill {
-  @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-[0.2em];
+  @apply text-sm font-medium text-zinc-600 dark:text-zinc-400;
 }
 
 @utility page-title {
-  @apply text-3xl md:text-5xl font-extrabold text-zinc-900 leading-[1.05] dark:text-white;
+  @apply text-3xl md:text-5xl font-semibold text-zinc-900 leading-[1.06] text-balance dark:text-white;
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 118;
-  letter-spacing: -0.03em;
+  font-stretch: 116%;
+  letter-spacing: -0.02em;
 }
 
 @utility meta-mono {
-  @apply font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-500;
+  @apply text-[13px] tabular-nums text-zinc-600 dark:text-zinc-400;
 }
 
 @utility body-copy {
@@ -221,41 +216,25 @@
 
 /* Long-form editorial content (guide, legal) */
 @utility prose-block {
-  @apply text-zinc-600 text-[15px] leading-relaxed dark:text-zinc-400;
+  @apply text-zinc-600 text-base leading-relaxed dark:text-zinc-400;
 }
 
 @utility prose-list {
-  @apply list-disc list-inside text-zinc-600 space-y-2 text-[15px] leading-relaxed dark:text-zinc-400;
+  @apply list-disc list-inside text-zinc-600 space-y-2 text-base leading-relaxed dark:text-zinc-400;
 }
 
 @utility prose-subheading {
   @apply text-base font-bold text-zinc-900 tracking-tight mt-8 mb-3 dark:text-white;
 }
 
-/* Misc */
-@utility text-glow {
-  text-shadow: 0 0 20px rgba(220, 38, 38, 0.5);
-}
-
 /* ──────────────────────────────────────────────────────────────
-   Canonical motion system — hover unificato di tutto il progetto
-   - transition-smooth: default per OGNI interazione hover/focus
-     (bottoni, card, righe, icone, link). 300ms ease-out.
-   - Zoom immagini: duration-500/700 ease-out (effetto cinematografico).
-   - Mai transition senza duration/ease su stati hover.
+   Movimento: una curva sola. `transition-smooth` per ogni stato hover/focus.
+   Lo scroll muove soltanto la figura 3D (SkillScene).
    ────────────────────────────────────────────────────────────── */
 @utility transition-smooth {
-  @apply transition-all duration-300 ease-out;
-}
-@utility mask-gradient {
-  mask-image: linear-gradient(to bottom, black, transparent);
-}
-
-@utility bg-grid {
-  background-size: 40px 40px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -278,30 +257,6 @@
   animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes gradient-x {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.animate-gradient-x {
-  background-size: 200% 200%;
-  animation: gradient-x 15s ease infinite;
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-x 15s ease infinite;
-}
-
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.animate-shimmer {
-  animation: shimmer 5s infinite;
-}
 
 @keyframes slideInRight {
   from { transform: translateX(100%); opacity: 0; }

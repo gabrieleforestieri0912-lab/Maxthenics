@@ -21,7 +21,7 @@ interface AuthShellProps {
 
 const FIELD_CLASS = "input-field";
 
-const LABEL_CLASS = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400";
+const LABEL_CLASS = "mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300";
 
 export function Field({
   label,
@@ -123,7 +123,7 @@ export function AuthDivider({ label }: { label?: string }) {
         <div className="w-full border-t border-zinc-200 dark:border-white/10" />
       </div>
       <div className="relative flex justify-center">
-        <span className="bg-white dark:bg-zinc-900/60 px-3 meta-mono">{text}</span>
+        <span className="bg-white dark:bg-zinc-900 px-3 meta-mono">{text}</span>
       </div>
     </div>
   );
@@ -196,33 +196,24 @@ export default function AuthShell({
             className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300 ease-out"
             aria-hidden
           />
-          {t("Torna alla Home", "Back home")}
+          {t("Torna alla home", "Back home")}
         </Link>
 
-        <div
-          className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-red-600/5 rounded-full blur-[120px] pointer-events-none -z-10"
-          aria-hidden
-        />
-        <div
-          className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-orange-600/5 rounded-full blur-[120px] pointer-events-none -z-10"
-          aria-hidden
-        />
 
         <div className="w-full max-w-sm mx-auto">
-          <header className="text-center mb-8 animate-fadeIn">
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-              {titleLead}{" "}
-              <span className="text-red-500">{titleAccent}</span>
+          <header className="mb-8">
+            <h1 className="text-3xl font-semibold text-zinc-900 dark:text-white">
+              {titleLead} {titleAccent}
             </h1>
-            <p className="body-copy text-sm mt-2">{description}</p>
+            <p className="mt-2 text-base">{description}</p>
           </header>
 
-          <div className="card bg-white dark:bg-zinc-900/60 backdrop-blur-xl p-6 shadow-xl">{children}</div>
+          <div className="card p-6">{children}</div>
 
-          <div className="mt-6 text-center">
-            <p className="text-zinc-500 dark:text-zinc-400 text-xs">
+          <div className="mt-6">
+            <p className="text-[15px]">
               {footerLead}{" "}
-              <Link to={footerActionTo} className="text-red-500 font-bold hover:text-red-400 transition-colors duration-300 ease-out">
+              <Link to={footerActionTo} className="font-semibold text-zinc-900 underline underline-offset-4 dark:text-white transition-colors duration-300 ease-out">
                 {footerActionLabel}
               </Link>
             </p>

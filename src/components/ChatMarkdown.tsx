@@ -17,7 +17,7 @@ function Bold({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-          <strong key={i} className="font-bold text-zinc-900 dark:text-white">
+          <strong key={i} className="font-medium text-zinc-900 dark:text-white">
             {part.slice(2, -2)}
           </strong>
         ) : (
@@ -55,7 +55,7 @@ function MarkdownTable({ lines }: { lines: string[] }) {
             {header.map((cell, i) => (
               <th
                 key={i}
-                className="border-b border-zinc-200 px-3 py-2 font-bold text-zinc-900 dark:border-white/10 dark:text-white"
+                className="border-b border-zinc-200 px-3 py-2 font-medium text-zinc-900 dark:border-white/10 dark:text-white"
               >
                 <Bold text={cell} />
               </th>
@@ -142,21 +142,21 @@ function renderLine(line: string, key: number) {
   }
   if (/^###\s/.test(trimmed)) {
     return (
-      <h4 key={key} className="mb-1 mt-3 text-sm font-bold tracking-tight text-zinc-900 dark:text-white">
+      <h4 key={key} className="mb-1 mt-3 text-sm font-medium tracking-tight text-zinc-900 dark:text-white">
         <Bold text={trimmed.replace(/^###\s/, "")} />
       </h4>
     );
   }
   if (/^##\s/.test(trimmed)) {
     return (
-      <h3 key={key} className="mb-1 mt-4 text-[15px] font-bold tracking-tight text-zinc-900 dark:text-white">
+      <h3 key={key} className="mb-1 mt-4 text-[15px] font-medium tracking-tight text-zinc-900 dark:text-white">
         <Bold text={trimmed.replace(/^##\s/, "")} />
       </h3>
     );
   }
   if (/^#\s/.test(trimmed)) {
     return (
-      <h2 key={key} className="mb-1 mt-4 text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+      <h2 key={key} className="mb-1 mt-4 text-base font-medium tracking-tight text-zinc-900 dark:text-white">
         <Bold text={trimmed.replace(/^#\s/, "")} />
       </h2>
     );

@@ -6,8 +6,7 @@ import Chat from '@/models/Chat';
 import User from '@/models/User';
 import Program from '@/models/Program';
 import { getGuestId, getUserId } from '@/lib/auth';
-import { getEnv } from '@/lib/env';
-import { getOpenAI } from '@/lib/clients';
+import { complete, stream as streamAnswer } from '@/lib/ai';
 import {
   CHAT_LIMITS,
   buildIntentGuidance,
@@ -20,43 +19,7 @@ import {
 
 const GUEST_MESSAGE_LIMIT = 5;
 
-async function callOpenAI(messages: ValidatedMessage[], signal: AbortSignal) {
-  const completion = await getOpenAI().chat.completions.create(
-    {
-      model: getEnv().OPENAI_MODEL,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      temperature: 0.7,
-      max_tokens: 1200,
-    },
-    { signal } as unknown as Record<string, unknown>,
-  );
-
-  return completion.choices[0]?.message?.content || '';
-}
-
-async function* streamOpenAI(
-  messages: ValidatedMessage[],
-  signal: AbortSignal,
-): AsyncGenerator<string, void, unknown> {
-  const stream = await getOpenAI().chat.completions.create(
-    {
-      model: getEnv().OPENAI_MODEL,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      temperature: 0.7,
-      max_tokens: 1200,
-      stream: true,
-    },
-    { signal } as unknown as Record<string, unknown>,
-  );
-
-  for await (const chunk of stream) {
-    if (signal.aborted) return;
-    const content = chunk.choices[0]?.delta?.content;
-    if (content) {
-      yield content;
-    }
-  }
-}
+const MAX_TOKENS = 1200;
 
 async function validateChatOwnership(
   chatId: string,
@@ -286,7 +249,7 @@ export async function POST(request: NextRequest) {
 
       (async () => {
         try {
-          for await (const token of streamOpenAI(conversationHistory, signal)) {
+          for await (const token of streamAnswer(conversationHistory, MAX_TOKENS, signal)) {
             if (fullContent.length >= CHAT_LIMITS.MAX_RESPONSE_CHARS) break;
             fullContent += token;
             writeEvent({ token, done: false });
@@ -338,8 +301,7 @@ export async function POST(request: NextRequest) {
     const { signal, cancel } = withTimeout();
     let aiContent: string;
     try {
-      const content = await callOpenAI(conversationHistory, signal);
-      aiContent = content || 'Errore: risposta vuota dal modello';
+      aiContent = await complete(conversationHistory, MAX_TOKENS, (text) => text, signal);
     } catch (openaiError) {
       console.error(
         'OpenAI error:',

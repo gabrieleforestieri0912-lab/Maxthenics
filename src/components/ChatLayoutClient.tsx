@@ -7,8 +7,8 @@ import ChatWidget from './ChatWidget';
 function ChatLayoutInner() {
   const location = useLocation();
 
-  // Niente minichat sulla landing e nel carrello
-  if (location.pathname === '/' || location.pathname === '/cart') return null;
+  // Niente minichat sulla landing, nel carrello e nella chat a tutta pagina
+  if (['/', '/cart', '/chat'].includes(location.pathname)) return null;
 
   return (
     <>

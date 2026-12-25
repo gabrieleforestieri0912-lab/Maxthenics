@@ -1,28 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import {
-  Plus,
-  Trash2,
-  LogOut,
-  Menu,
-  MessageSquare,
-  User as UserIcon,
-  Brain,
-  ChevronLeft,
-  Copy,
-  Check,
-  ThumbsUp,
-  ThumbsDown,
-  ChevronDown,
-  Sparkles,
-  RefreshCw,
-  Pencil,
-  Download,
-  Search,
-  X,
-  CheckCheck,
-} from "lucide-react";
+import { Plus, Trash2, LogOut, Menu, MessageSquare, User as UserIcon, ChevronLeft, Copy, Check, ThumbsUp, ThumbsDown, ChevronDown, RefreshCw, Pencil, Download, Search, X, CheckCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
@@ -123,7 +102,6 @@ const Chat: React.FC = () => {
     }
     return 0;
   });
-  const [hasAutoGreeted, setHasAutoGreeted] = useState(false);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<number | null>(null);
   const [showFollowUps, setShowFollowUps] = useState(false);
@@ -164,15 +142,6 @@ const Chat: React.FC = () => {
       setGuestMessageCount(0);
     }
   }, [user]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    if (!hasAutoGreeted && messages.length === 0 && !isLoading) {
-      setHasAutoGreeted(true);
-      sendMessage("", true);
-    }
-  }, [hasAutoGreeted, messages.length, isLoading, sendMessage]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -244,7 +213,6 @@ const Chat: React.FC = () => {
   const startNewChat = () => {
     clearChat();
     setShowFollowUps(false);
-    setHasAutoGreeted(false);
     setSearchQuery("");
     setShowSearch(false);
     setTimeout(() => inputRef.current?.focus(), 100);
@@ -477,19 +445,16 @@ const Chat: React.FC = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setDeleteConfirmId(null)}
-                className="absolute inset-0 bg-zinc-500/30 dark:bg-zinc-950/80 backdrop-blur-md"
+                className="absolute inset-0 bg-zinc-900/40 dark:bg-black/60"
               />
               <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                className="relative w-full max-w-[360px] card p-8 shadow-2xl"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="relative w-full max-w-[360px] card p-6 shadow-xl"
               >
-                <div className="w-14 h-14 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center mb-6">
-                  <Trash2 className="text-red-500" size={28} aria-hidden />
-                </div>
-                <h3 className="text-xl font-bold text-zinc-900 dark:text-white tracking-tight mb-3">{t("Elimina chat?", "Delete chat?")}</h3>
-                <p className="body-copy text-sm mb-8">{t("Questa azione è irreversibile. Tutti i dati di questa conversazione verranno rimossi dai nostri sistemi.", "This action is irreversible. All data in this conversation will be removed from our systems.")}</p>
+                <h3 className="text-xl font-medium text-zinc-900 dark:text-white tracking-tight mb-3">{t("Elimina chat?", "Delete chat?")}</h3>
+                <p className="body-copy text-sm mb-8">{t("La conversazione viene cancellata e non si può recuperare.", "The conversation is deleted and cannot be recovered.")}</p>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -516,7 +481,7 @@ const Chat: React.FC = () => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             onClick={() => setIsSidebarOpen(true)}
-            className="fixed top-6 left-6 z-50 p-3 card hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors duration-300 ease-out shadow-2xl group"
+            className="fixed top-6 left-6 z-50 p-3 card hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-smooth group"
           >
               <Menu size={20} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors duration-300 ease-out" />
           </motion.button>
@@ -529,8 +494,8 @@ const Chat: React.FC = () => {
             width: isSidebarOpen ? 300 : 0,
             opacity: isSidebarOpen ? 1 : 0,
           }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="fixed lg:relative inset-y-0 left-0 z-40 bg-white/70 dark:bg-zinc-950/50 backdrop-blur-3xl border-r border-zinc-200 dark:border-white/10 flex flex-col overflow-hidden"
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="fixed lg:relative inset-y-0 left-0 z-40 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-white/10 flex flex-col overflow-hidden"
         >
           <div className="p-6 border-b border-zinc-200 dark:border-white/10">
             <div className="flex items-center justify-between mb-8">
@@ -540,10 +505,10 @@ const Chat: React.FC = () => {
                   alt="Maxthenics"
                   width={36}
                   height={36}
-                  className="rounded-xl object-contain group-hover:scale-110 transition-transform duration-300 ease-out"
+                  className="rounded-xl object-contain transition-transform duration-300 ease-out"
                 />
-                <span className="text-lg font-bold tracking-tight uppercase">
-                  MAX<span className="text-red-600">THENICS</span>
+                <span className="text-lg font-medium tracking-tight">
+                  Maxthenics
                 </span>
               </Link>
               <button
@@ -578,7 +543,7 @@ const Chat: React.FC = () => {
                 <div key={chat._id} className="relative group/item">
                   <button
                     onClick={() => selectChat(chat._id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-bold transition-colors duration-300 ease-out group border ${activeChatId === chat._id
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium transition-colors duration-300 ease-out group border ${activeChatId === chat._id
                       ? "bg-red-600/10 text-red-500 border-red-500/20"
                       : "text-zinc-500 hover:bg-zinc-900/5 dark:hover:bg-white/5 hover:text-zinc-700 dark:hover:text-zinc-300 border-transparent"
                       }`}
@@ -604,7 +569,7 @@ const Chat: React.FC = () => {
                     <button
                       onClick={(e) => { e.stopPropagation(); startRename(chat._id, chat.title); }}
                       title={t("Rinomina", "Rename")}
-                      className="p-1.5 text-zinc-400 dark:text-zinc-500 hover:text-amber-500 opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 transition-smooth"
+                      className="p-1.5 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 transition-smooth"
                     >
                       <Pencil size={12} />
                     </button>
@@ -621,7 +586,7 @@ const Chat: React.FC = () => {
             )}
           </div>
 
-          <div className="p-6 border-t border-zinc-200 dark:border-white/10 bg-zinc-100/60 dark:bg-zinc-950/40">
+          <div className="p-6 border-t border-zinc-200 dark:border-white/10">
             {user ? (
               <div className="flex items-center gap-3">
                 {user.avatar ? (
@@ -639,19 +604,11 @@ const Chat: React.FC = () => {
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <p className="text-sm font-bold truncate tracking-tight text-zinc-900 dark:text-white">{user.name}</p>
-                    {user.subscriptionTier && user.subscriptionTier !== 'free' && (
-                      <span className="meta-mono px-1.5 py-0.5 bg-amber-500/10 border border-amber-500/20 rounded text-amber-500">
-                        {user.subscriptionTier}
-                      </span>
-                    )}
+                    <p className="text-sm font-medium truncate tracking-tight text-zinc-900 dark:text-white">{user.name}</p>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-                    <p className="meta-mono">
-                      {user.subscriptionTier === 'free' || !user.subscriptionTier ? 'Basic' : user.subscriptionTier}
-                    </p>
-                  </div>
+                  <p className="meta-mono">
+                    {t("Piano", "Plan")} {user.subscriptionTier === 'free' || !user.subscriptionTier ? 'Basic' : user.subscriptionTier}
+                  </p>
                 </div>
                 <button
                   onClick={handleLogout}
@@ -671,13 +628,13 @@ const Chat: React.FC = () => {
                     to="/login"
                     className="btn-secondary-sm"
                   >
-                    Login
+                    {t("Accedi", "Log in")}
                   </Link>
                   <Link
                     to="/register"
                     className="btn-primary-sm"
                   >
-                    Join
+                    {t("Registrati", "Sign up")}
                   </Link>
                 </div>
               </div>
@@ -693,7 +650,7 @@ const Chat: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsSidebarOpen(false)}
-              className="fixed inset-0 bg-zinc-500/30 dark:bg-zinc-950/80 backdrop-blur-md z-30 lg:hidden"
+              className="fixed inset-0 bg-zinc-900/40 dark:bg-black/60 z-30 lg:hidden"
             />
           )}
         </AnimatePresence>
@@ -702,7 +659,7 @@ const Chat: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0 relative h-full">
 
           {/* Top bar */}
-          <div className="px-6 py-3 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between shrink-0 bg-white/60 dark:bg-zinc-950/30 backdrop-blur-xl">
+          <div className="px-6 py-3 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between shrink-0 bg-white dark:bg-zinc-950">
             <div className="flex items-center gap-3">
               {showSearch ? (
                 <div className="flex items-center gap-2">
@@ -748,7 +705,6 @@ const Chat: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <Brain size={16} className="text-red-500" aria-hidden />
                   <span className="eyebrow">
                     Sthenox
                   </span>
@@ -783,14 +739,14 @@ const Chat: React.FC = () => {
                         >
                           <button
                             onClick={handleExportText}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-colors duration-300 ease-out text-left border-b border-zinc-200 dark:border-white/10"
+                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-colors duration-300 ease-out text-left border-b border-zinc-200 dark:border-white/10"
                           >
                             <Copy size={14} />
                             {t("Copia chat (testo)", "Copy chat (text)")}
                           </button>
                           <button
                             onClick={handleExportMarkdown}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-colors duration-300 ease-out text-left"
+                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-colors duration-300 ease-out text-left"
                           >
                             <Download size={14} />
                             {t("Scarica Markdown", "Download Markdown")}
@@ -815,31 +771,21 @@ const Chat: React.FC = () => {
           >
             {!hasMessages ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="max-w-2xl mx-auto text-center px-6 w-full"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-2xl mx-auto w-full"
               >
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                  className="w-16 h-16 rounded-2xl bg-red-600/10 border border-red-500/20 flex items-center justify-center mx-auto mb-8"
-                >
-                  <Brain size={32} className="text-red-500" aria-hidden />
-                </motion.div>
-
-                <p className="eyebrow mb-3">{t("Coach AI Sthenox", "Sthenox AI Coach")}</p>
                 <h2 className="page-title mb-4">
-                  {t("Come posso aiutarti?", "How can I help?")}
+                  {t("Su cosa ti stai allenando?", "What are you working on?")}
                 </h2>
-                <p className="body-copy text-sm mb-10 max-w-md mx-auto">
+                <p className="body-copy mb-8 max-w-lg">
                   {t(
-                    "Protocolli d'azione, analisi biomeccanica e programmazione d'élite a tua disposizione.",
-                    "Action protocols, biomechanical analysis and elite programming at your disposal."
+                    "Chiedi come sbloccare una skill, sistemare la tecnica o organizzare la settimana. Se hai dolore, senti prima un medico.",
+                    "Ask how to unlock a skill, fix your form or plan your week. If something hurts, see a doctor first."
                   )}
                 </p>
 
-                <div className="max-w-xl mx-auto mb-10">
+                <div className="mb-10">
                   <ChatInput
                     value={input}
                     onChange={setInput}
@@ -861,7 +807,7 @@ const Chat: React.FC = () => {
                     }}
                     onEscape={handleInputEscape}
                   />
-                  <p className="meta-mono text-center mt-3">
+                  <p className="meta-mono mt-3">
                     <kbd className="px-1.5 py-0.5 bg-zinc-200 dark:bg-zinc-900 rounded text-zinc-500">Enter</kbd> {t("invia", "send")} · <kbd className="px-1.5 py-0.5 bg-zinc-200 dark:bg-zinc-900 rounded text-zinc-500">Shift+Enter</kbd> {t("nuova riga", "new line")}
                   </p>
                 </div>
@@ -899,15 +845,7 @@ const Chat: React.FC = () => {
                           >
                             <div className={`max-w-[85%] lg:max-w-[80%] ${msg.role === "user" ? "text-right" : "text-left"}`}>
                               {msg.role === "assistant" && msgIdx === 0 && (
-                                <div className="flex items-center gap-2 mb-3">
-                                  <div className="w-8 h-8 bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl flex items-center justify-center">
-                                    <Brain size={14} className="text-red-500" />
-                                  </div>
-                                  <span className="eyebrow flex items-center gap-1.5">
-                                    <Sparkles size={10} aria-hidden />
-                                    Sthenox
-                                  </span>
-                                </div>
+                                <p className="eyebrow mb-2">Sthenox</p>
                               )}
 
                               {/* Edit mode for user messages */}
@@ -941,7 +879,7 @@ const Chat: React.FC = () => {
                                 <>
                                   <div
                                     className={`card p-4 text-sm leading-relaxed ${msg.role === "user"
-                                      ? "bg-red-600/90 border-red-500/30 text-white"
+                                      ? "bg-red-600 dark:bg-red-600 border-transparent text-white"
                                       : "text-zinc-700 dark:text-zinc-200"
                                       }`}
                                   >
@@ -972,9 +910,9 @@ const Chat: React.FC = () => {
                                         title={t("Copia messaggio", "Copy message")}
                                       >
                                         {copiedMessageId === globalIdx ? (
-                                          <Check size={10} className="text-green-500" />
+                                          <Check size={13} className="text-green-500" />
                                         ) : (
-                                          <Copy size={10} />
+                                          <Copy size={13} />
                                         )}
                                       </button>
 
@@ -982,10 +920,10 @@ const Chat: React.FC = () => {
                                       {msg.role === "user" && !isStreaming && (
                                         <button
                                           onClick={() => startEdit(globalIdx, msg.content)}
-                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-amber-500 transition-colors duration-300 ease-out"
+                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
                                           title={t("Modifica messaggio", "Edit message")}
                                         >
-                                          <Pencil size={10} />
+                                          <Pencil size={13} />
                                         </button>
                                       )}
 
@@ -993,10 +931,10 @@ const Chat: React.FC = () => {
                                       {msg.role === "assistant" && !isStreaming && !isLoading && globalIdx === messages.length - 1 && (
                                         <button
                                           onClick={() => regenerate()}
-                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-blue-500 transition-colors duration-300 ease-out"
+                                          className="p-1 text-zinc-500 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
                                           title={t("Rigenera risposta", "Regenerate response")}
                                         >
-                                          <RefreshCw size={10} />
+                                          <RefreshCw size={13} />
                                         </button>
                                       )}
                                     </div>
@@ -1050,9 +988,9 @@ const Chat: React.FC = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex justify-start pl-14"
+                    className="flex justify-start"
                   >
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {suggestedFollowUps.map((followUp, idx) => (
                         <motion.button
                           key={idx}
@@ -1061,7 +999,7 @@ const Chat: React.FC = () => {
                           transition={{ delay: idx * 0.05 }}
                           onClick={() => handleSuggestionClick(followUp)}
                           disabled={isLoading || isStreaming || isOffline}
-                          className="px-3 py-2 card text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:border-red-500/30 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors duration-300 ease-out text-left flex items-center gap-2 whitespace-nowrap disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                          className="px-3 py-2 card text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:border-red-500/30 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors duration-300 ease-out text-left flex items-center gap-2 whitespace-nowrap disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
                           <Plus size={10} className="shrink-0 text-zinc-400 dark:text-zinc-700" />
                           {followUp}
@@ -1084,7 +1022,7 @@ const Chat: React.FC = () => {
                           {[0, 1, 2].map((i) => (
                             <motion.span
                               key={i}
-                              animate={{ scale: [1, 1.4, 1], opacity: [0.4, 1, 0.4] }}
+                              animate={{ opacity: [0.3, 1, 0.3] }}
                               transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }}
                               className="w-2 h-2 bg-red-600 rounded-full"
                             />
@@ -1100,14 +1038,14 @@ const Chat: React.FC = () => {
                           {[0, 1, 2].map((i) => (
                             <motion.span
                               key={i}
-                              animate={{ scale: [1, 1.4, 1], opacity: [0.4, 1, 0.4] }}
+                              animate={{ opacity: [0.3, 1, 0.3] }}
                               transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }}
                               className="w-2 h-2 bg-zinc-600 rounded-full"
                             />
                           ))}
                         </div>
                         <span className="meta-mono">
-                          {t("Analisi in corso...", "Thinking...")}
+                          {t("Sto pensando…", "Thinking…")}
                         </span>
                       </div>
                     )}
@@ -1116,14 +1054,14 @@ const Chat: React.FC = () => {
                 {/* Offline / errore con Riprova */}
                 {isOffline && hasMessages && (
                   <div role="alert" className="card flex items-center justify-between gap-3 border-amber-500/30 px-4 py-3 text-sm">
-                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                    <span className="font-medium text-amber-600 dark:text-amber-400">
                       {t("Sei offline. Le risposte riprenderanno alla riconnessione.", "You are offline. Answers will resume on reconnect.")}
                     </span>
                   </div>
                 )}
                 {lastError && !isLoading && (
                   <div role="alert" className="card flex items-center justify-between gap-3 border-red-500/30 px-4 py-3 text-sm">
-                    <span className="font-bold text-red-600 dark:text-red-400">{lastError}</span>
+                    <span className="font-medium text-red-600 dark:text-red-400">{lastError}</span>
                     <button
                       type="button"
                       onClick={() => retry()}
@@ -1142,11 +1080,11 @@ const Chat: React.FC = () => {
           {/* Scroll to bottom button */}
           {showScrollButton && hasMessages && (
             <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               onClick={scrollToBottom}
-              className="absolute bottom-40 right-8 z-20 p-3 card hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors duration-300 ease-out shadow-2xl group"
+              className="absolute bottom-40 right-8 z-20 p-3 card hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-smooth group"
             >
               <ChevronDown size={18} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors duration-300 ease-out" />
             </motion.button>
@@ -1171,9 +1109,6 @@ const Chat: React.FC = () => {
                 />
                 <div className="flex items-center justify-between mt-4 px-6">
                   <div className="flex items-center gap-4">
-                    <p className="meta-mono">
-                      {t("Terminale Sthenox", "Sthenox Terminal")}
-                    </p>
                     {activeChat && (
                       <p className="meta-mono max-w-[200px] truncate">
                         {activeChat.title}
@@ -1183,9 +1118,9 @@ const Chat: React.FC = () => {
                   {!user ? (
                     <p className="meta-mono">
                       {guestMessageCount >= 5 ? (
-                        <span className="text-red-500">{t("Accesso Limitato.", "Limited Access.")} <Link to="/register" className="underline">{t("Registrati", "Sign up")}</Link></span>
+                        <span className="text-red-500">{t("Messaggi gratuiti finiti.", "No free messages left.")} <Link to="/register" className="underline">{t("Registrati", "Sign up")}</Link></span>
                       ) : (
-                        <span className="text-zinc-500 dark:text-zinc-500">{t("Buffer ospite:", "Guest buffer:")} {5 - guestMessageCount} msg</span>
+                        <span className="text-zinc-500 dark:text-zinc-500">{t("Messaggi gratuiti rimasti:", "Free messages left:")} {5 - guestMessageCount}</span>
                       )}
                     </p>
                   ) : (

@@ -4,27 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronDown,
-  Calendar,
-  Clock,
-  Dumbbell,
-  Zap,
-  Star,
-  AlertCircle,
-  Download,
-  FileText,
-  FileJson,
-  Printer,
-  Pencil,
-  Trash2,
-  Plus,
-  TrendingUp,
-  Award,
-  Search,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
+import { ChevronDown, Dumbbell, AlertCircle, Download, FileText, FileJson, Printer, Pencil, Trash2, Plus, Search, XCircle } from "lucide-react";
 import { downloadTxt, downloadJson, downloadPdf, downloadCsv, downloadWeeksTxt, downloadWeeksCsv, downloadWeeksPdf, downloadWeeksJson } from "../lib/exportProgram";
 import type { ProgramForExport, ExerciseExport } from "../lib/exportProgram";
 import { useAuth } from "../context/AuthContext";
@@ -36,16 +16,11 @@ import SEO from "../components/SEO";
 import type { SavedProgram } from "../types/program";
 import { savedToProgram } from "../types/program";
 
-interface TrendData {
-  label: string;
-  current: number;
-  target: number;
-}
 
-const LEVEL_CONFIG: Record<string, { color: string; bg: string; bar: string; label: { it: string; en: string } }> = {
-  principiante: { color: "text-emerald-400", bg: "bg-emerald-500/10", bar: "bg-emerald-500", label: { it: "Principiante", en: "Beginner" } },
-  intermedio: { color: "text-red-400", bg: "bg-red-500/10", bar: "bg-red-500", label: { it: "Intermedio", en: "Intermediate" } },
-  avanzato: { color: "text-amber-400", bg: "bg-amber-500/10", bar: "bg-amber-500", label: { it: "Avanzato", en: "Advanced" } },
+const LEVEL_CONFIG: Record<string, { label: { it: string; en: string } }> = {
+  principiante: { label: { it: "Principiante", en: "Beginner" } },
+  intermedio: { label: { it: "Intermedio", en: "Intermediate" } },
+  avanzato: { label: { it: "Avanzato", en: "Advanced" } },
 };
 
 const MyWorkouts: React.FC = () => {
@@ -232,27 +207,6 @@ const MyWorkouts: React.FC = () => {
     return map[val] || val;
   };
 
-  // ─── PROGRESS DERIVED FROM PROGRAM DATA ───────────────────────────────────
-  const getProgressData = (p: SavedProgram): TrendData[] => {
-    const intensityFactor = p.intensity === "alta" ? 0.88 : p.intensity === "baja" ? 0.70 : 0.79;
-
-    // Slightly "improve performance" each week based on level and intensity
-    const levelMultiplier =
-      p.level === "avanzato" ? 1.15 : p.level === "intermedio" ? 1.0 : 0.85;
-
-    return [1, 2, 3, 4].map((week) => {
-      const base = Math.min(68, 52 + week * 6);
-      const target = Math.min(95, 78 + week * (p.level === "principiante" ? 3 : 4));
-      const current = Math.round(
-        Math.min(
-          target * intensityFactor,
-          base * levelMultiplier + week * 3.5
-        )
-      );
-      return { label: t(`Sett. ${week}`, `Week ${week}`), current, target: Math.round(target) };
-    });
-  };
-
   // ─── AUTH GUARD ────────────────────────────────────────────────────────
   if (!user) {
     return (
@@ -290,8 +244,6 @@ const MyWorkouts: React.FC = () => {
 
       <div className="page-shell px-6 lg:px-8">
         {/* Background atmosphere */}
-        <div className="absolute top-0 left-1/3 w-[600px] h-[600px] bg-red-600/5 rounded-full blur-[150px] pointer-events-none -z-10" aria-hidden />
-        <div className="absolute bottom-0 right-1/3 w-[500px] h-[500px] bg-orange-600/5 rounded-full blur-[150px] pointer-events-none -z-10" aria-hidden />
 
         <div className="container-max">
           {/* ── PAGE HEADER ─────────────────────────────── */}
@@ -303,14 +255,13 @@ const MyWorkouts: React.FC = () => {
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div>
-                <p className="eyebrow">{t("Dashboard Allenamento", "Training Dashboard")}</p>
-                <h1 className="page-title mt-2 text-3xl sm:text-4xl md:text-5xl">
+                <h1 className="page-title">
                   {t("I miei workout", "My workouts")}
                 </h1>
-                <p className="body-copy text-sm mt-3 max-w-xl">
+                <p className="mt-3 max-w-xl">
                   {stats.total > 0
-                    ? t(`Hai ${stats.total} programma${stats.total > 1 ? "i" : ""} attivo${stats.total > 1 ? "i" : ""}. Modificalo, esportalo o allenati.`, `You have ${stats.total} active program${stats.total > 1 ? "s" : ""}. Edit it, export it or train.`)
-                    : t("Non hai ancora nessun programma. Inizia a costruire il tuo percorso.", "You don't have any programs yet. Start building your journey.")}
+                    ? t(`${stats.total} ${stats.total > 1 ? "programmi salvati" : "programma salvato"}. Puoi modificarli, esportarli o eliminarli.`, `${stats.total} saved program${stats.total > 1 ? "s" : ""}. You can edit, export or delete them.`)
+                    : t("Le schede che generi restano qui.", "The plans you generate stay here.")}
                 </p>
               </div>
               <Button
@@ -319,7 +270,7 @@ const MyWorkouts: React.FC = () => {
                 className="shrink-0"
               >
                 <Plus className="w-4 h-4" aria-hidden />
-                {t("Nuovo Programma", "New Program")}
+                {t("Nuovo programma", "New program")}
               </Button>
             </div>
           </motion.div>
@@ -333,80 +284,12 @@ const MyWorkouts: React.FC = () => {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
                 role="status"
-                className="mb-8 card border-emerald-500/20 bg-emerald-500/[0.08] p-4 flex items-center gap-4"
+                className="mb-8 card p-4"
               >
-                <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" aria-hidden />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-zinc-900 dark:text-white">{t("Programma modificato con successo!", "Program updated successfully!")}</p>
-                  <p className="text-xs text-zinc-500 mt-0.5">{t("Le modifiche sono state salvate automaticamente.", "Your changes were saved automatically.")}</p>
-                </div>
+                <p className="font-semibold text-zinc-900 dark:text-white">{t("Programma aggiornato e salvato", "Program updated and saved")}</p>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* ── STATS BAR ────────────────────────────────── */}
-          {stats.total > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8"
-            >
-              {[
-                {
-                  val: stats.total,
-                  label: t("Programmi Attivi", "Active Programs"),
-                  icon: Dumbbell,
-                  col: "text-zinc-900 dark:text-white",
-                  bg: "bg-linear-to-br from-zinc-200 to-zinc-300 dark:from-zinc-800 dark:to-zinc-900",
-                  accent: "from-red-500/10 to-orange-500/10",
-                  border: "border-red-500/15",
-                },
-                {
-                  val: stats.beginner,
-                  label: t("Principianti", "Beginners"),
-                  icon: Award,
-                  col: "text-emerald-400",
-                  bg: "bg-linear-to-br from-emerald-100 to-zinc-300 dark:from-emerald-950/40 dark:to-zinc-900",
-                  accent: "from-emerald-500/10 to-emerald-600/5",
-                  border: "border-emerald-500/15",
-                },
-                {
-                  val: stats.intermediate,
-                  label: t("Intermedi", "Intermediate"),
-                  icon: Zap,
-                  col: "text-red-400",
-                  bg: "bg-linear-to-br from-red-100 to-zinc-300 dark:from-red-950/40 dark:to-zinc-900",
-                  accent: "from-red-500/10 to-red-600/5",
-                  border: "border-red-500/15",
-                },
-                {
-                  val: stats.advanced,
-                  label: t("Avanzati", "Advanced"),
-                  icon: Star,
-                  col: "text-amber-400",
-                  bg: "bg-linear-to-br from-amber-100 to-zinc-300 dark:from-amber-950/40 dark:to-zinc-900",
-                  accent: "from-amber-500/10 to-amber-600/5",
-                  border: "border-amber-500/15",
-                },
-              ].map((s) => (
-                <div key={s.label} className={`card ${s.border} p-5 relative overflow-hidden`}>
-                  <div className={`absolute inset-0 bg-linear-to-br ${s.accent} pointer-events-none`} aria-hidden />
-                  <div className="relative z-10 flex items-center justify-between">
-                    <div>
-                      <p className={`text-2xl sm:text-3xl font-bold ${s.col}`}>{s.val}</p>
-                      <p className="meta-mono mt-1">{s.label}</p>
-                    </div>
-                    <div className={`w-10 h-10 rounded-lg ${s.border} flex items-center justify-center`}>
-                      <s.icon className={`w-5 h-5 ${s.col}`} aria-hidden />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          )}
 
           {/* ── SEARCH & FILTERS ─────────────────────────── */}
           {stats.total > 0 && (
@@ -456,7 +339,7 @@ const MyWorkouts: React.FC = () => {
                     onClick={() => setFilterLevel(filterLevel === f.val ? null : f.val)}
                     className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors duration-300 ease-out border ${
                       filterLevel === f.val
-                        ? "bg-red-600 text-white border-red-500"
+                        ? "bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white"
                         : "bg-white dark:bg-zinc-950/60 text-zinc-500 border-zinc-200 dark:border-white/10 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-400 dark:hover:border-white/25"
                     }`}
                   >
@@ -473,7 +356,7 @@ const MyWorkouts: React.FC = () => {
               <EmptyState
                 icon={Dumbbell}
                 title={t("Nessun programma ancora", "No programs yet")}
-                description={t("Il tuo primo piano di allenamento personalizzato ti aspetta. Compila il wizard e lascia che l'IA crei il programma giusto per te.", "Your first personalized training plan awaits. Fill in the wizard and let the AI create the right program for you.")}
+                description={t("Rispondi a cinque passaggi e il generatore scrive la prima scheda.", "Answer five steps and the generator writes your first plan.")}
               >
                 <Button size="lg" className="w-full" onClick={navigateToCreate}>
                   <Plus className="w-4 h-4" aria-hidden />
@@ -497,7 +380,7 @@ const MyWorkouts: React.FC = () => {
                   setSearchQuery("");
                   setFilterLevel(null);
                 }}
-                className="mt-4 text-red-500 text-xs font-bold uppercase tracking-wider hover:underline"
+                className="mt-4 text-red-500 text-xs font-bold hover:underline"
               >
                 {t("Rimuovi filtri", "Clear filters")}
               </button>
@@ -530,32 +413,14 @@ const MyWorkouts: React.FC = () => {
                     exit={{ opacity: 0, y: -12 }}
                     layout
                     transition={{ duration: 0.3, delay: idx * 0.05 }}
-                    className={`relative group card bg-white dark:bg-zinc-900/40 overflow-hidden hover:border-red-500/20 transition-all duration-300 ease-out hover:bg-zinc-100 dark:hover:bg-zinc-900/70 ${
-                      viewMode === "list" ? "" : ""
-                    }`}
+                    className="card relative"
                   >
-                    {/* Top accent gradient */}
-                    <div className={`h-1 bg-linear-to-r ${p.level === "avanzato" ? "from-amber-500 to-red-500" : p.level === "intermedio" ? "from-red-500 to-orange-500" : "from-emerald-500 to-teal-500"}`} />
-
                     <div className="p-5 sm:p-6">
                       {/* Card header */}
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap gap-1.5 mb-2">
-                            <span className={`meta-mono px-2.5 py-1 rounded-full ${lvlCfg.bg} ${lvlCfg.color} border border-zinc-200 dark:border-white/10`}>
-                              {t(lvlCfg.label.it, lvlCfg.label.en)}
-                            </span>
-                            <span className="meta-mono px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">
-                              {p.focus}
-                            </span>
-                            {formatIntensity(p.intensity) && (
-                              <span className="meta-mono px-2.5 py-1 rounded-full bg-zinc-900/5 dark:bg-white/5 text-zinc-500 border border-zinc-200 dark:border-white/5">
-                                {formatIntensity(p.intensity)}
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="text-lg font-black text-zinc-900 dark:text-white truncate leading-tight">{p.title}</h3>
-                          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                          <h3 className="text-xl">{p.title}</h3>
+                          <p className="text-[13px] text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
                             {p.description || p.goals || t("Programma AI personalizzato", "Personalized AI program")}
                           </p>
                         </div>
@@ -564,14 +429,14 @@ const MyWorkouts: React.FC = () => {
                         <div className="flex gap-0.5 shrink-0">
                           <button
                             onClick={() => handleEdit(p.id, programIndex)}
-                            className="p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-all duration-300 ease-out"
+                            className="p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-smooth"
                             title={t("Modifica", "Edit")}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(p.id, programIndex)}
-                            className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-600/10 rounded-xl transition-all duration-300 ease-out"
+                            className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-600/10 rounded-xl transition-smooth"
                             title={t("Elimina", "Delete")}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -579,7 +444,7 @@ const MyWorkouts: React.FC = () => {
                           <div className="relative">
                             <button
                               onClick={() => setExportOpenId(isExportOpen ? null : p.id)}
-                              className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all duration-300 ease-out"
+                              className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-smooth"
                               title={t("Esporta", "Export")}
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -589,7 +454,7 @@ const MyWorkouts: React.FC = () => {
                                 <div className="fixed inset-0 z-40" onClick={() => setExportOpenId(null)} />
                                 <div className="absolute right-0 top-full mt-1 z-50 w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl shadow-2xl overflow-hidden">
                                   <div className="p-1.5">
-                                    <p className="text-[9px] text-zinc-500 uppercase tracking-wider px-2 py-1 font-bold">{t("Esporta semplice", "Simple export")}</p>
+                                    <p className="text-[13px] text-zinc-500 px-2 py-1 font-bold">{t("Esporta semplice", "Simple export")}</p>
                                     <button onClick={() => handleExport("txt", p)}
                                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">
                                       <FileText size={13} className="text-zinc-500" /> TXT
@@ -608,7 +473,7 @@ const MyWorkouts: React.FC = () => {
                                     </button>
                                   </div>
                                   <div className="border-t border-zinc-200 dark:border-white/5 p-1.5">
-                                    <p className="text-[9px] text-zinc-500 uppercase tracking-wider px-2 py-1 font-bold">{t("Completo (settimane)", "Full (weeks)")}</p>
+                                    <p className="text-[13px] text-zinc-500 px-2 py-1 font-bold">{t("Completo (settimane)", "Full (weeks)")}</p>
                                     <button onClick={() => handleExport("weeks-txt", p)}
                                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">
                                       <FileText size={13} className="text-zinc-500" /> TXT
@@ -634,53 +499,22 @@ const MyWorkouts: React.FC = () => {
                       </div>
 
                       {/* Meta chips */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-zinc-600 mb-4">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {p.date}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {t(`${p.daysPerWeek}g/sett`, `${p.daysPerWeek}d/week`)} · {p.sessionDuration || 60}min
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Dumbbell className="w-3 h-3" />
-                          {p.exercises?.length || 0} {t("esercizi", "exercises")}
-                        </span>
-                        {p.equipment && (
-                          <span className="flex items-center gap-1">
-                            <Dumbbell className="w-3 h-3" />
-                            {p.equipment}
-                          </span>
-                        )}
-                      </div>
+                      <p className="mb-4 text-[15px]">
+                        {[
+                          t(lvlCfg.label.it, lvlCfg.label.en),
+                          p.focus,
+                          formatIntensity(p.intensity),
+                          t(`${p.daysPerWeek} giorni a settimana`, `${p.daysPerWeek} days a week`),
+                          `${p.sessionDuration || 60} min`,
+                          `${p.exercises?.length || 0} ${t("esercizi", "exercises")}`,
+                          p.equipment,
+                          p.date,
+                        ].filter(Boolean).join(", ")}
+                      </p>
 
-                      {/* Exercise tags preview */}
-                      {p.exercises && p.exercises.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mb-4">
-                          {p.exercises.slice(0, 5).map((ex: any, j: number) => (
-                            <span
-                              key={j}
-                              className="text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 bg-red-500/5 text-red-500/50 rounded-full border border-red-500/10"
-                            >
-                              {ex.name}
-                            </span>
-                          ))}
-                          {p.exercises.length > 5 && (
-                            <span className="text-[8px] text-zinc-700 font-bold">+{p.exercises.length - 5}</span>
-                          )}
-                        </div>
-                      )}
+                      {p.goals && <p className="mb-4 line-clamp-2 text-[15px]">{t("Obiettivi", "Goals")}: {p.goals}</p>}
 
-                      {/* Goals bar */}
-                      {p.goals && (
-                        <div className="bg-white dark:bg-zinc-950/50 rounded-xl p-3.5 border border-zinc-200 dark:border-white/5 border-l-2 border-l-red-500/40 mb-4">
-                          <p className="text-[10px] text-zinc-600 font-black uppercase tracking-wider mb-1">{t("Obiettivi", "Goals")}</p>
-                          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">&ldquo;{p.goals}&rdquo;</p>
-                        </div>
-                      )}
-
-                      {/* Expandable: Body focus + mock progress */}
+                      
                       <AnimatePresence>
                         {isExpanded && (
                           <motion.div
@@ -694,10 +528,10 @@ const MyWorkouts: React.FC = () => {
                               {/* Body Focus */}
                               {p.bodyFocus && p.bodyFocus.length > 0 && (
                                 <div>
-                                  <p className="text-[10px] font-black uppercase tracking-wider text-zinc-600 mb-2">{t("Aree Focus", "Focus Areas")}</p>
+                                  <p className="text-[13px] font-semibold text-zinc-600 mb-2">{t("Zone del corpo", "Body areas")}</p>
                                   <div className="flex flex-wrap gap-1.5">
                                     {p.bodyFocus.map((bf: string) => (
-                                      <span key={bf} className="text-[9px] font-bold px-2.5 py-1 bg-red-500/10 text-red-400/70 rounded-full border border-red-500/20">
+                                      <span key={bf} className="text-sm px-2.5 py-1 rounded-lg bg-zinc-900/5 dark:bg-white/5">
                                         {bf}
                                       </span>
                                     ))}
@@ -713,52 +547,10 @@ const MyWorkouts: React.FC = () => {
                                   { label: t("Altezza", "Height"), value: `${p.height || "—"} cm` },
                                 ].map((s) => (
                                   <div key={s.label} className="text-center p-2.5 rounded-xl bg-white dark:bg-zinc-950/50 border border-zinc-200 dark:border-white/5">
-                                    <p className="text-[9px] text-zinc-600 font-bold uppercase tracking-wider mb-0.5">{s.label}</p>
-                                    <p className="text-sm font-black text-zinc-900 dark:text-white">{s.value}</p>
+                                    <p className="text-[13px] text-zinc-600 font-bold mb-0.5">{s.label}</p>
+                                    <p className="text-sm font-semibold text-zinc-900 dark:text-white">{s.value}</p>
                                   </div>
                                 ))}
-                              </div>
-
-                              {/* Progress visualization */}
-                              <div>
-                                <p className="text-[10px] font-black uppercase tracking-wider text-zinc-600 mb-3 flex items-center gap-1.5">
-                                  <TrendingUp className="w-3 h-3" />
-                                  {t("Andamento Previsto", "Expected Progress")}
-                                </p>
-                                <div className="flex items-end gap-2 h-16 px-1">
-                                  {getProgressData(p).map((pt, i) => (
-                                    <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
-                                      <span className="text-[8px] text-zinc-700">{pt.target}%</span>
-                                      <div className="relative w-full flex flex-col items-center gap-[2px] h-12 justify-end">
-                                        {/* Target bar */}
-                                        <div className="w-full bg-zinc-200 dark:bg-zinc-800 rounded-t-sm" style={{ height: `${pt.target * 0.12}rem` }}>
-                                          <div
-                                            className="w-full bg-zinc-700/40 rounded-t-sm transition-all"
-                                            style={{ height: `${pt.current}%`, opacity: 0.5 }}
-                                          />
-                                        </div>
-                                        {/* Current bar overlay */}
-                                        <div
-                                          className={`absolute bottom-0 w-full ${p.level === "avanzato" ? "bg-amber-500" : p.level === "intermedio" ? "bg-red-500" : "bg-emerald-500"} rounded-t-sm transition-all`}
-                                          style={{
-                                            height: `${(pt.current / pt.target) * (pt.target * 0.12)}rem`,
-                                            minHeight: pt.current > 0 ? "4px" : "0",
-                                            opacity: 0.8,
-                                          }}
-                                        />
-                                      </div>
-                                      <span className="text-[7px] text-zinc-600">{pt.label}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                                <div className="flex items-center justify-between text-[9px] mt-1">
-                                  <span className="flex items-center gap-1 text-zinc-700">
-                                    <span className="w-2 h-2 rounded-sm bg-zinc-700/40" /> {t("Obiettivo", "Target")}
-                                  </span>
-                                  <span className="flex items-center gap-1 text-red-500/70">
-                                    <span className="w-2 h-2 rounded-sm bg-red-500" /> {t("Attuale", "Current")}
-                                  </span>
-                                </div>
                               </div>
                             </div>
                           </motion.div>
@@ -768,7 +560,7 @@ const MyWorkouts: React.FC = () => {
                       {/* Expand / Collapse */}
                       <button
                         onClick={() => setExpandedId(isExpanded ? null : p.id)}
-                        className="w-full mt-1 text-[10px] font-bold text-zinc-600 hover:text-zinc-400 transition-colors duration-300 ease-out flex items-center gap-1 pt-2"
+                        className="w-full mt-1 text-[13px] font-bold text-zinc-600 hover:text-zinc-400 transition-colors duration-300 ease-out flex items-center gap-1 pt-2"
                       >
                         {isExpanded ? (
                           <>
@@ -798,7 +590,7 @@ const MyWorkouts: React.FC = () => {
 
           {/* ── COUNT SUMMARY ────────────────────────────── */}
           {filteredPrograms.length > 0 && (
-            <p className="text-center text-[10px] text-zinc-700 mt-8">
+            <p className="text-center text-[13px] text-zinc-700 mt-8">
               {t(`${filteredPrograms.length} di ${programs.length} programmi visibili`, `${filteredPrograms.length} of ${programs.length} programs shown`)}
             </p>
           )}

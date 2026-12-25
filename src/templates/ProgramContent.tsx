@@ -14,7 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import { hasProgramAccess } from '../lib/access';
 import { exerciseDatabase, Exercise } from '../data/exercises';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronDown, ChevronRight, Target, Dumbbell, BookOpen, Flame, Zap, Check, GraduationCap } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronRight } from "lucide-react";
 import SEO from "../components/SEO";
 
 interface ExerciseEntry extends PlanEntry {
@@ -97,19 +97,19 @@ const WorkoutTable: React.FC<WorkoutTableProps> = ({ exercise, exerciseIndex, hi
       >
         <div className="flex items-center gap-2">
           <GripHandle />
-          <div className="w-8 h-8 rounded-lg bg-red-600/20 flex items-center justify-center text-red-500 font-bold text-xs">
+          <div className="meta-mono w-6 text-center">
             {exerciseIndex + 1}
           </div>
           <div>
-            <h4 className="font-bold text-zinc-900 dark:text-white text-sm">{tr(exercise.exercise.name, locale)}</h4>
-            <p className="text-[10px] text-zinc-500 uppercase">{muscles.join(', ')}</p>
-            <p className="sm:hidden text-xs font-bold text-zinc-700 dark:text-zinc-300">{w.sets} × {w.reps}</p>
+            <h4 className="font-medium text-zinc-900 dark:text-white text-sm">{tr(exercise.exercise.name, locale)}</h4>
+            <p className="text-[13px] text-zinc-500">{muscles.join(', ')}</p>
+            <p className="sm:hidden text-xs font-medium text-zinc-700 dark:text-zinc-300">{w.sets} × {w.reps}</p>
           </div>
         </div>
         <div className="hidden sm:flex items-center gap-5 text-xs">
-          <div className="text-center"><span className="text-zinc-500 block">{t('SERIE', 'SETS')}</span><span className="font-bold text-zinc-900 dark:text-white">{w.sets}</span></div>
-          <div className="text-center"><span className="text-zinc-500 block">REP</span><span className="font-bold text-zinc-900 dark:text-white">{w.reps}</span></div>
-          <div className="text-center"><span className="text-zinc-500 block">{t('PAUSA', 'REST')}</span><span className="font-bold text-zinc-900 dark:text-white">{w.rest}</span></div>
+          <div className="text-center"><span className="text-zinc-500 block">{t('Serie', 'Sets')}</span><span className="font-medium text-zinc-900 dark:text-white">{w.sets}</span></div>
+          <div className="text-center"><span className="text-zinc-500 block">Rip.</span><span className="font-medium text-zinc-900 dark:text-white">{w.reps}</span></div>
+          <div className="text-center"><span className="text-zinc-500 block">{t('Pausa', 'Rest')}</span><span className="font-medium text-zinc-900 dark:text-white">{w.rest}</span></div>
         </div>
         <ChevronDown size={16} className={`text-zinc-500 transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </div>
@@ -123,22 +123,17 @@ const WorkoutTable: React.FC<WorkoutTableProps> = ({ exercise, exerciseIndex, hi
               { label: t('Recupero', 'Rest'), val: w.rest },
               { label: 'Tempo', val: w.tempo },
             ].map((cell) => (
-              <div key={cell.label} className="rounded-lg bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 p-3">
-                <span className="text-[10px] text-zinc-500 uppercase block mb-1">{cell.label}</span>
-                <span className="font-bold text-zinc-900 dark:text-white text-lg">{cell.val}</span>
+              <div key={cell.label}>
+                <span className="text-[13px] text-zinc-500 block mb-1">{cell.label}</span>
+                <span className="font-medium text-zinc-900 dark:text-white text-lg">{cell.val}</span>
               </div>
             ))}
           </div>
-          <div className="flex items-start gap-2 p-3 bg-zinc-100 dark:bg-zinc-900/50 rounded-lg">
-            <Target size={14} className="text-red-500 mt-0.5 shrink-0" />
-            <span className="text-xs text-zinc-600 dark:text-zinc-400">{w.notes}</span>
-          </div>
+          <p className="px-3 text-sm text-zinc-600 dark:text-zinc-400">{w.notes}</p>
           {progressions.length > 0 && (
-            <div className="p-3 bg-zinc-100 dark:bg-zinc-900/50 rounded-lg">
-              <span className="text-[10px] text-zinc-500 uppercase block mb-2">
-                {t('Progressioni consigliate', 'Recommended progressions')}: {progressions.join(' → ')}
-              </span>
-            </div>
+            <p className="px-3 text-sm text-zinc-500">
+              {t('Progressioni consigliate', 'Recommended progressions')}: {progressions.join(' → ')}
+            </p>
           )}
         </motion.div>
       )}
@@ -191,23 +186,20 @@ const DayCard: React.FC<DayCardProps> = ({ day, week }) => {
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white dark:bg-zinc-900/30 border border-zinc-200 dark:border-white/10 rounded-2xl overflow-hidden"
+      className="card overflow-hidden"
     >
-      <button onClick={() => setExpanded(!expanded)} className="w-full p-4 flex items-center justify-between bg-zinc-100 dark:bg-zinc-900/50">
+      <button onClick={() => setExpanded(!expanded)} className="w-full p-4 flex items-center justify-between transition-smooth hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03]">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${day.day <= 2 ? 'bg-red-600 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}`}>
-            {day.day}
-          </div>
           <div className="text-left">
-            <h3 className="font-bold text-zinc-900 dark:text-white text-sm">{t('Settimana', 'Week')} {week}, {t('Giorno', 'Day').toLowerCase()} {day.day}</h3>
-            <p className="text-[10px] text-zinc-500">{day.focus} · {exercises.length} {t('esercizi', 'exercises')}</p>
+            <h3 className="font-medium text-zinc-900 dark:text-white text-sm">{t('Giorno', 'Day')} {day.day}: {day.focus}</h3>
+            <p className="text-[13px] text-zinc-500">{t('Settimana', 'Week')} {week}, {exercises.length} {t('esercizi', 'exercises')}</p>
           </div>
         </div>
         {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
       </button>
 
       {expanded && (
-        <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} className="divide-y divide-white/5">
+        <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} className="divide-y divide-zinc-200 dark:divide-white/5">
           {exercises.map((entry, i) => (
             <div
               key={entry.exerciseId}
@@ -246,9 +238,9 @@ const WeekTabs: React.FC<WeekTabsProps> = ({ plan, weekIndex, setWeekIndex }) =>
         <button
           key={wk.week}
           onClick={() => setWeekIndex(wi)}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 ease-out ${
+          className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-smooth ${
             wi === weekIndex
-              ? 'bg-red-600 text-white shadow-lg shadow-red-900/30'
+              ? 'bg-red-600 text-white'
               : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-300 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-white'
           }`}
         >
@@ -379,7 +371,7 @@ const ProgramContent: React.FC = () => {
       <div className="page-shell px-6 lg:px-8">
         <div className="container-max max-w-5xl">
           <div className="flex items-center justify-between gap-4 mb-6">
-            <Link to="/programs" className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out font-bold text-sm group">
+            <Link to="/programs" className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out font-medium text-sm group">
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300 ease-out" aria-hidden />
               {t('Torna ai Programmi', 'Back to Programs')}
             </Link>
@@ -387,18 +379,18 @@ const ProgramContent: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="eyebrow">{t('Protocollo di Allenamento', 'Training Protocol')}</p>
+              <p className="eyebrow">{t('Il tuo programma', 'Your program')}</p>
               <h1 className="page-title mt-2 text-3xl sm:text-4xl">{program.title}</h1>
               {tagline && <p className="body-copy text-sm mt-2">{tagline}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-5">
               <div className="flex items-center gap-2">
                 <span className="meta-mono">{t('Durata', 'Duration')}</span>
-                <span className="text-sm font-bold text-zinc-900 dark:text-white">{program.duration || plan.weeks.length + (locale === 'en' ? ' Weeks' : ' Settimane')}</span>
+                <span className="text-sm font-medium text-zinc-900 dark:text-white">{program.duration || plan.weeks.length + (locale === 'en' ? ' Weeks' : ' Settimane')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="meta-mono">{t('Livello', 'Level')}</span>
-                <span className="text-sm font-bold text-zinc-900 dark:text-white">{program.level}</span>
+                <span className="text-sm font-medium text-zinc-900 dark:text-white">{program.level}</span>
               </div>
             </div>
           </div>
@@ -406,7 +398,7 @@ const ProgramContent: React.FC = () => {
           {/* Week Tabs */}
           {plan.weeks.length > 1 && (
             <div className="mb-8">
-              <p className="meta-mono mb-2">{t('Seleziona Settimana', 'Select Week')}</p>
+              <p className="meta-mono mb-2">{t('Settimana', 'Week')}</p>
               <WeekTabs plan={plan} weekIndex={weekIndex} setWeekIndex={setWeekIndex} />
             </div>
           )}
@@ -415,9 +407,9 @@ const ProgramContent: React.FC = () => {
           {activeTab === 'overview' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
               {currentWeek && (
-                <div className="card border-red-500/20 bg-red-600/[0.08] p-5">
-                  <h3 className="font-bold text-red-400 text-sm mb-2 flex items-center gap-2">
-                    <Flame size={16} /> {t('Settimana', 'Week')} {currentWeek.week}: {currentWeek.theme}
+                <div className="card p-5">
+                  <h3 className="font-medium text-zinc-900 dark:text-white mb-2">
+                    {t('Settimana', 'Week')} {currentWeek.week}: {currentWeek.theme}
                   </h3>
                   <p className="text-zinc-600 dark:text-zinc-400 text-sm">
                     {currentWeek.note}
@@ -426,24 +418,24 @@ const ProgramContent: React.FC = () => {
               )}
 
               <div className="card p-5">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-4 flex items-center gap-2"><Target size={16} className="text-red-500" /> {t('Panoramica Settimanale', 'Weekly Overview')}</h3>
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-4">{t('Panoramica settimanale', 'Weekly Overview')}</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {currentWeek?.days.map((d) => (
                     <div key={d.day} className={`p-4 rounded-xl border ${d.exercises.length > 0 ? 'bg-zinc-100 dark:bg-zinc-900/50 border-zinc-200 dark:border-white/10' : 'bg-white dark:bg-zinc-950/30 border-zinc-200 dark:border-white/10 opacity-50'}`}>
-                      <span className="text-[10px] text-zinc-500 uppercase block mb-1">{t('Giorno', 'Day')} {d.day}</span>
-                      <span className="font-bold text-zinc-900 dark:text-white text-sm">{d.focus}</span>
-                      <span className="text-[10px] text-zinc-500 block mt-1">{d.exercises.length} {t('esercizi', 'exercises')}</span>
+                      <span className="text-[13px] text-zinc-500 block mb-1">{t('Giorno', 'Day')} {d.day}</span>
+                      <span className="font-medium text-zinc-900 dark:text-white text-sm">{d.focus}</span>
+                      <span className="text-[13px] text-zinc-500 block mt-1">{d.exercises.length} {t('esercizi', 'exercises')}</span>
                     </div>
                   )) || null}
                 </div>
               </div>
 
               <div className="card p-5">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-4 flex items-center gap-2"><BookOpen size={16} className="text-red-500" /> {t('Riscaldamento', 'Warm-up')}</h3>
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-4">{t('Riscaldamento', 'Warm-up')}</h3>
                 <ul className="space-y-2">
                   {warmUp.map((item, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-                      <span className="w-6 h-6 rounded-full bg-red-500/10 text-red-500 text-[10px] font-black flex items-center justify-center">{i + 1}</span>
+                      <span className="meta-mono w-5 shrink-0">{i + 1}</span>
                       {item}
                     </li>
                   ))}
@@ -451,11 +443,11 @@ const ProgramContent: React.FC = () => {
               </div>
 
               <div className="card p-5">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-4 flex items-center gap-2"><Dumbbell size={16} className="text-red-500" /> {t('Defaticamento', 'Cool-down')}</h3>
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-4">{t('Defaticamento', 'Cool-down')}</h3>
                 <ul className="space-y-2">
                   {coolDown.map((item, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-                      <CheckCircle />
+                      <span className="meta-mono w-5 shrink-0">{i + 1}</span>
                       {item}
                     </li>
                   ))}
@@ -463,23 +455,23 @@ const ProgramContent: React.FC = () => {
               </div>
 
               <div className="card p-5">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-3 flex items-center gap-2"><Zap size={16} className="text-red-500" /> {t('Info Programma', 'Program Info')}</h3>
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-3">{t('Info programma', 'Program Info')}</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-lg bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 p-3">
-                    <span className="meta-mono block">{t('Durata Totale', 'Total Duration')}</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">{program.duration || plan.weeks.length + (locale === 'en' ? ' Weeks' : ' Settimane')}</span>
+                  <div>
+                    <span className="meta-mono block">{t('Durata totale', 'Total Duration')}</span>
+                    <span className="font-medium text-zinc-900 dark:text-white">{program.duration || plan.weeks.length + (locale === 'en' ? ' Weeks' : ' Settimane')}</span>
                   </div>
-                  <div className="rounded-lg bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 p-3">
+                  <div>
                     <span className="meta-mono block">{t('Frequenza', 'Frequency')}</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">{plan.weeks[0].days.length} {t('giorni a settimana', 'days a week')}</span>
+                    <span className="font-medium text-zinc-900 dark:text-white">{plan.weeks[0].days.length} {t('giorni a settimana', 'days a week')}</span>
                   </div>
-                  <div className="rounded-lg bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 p-3">
+                  <div>
                     <span className="meta-mono block">{t('Livello', 'Level')}</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">{program.level}</span>
+                    <span className="font-medium text-zinc-900 dark:text-white">{program.level}</span>
                   </div>
-                  <div className="rounded-lg bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 p-3">
-                    <span className="meta-mono block">{t('Esercizi Totali', 'Total Exercises')}</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">{programExercises.length}</span>
+                  <div>
+                    <span className="meta-mono block">{t('Esercizi totali', 'Total Exercises')}</span>
+                    <span className="font-medium text-zinc-900 dark:text-white">{programExercises.length}</span>
                   </div>
                 </div>
               </div>
@@ -524,23 +516,23 @@ const ProgramContent: React.FC = () => {
 
           {activeTab === 'warmup' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-              <div className="bg-white dark:bg-zinc-900/30 border border-red-500/20 p-6 rounded-2xl">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-4 text-lg flex items-center gap-2"><Flame className="text-red-500" size={20} /> {t('Riscaldamento Pre-Allenamento', 'Pre-Workout Warm-up')}</h3>
+              <div className="card p-6">
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-4 text-lg">{t('Riscaldamento pre-allenamento', 'Pre-Workout Warm-up')}</h3>
                 <ul className="space-y-3">
                   {warmUp.map((item, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-                      <span className="w-7 h-7 rounded-full bg-red-500/20 text-red-500 text-xs font-black flex items-center justify-center shrink-0">{i + 1}</span>
+                      <span className="meta-mono w-5 shrink-0">{i + 1}</span>
                       <span className="font-medium">{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="bg-white dark:bg-zinc-900/30 border border-green-500/10 p-6 rounded-2xl">
-                <h3 className="font-bold text-zinc-900 dark:text-white mb-4 text-lg flex items-center gap-2"><Dumbbell className="text-green-500" size={20} /> {t('Defaticamento Post-Allenamento', 'Post-Workout Cool-down')}</h3>
+              <div className="card p-6">
+                <h3 className="font-medium text-zinc-900 dark:text-white mb-4 text-lg">{t('Defaticamento post-allenamento', 'Post-Workout Cool-down')}</h3>
                 <ul className="space-y-3">
                   {coolDown.map((item, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-                      <CheckCircle />
+                      <span className="meta-mono w-5 shrink-0">{i + 1}</span>
                       <span className="font-medium">{item}</span>
                     </li>
                   ))}
@@ -563,25 +555,23 @@ const ProgramContent: React.FC = () => {
             </motion.div>
           )}
 
-          {/* Nab Tab Bar */}
-          <div className="sticky bottom-0 mt-8 -mx-4 px-4 py-3 bg-zinc-950/90 backdrop-blur-xl border-t border-white/5 flex gap-2 overflow-x-auto">
+          <div className="sticky bottom-0 mt-8 -mx-4 px-4 py-3 bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-white/10 flex gap-2 overflow-x-auto">
             {[
-              { key: 'lessons' as const, label: t('Lezioni', 'Lessons'), icon: GraduationCap },
-              { key: 'workout' as const, label: 'Workout', icon: Dumbbell },
-              { key: 'overview' as const, label: t('Panoramica', 'Overview'), icon: BookOpen },
-              { key: 'warmup' as const, label: t('Riscaldamento', 'Warm-up'), icon: Flame },
-              { key: 'exercises' as const, label: t('Esercizi', 'Exercises'), icon: Target },
+              { key: 'lessons' as const, label: t('Lezioni', 'Lessons') },
+              { key: 'workout' as const, label: t('Allenamento', 'Workout') },
+              { key: 'overview' as const, label: t('Panoramica', 'Overview') },
+              { key: 'warmup' as const, label: t('Riscaldamento', 'Warm-up') },
+              { key: 'exercises' as const, label: t('Esercizi', 'Exercises') },
             ].map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 ease-out ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-smooth ${
                   activeTab === tab.key
                     ? 'bg-red-600 text-white'
-                    : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
               >
-                <tab.icon size={13} />
                 {tab.label}
               </button>
             ))}
@@ -591,11 +581,5 @@ const ProgramContent: React.FC = () => {
     </>
   );
 };
-
-const CheckCircle: React.FC = () => (
-  <span className="w-6 h-6 rounded-full bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5">
-    <Check size={12} className="text-green-500" />
-  </span>
-);
 
 export default ProgramContent;

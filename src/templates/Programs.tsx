@@ -1,201 +1,56 @@
 "use client";
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
-import Image from "next/image";
-import { ShoppingCart, Check, Zap, Flame, Trophy, Target, type LucideIcon } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { localizeProgram, programData, type ProgramDataItem } from "../data/programs";
+import { programData, type ProgramDataItem } from "../data/programs";
 import PageHeader from "../components/PageHeader";
 import SectionHeading from "../components/SectionHeading";
+import ProgramCard from "../components/ProgramCard";
 import SEO from "../components/SEO";
-import { PAYMENTS_ENABLED } from "../config/beta";
 import { hasProgramAccess } from "../lib/access";
 
 interface ProgramGroup {
   key: keyof typeof programData;
   title: { it: string; en: string };
-  eyebrow: string;
-  icon: LucideIcon;
   description: { it: string; en: string };
 }
 
 const PROGRAM_GROUPS: ProgramGroup[] = [
   {
     key: "workout",
-    title: { it: "Workout Base", en: "Foundation Training" },
-    eyebrow: "01 — Fundamentals",
-    icon: Zap,
+    title: { it: "Basi", en: "Foundations" },
     description: {
-      it: "Protocolli gratuiti per costruire le fondamenta: attivazione neurale, stabilità del core e biomeccanica dei movimenti base.",
-      en: "Free protocols to build the foundations: neural activation, core stability and basic movement biomechanics.",
+      it: "Attivazione, core e movimenti fondamentali. Gratuiti.",
+      en: "Activation, core and fundamental movements. Free.",
     },
   },
   {
     key: "frontLever",
-    title: { it: "Front Lever", en: "Front Lever" },
-    eyebrow: "02 — Pull",
-    icon: Flame,
+    title: { it: "Front lever", en: "Front lever" },
     description: {
-      it: "Dalla retrazione scapolare alla full front lever: un percorso progressivo per dominare la forza di trazione.",
-      en: "From scapular retraction to the full front lever: a progressive path to master pulling strength.",
+      it: "Dal controllo delle scapole al full, una variante alla volta.",
+      en: "From shoulder blade control to the full lever, one variation at a time.",
     },
   },
   {
     key: "planche",
     title: { it: "Planche", en: "Planche" },
-    eyebrow: "03 — Push",
-    icon: Trophy,
     description: {
-      it: "Dalla protrazione alla full planche: periodizzazione ipertrofica e condizionamento tendineo per la spinta assoluta.",
-      en: "From protraction to the full planche: hypertrophic periodization and tendon conditioning for absolute pushing strength.",
+      it: "Dai polsi e dal planche lean alla full, con il volume di spinta che serve.",
+      en: "From wrists and planche lean to the full, with the pushing volume it takes.",
     },
   },
   {
     key: "skills",
-    title: { it: "Skill Avanzate", en: "Advanced Skills" },
-    eyebrow: "04 — Mastery",
-    icon: Target,
+    title: { it: "Altre skill", en: "Other skills" },
     description: {
-      it: "Handstand, back lever, human flag, dragon flag e prehab: skill complesse per chi vuole spingersi oltre i limiti.",
-      en: "Handstand, back lever, human flag, dragon flag and prehab: complex skills for those who want to push beyond limits.",
+      it: "Verticale, back lever, human flag, dragon flag, prevenzione e massa.",
+      en: "Handstand, back lever, human flag, dragon flag, injury prevention and mass.",
     },
   },
 ];
-
-const ProgramCard: React.FC<{
-  program: ProgramDataItem;
-  onToggle: (program: ProgramDataItem) => void;
-  isInCart: boolean;
-  owned: boolean;
-}> = ({ program, onToggle, isInCart, owned }) => {
-  const navigate = useNavigate();
-  const { locale, t } = useLanguage();
-  const display = localizeProgram(program, locale);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const isFree = program.price === 0;
-  const comingSoon = !isFree && !PAYMENTS_ENABLED;
-
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.35 }}
-      onMouseMove={handleMouseMove}
-      className="group relative flex flex-col h-full overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-900/30 cursor-pointer card-hover"
-    >
-      <motion.div
-        aria-hidden
-        className="card-lift"
-        style={{
-          background: useMotionTemplate`
-            radial-gradient(
-              420px circle at ${mouseX}px ${mouseY}px,
-              rgba(220,38,38,0.16),
-              transparent 70%
-            )
-          `,
-        }}
-      />
-
-      {isFree ? (
-        <span className="eyebrow-pill absolute top-4 right-4 z-30 bg-white/90 text-black border-white/0">
-          {t("Gratuito", "Free")}
-        </span>
-      ) : (
-        <span className="eyebrow-pill absolute top-4 right-4 z-30">
-          {comingSoon ? t("In arrivo", "Coming soon") : "Premium"}
-        </span>
-      )}
-
-      <div
-        className="relative h-44 overflow-hidden"
-        onClick={() => navigate(`/program/${program.id}`)}
-      >
-        <Image
-          src={program.image}
-          alt={display.localizedTitle}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/40 to-transparent z-20" />
-        <span className="eyebrow-pill absolute bottom-3 left-4 z-30">
-          {display.localizedLevel}
-        </span>
-      </div>
-
-      <div className="relative z-20 flex flex-col grow p-5">
-        <h3
-          className="text-base font-bold tracking-tight text-zinc-900 dark:text-white group-hover:text-red-500 transition-colors duration-300 ease-out cursor-pointer"
-          onClick={() => navigate(`/program/${program.id}`)}
-        >
-          {display.localizedTitle}
-        </h3>
-
-        <p className="prose-block text-sm mt-2 mb-6 line-clamp-2">{display.localizedDescription}</p>
-
-        <div className="mt-auto pt-4 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between gap-3">
-          <div className="flex flex-col">
-            <span className="meta-mono">{comingSoon ? t("Durata", "Duration") : t("Prezzo", "Price")}</span>
-            <span className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-              {comingSoon ? display.localizedDuration : isFree ? t("Gratis", "Free") : `€${program.price}`}
-            </span>
-          </div>
-
-          {isFree || comingSoon || owned ? (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(owned && !isFree ? `/program/${program.id}/content` : `/program/${program.id}`);
-              }}
-              className="btn-secondary-sm"
-            >
-              {owned && !isFree ? t("Apri", "Open") : t("Scopri", "Explore")}
-              <Zap size={14} aria-hidden />
-            </button>
-          ) : (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggle(program);
-              }}
-              aria-pressed={isInCart}
-              aria-label={
-                isInCart
-                  ? t(`Rimuovi ${display.localizedTitle} dal carrello`, `Remove ${display.localizedTitle} from cart`)
-                  : t(`Aggiungi ${display.localizedTitle} al carrello`, `Add ${display.localizedTitle} to cart`)
-              }
-              className={`btn-base w-11 h-11 rounded-xl text-sm ${
-                isInCart
-                  ? "bg-emerald-600 text-white"
-                  : "btn-secondary"
-              }`}
-            >
-              {isInCart ? (
-                <Check size={18} strokeWidth={3} aria-hidden />
-              ) : (
-                <ShoppingCart size={18} strokeWidth={2} aria-hidden />
-              )}
-            </button>
-          )}
-        </div>
-      </div>
-    </motion.article>
-  );
-};
 
 function Programs() {
   const { addToCart, removeFromCart, cartItems } = useCart();
@@ -220,7 +75,7 @@ function Programs() {
         stripePriceId: program.stripePriceId,
       });
       addNotification(
-        t("Programma aggiunto al carrello!", "Program added to cart!"),
+        t("Programma aggiunto al carrello", "Program added to cart"),
         "success"
       );
     }
@@ -229,63 +84,39 @@ function Programs() {
   return (
     <div className="page-shell px-6 lg:px-8">
       <SEO
-        title={t("Protocolli di Allenamento", "Training Protocols")}
+        title={t("Programmi di allenamento", "Training programs")}
         description={t(
-          "Scopri i nostri protocolli di allenamento Calisthenics: Base, Front Lever, Planche. Scegli il tuo percorso e inizia a trasformare il tuo corpo.",
-          "Explore our Calisthenics training protocols: Foundation, Front Lever, Planche. Choose your path and start transforming your body."
+          "Quindici programmi di calisthenics settimana per settimana: basi, front lever, planche e altre skill. Tre sono gratuiti.",
+          "Fifteen week-by-week calisthenics programs: foundations, front lever, planche and other skills. Three are free."
         )}
       />
 
       <div className="container-max">
         <PageHeader
-          align="center"
-          eyebrow={t("Programmi di Allenamento", "Training Programs")}
-          title={t("Scegli il tuo percorso.", "Choose your path.")}
+          title={t("Programmi di allenamento", "Training programs")}
           description={t(
             "I tre programmi base sono gratuiti. Gli altri si comprano una volta sola o si aprono tutti con un piano mensile.",
             "The three foundation programs are free. Buy the others once, or open them all with a monthly plan."
           )}
         />
 
-        <div className="mt-20 space-y-24">
-          {PROGRAM_GROUPS.map((group) => {
-            const items = programData[group.key] ?? [];
-            const Icon = group.icon;
-
-            return (
-              <section key={group.key}>
-                <SectionHeading
-                  align="center"
-                  eyebrow={group.eyebrow}
-                  title={t(group.title.it, group.title.en)}
-                  description={t(group.description.it, group.description.en)}
-                  aside={
-                    <span className="inline-flex items-center gap-2">
-                      <Icon size={14} className="text-red-600" aria-hidden />
-                      {items.length} {t("protocolli", "protocols")}
-                    </span>
-                  }
-                  className="mb-10"
-                />
-
-                <div className="flex flex-wrap justify-center items-stretch gap-4">
-                  {items.map((program) => (
-                    <div
-                      key={program.id}
-                      className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)] xl:w-[calc(25%-0.75rem)]"
-                    >
-                      <ProgramCard
-                        program={program}
-                        isInCart={cartItems.some((i) => i.id === program.id.toString())}
-                        owned={hasProgramAccess(user, program)}
-                        onToggle={handleAddToCart}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+        <div className="mt-16 space-y-20">
+          {PROGRAM_GROUPS.map((group) => (
+            <section key={group.key}>
+              <SectionHeading title={t(group.title.it, group.title.en)} description={t(group.description.it, group.description.en)} className="mb-8" />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {programData[group.key].map((program) => (
+                  <ProgramCard
+                    key={program.id}
+                    program={program}
+                    isInCart={cartItems.some((i) => i.id === program.id.toString())}
+                    owned={hasProgramAccess(user, program)}
+                    onToggle={handleAddToCart}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
     </div>

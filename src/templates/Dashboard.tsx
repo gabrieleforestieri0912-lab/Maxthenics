@@ -1,20 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ChevronRight,
-  Dumbbell,
-  History,
-  Languages,
-  Loader2,
-  MessageSquare,
-  Palette,
-  ShieldCheck,
-  ShoppingBag,
-  SlidersHorizontal,
-  Sparkles,
-  Star,
-  Zap,
-} from 'lucide-react';
+import { ChevronRight, Dumbbell, History, Languages, Loader2, Palette, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import LanguageToggle from "../components/LanguageToggle";
@@ -76,23 +62,17 @@ const Dashboard: React.FC = () => {
     );
   }
 
-  const tiers = {
-    free: { icon: Zap, label: 'Free', color: 'text-zinc-500' },
-    base: { icon: Dumbbell, label: 'Base', color: 'text-red-500' },
-    pro: { icon: Star, label: 'Pro', color: 'text-red-500' },
-    elite: { icon: ShieldCheck, label: 'Elite', color: 'text-orange-500' },
-  };
+  const tiers = { free: 'Free', base: 'Base', pro: 'Pro', elite: 'Elite' };
   const activePlan = hasActivePlan(user);
   const roomUntil = roomAccessUntil(user);
   const tier = activePlan ? tiers[user.subscriptionTier as keyof typeof tiers] : tiers.free;
-  const TierIcon = tier.icon;
   const needsOnboarding = !isOnboarded(user.email);
   const shown = programs?.slice(0, 3) ?? [];
 
   const stats = [
-    { label: t("Programmi sbloccati", "Unlocked programs"), value: Object.values(programData).flat().filter((p) => hasProgramAccess(user, p)).length, icon: ShoppingBag },
-    { label: t("Programmi AI", "AI programs"), value: programs?.length ?? "–", icon: Sparkles },
-    { label: t("Piano", "Plan"), value: tier.label, icon: TierIcon },
+    { label: t("Programmi sbloccati", "Unlocked programs"), value: Object.values(programData).flat().filter((p) => hasProgramAccess(user, p)).length },
+    { label: t("Programmi AI", "AI programs"), value: programs?.length ?? "–" },
+    { label: t("Piano", "Plan"), value: tier },
   ];
 
   return (
@@ -104,18 +84,13 @@ const Dashboard: React.FC = () => {
 
       <div className="container-max space-y-10">
         <header>
-          <p className="eyebrow">Dashboard</p>
-          <h1 className="page-title mt-2">
-            {t("Bentornato", "Welcome back")}{user.name ? `, ${user.name.split(" ")[0]}` : ""}
+          <h1 className="page-title">
+            {user.name ? t(`Allenamento di ${user.name.split(" ")[0]}`, `${user.name.split(" ")[0]}'s training`) : "Dashboard"}
           </h1>
-          <p className="body-copy mt-2">
-            {t("I tuoi programmi, il coach e le impostazioni in un posto solo.", "Your programs, coach and settings in one place.")}
-          </p>
         </header>
 
         {needsOnboarding && (
-          <div className="card border-red-500/30 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-            <SlidersHorizontal className="text-red-500 shrink-0" size={22} aria-hidden />
+          <div className="card p-6 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1">
               <p className="text-base font-bold text-zinc-900 dark:text-white">{t("Imposta il tuo profilo di allenamento", "Set up your training profile")}</p>
               <p className="text-sm text-zinc-500 mt-1">
@@ -128,12 +103,11 @@ const Dashboard: React.FC = () => {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="md:col-span-2 space-y-6">
-            <dl className="grid grid-cols-3 gap-3">
+            <dl className="grid grid-cols-3 gap-6">
               {stats.map((stat) => (
-                <div key={stat.label} className="card p-5">
-                  <stat.icon className="text-red-500 mb-4" size={20} aria-hidden />
-                  <dd className="text-2xl font-bold text-zinc-900 dark:text-white">{stat.value}</dd>
-                  <dt className="meta-mono mt-1">{stat.label}</dt>
+                <div key={stat.label} className="flex flex-col-reverse justify-end border-t-2 border-zinc-900 pt-3 dark:border-zinc-200">
+                  <dt className="mt-1 text-[15px]">{stat.label}</dt>
+                  <dd className="text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{stat.value}</dd>
                 </div>
               ))}
             </dl>
@@ -141,7 +115,7 @@ const Dashboard: React.FC = () => {
             <section className="card p-6 md:p-8">
               <div className="flex items-center justify-between gap-4 mb-6">
                 <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">{t("I miei programmi", "My programs")}</h2>
-                <Link to="/my-workouts" className="inline-flex items-center gap-1 text-sm font-bold text-red-500 hover:text-red-400 transition-smooth">
+                <Link to="/my-workouts" className="inline-flex items-center gap-1 text-sm font-bold text-zinc-900 underline underline-offset-4 dark:text-white">
                   {t("Vedi tutti", "See all")}
                   <ChevronRight size={14} aria-hidden />
                 </Link>
@@ -161,23 +135,20 @@ const Dashboard: React.FC = () => {
                   <Button to="/create" className="w-full">{t("Crea il primo programma", "Create your first program")}</Button>
                 </EmptyState>
               ) : (
-                <ul className="space-y-3">
+                <ul>
                   {shown.map((p, i) => (
                     <li key={p.id + i}>
                       <Link
                         to="/my-workouts"
-                        className="group flex items-center gap-4 p-4 rounded-xl border hairline bg-zinc-50 dark:bg-zinc-950/40 hover:border-red-500/30 transition-smooth"
+                        className="group flex items-center gap-4 border-t hairline py-4"
                       >
-                        <span className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-red-500/10 text-red-500">
-                          <Dumbbell size={18} aria-hidden />
-                        </span>
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">{p.title}</span>
                           <span className="block text-xs text-zinc-500 mt-0.5">
                             {p.level}, {p.daysPerWeek} {t("giorni/sett", "days/wk")}, {p.exercises?.length || 0} {t("esercizi", "exercises")}
                           </span>
                         </span>
-                        <ChevronRight size={16} className="text-zinc-400 group-hover:text-red-500 group-hover:translate-x-0.5 transition-smooth" aria-hidden />
+                        <ChevronRight size={16} className="text-zinc-400 group-hover:text-red-500 transition-smooth" aria-hidden />
                       </Link>
                     </li>
                   ))}
@@ -194,8 +165,7 @@ const Dashboard: React.FC = () => {
           </div>
 
           <aside className="space-y-4">
-            <div className="card border-red-500/20 bg-red-600/[0.06] p-7">
-              <MessageSquare className="text-red-500 mb-4" size={20} aria-hidden />
+            <div className="card p-6">
               <h2 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">Sthenox</h2>
               <p className="body-copy text-sm mt-2 mb-6">
                 {t("Il coach AI: tecnica, progressioni, dubbi sul programma.", "The AI coach: technique, progressions, program questions.")}
@@ -205,10 +175,10 @@ const Dashboard: React.FC = () => {
               </Button>
             </div>
 
-            <PlanCard name={tier.label} active={activePlan} />
+            <PlanCard name={tier} active={activePlan} />
 
             <nav className="card p-6" aria-label={t("Account", "Account")}>
-              <p className="meta-mono mb-4">{t("Account", "Account")}</p>
+              <h2 className="mb-3 text-lg">{t("Account", "Account")}</h2>
               <ul className="space-y-1">
                 {[
                   { label: t("Preferenze di allenamento", "Training preferences"), icon: SlidersHorizontal, path: "/welcome?next=/dashboard" },

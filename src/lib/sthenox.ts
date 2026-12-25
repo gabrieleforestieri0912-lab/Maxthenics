@@ -69,7 +69,7 @@ export const CHAT_LIMITS = {
 export const QUICK_SUGGESTIONS = [
   'Calcola il carico di oggi',
   'Progressione per Front Lever',
-  'Routine mobilita polsi',
+  'Routine mobilità polsi',
   'Che piano fa per me?',
 ] as const;
 

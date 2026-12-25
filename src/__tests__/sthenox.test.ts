@@ -22,7 +22,7 @@ describe('detectIntent', () => {
   it('routes volume/tecnica/mobilita correctly', () => {
     expect(detectIntent('Calcola il carico di oggi')).toBe('volume');
     expect(detectIntent('Come si fa il front lever?')).toBe('tecnica');
-    expect(detectIntent('Routine mobilita polsi')).toBe('mobilita');
+    expect(detectIntent('Routine mobilità polsi')).toBe('mobilita');
     expect(detectIntent('Variante senza attrezzi per le trazioni')).toBe('varianti');
   });
 });

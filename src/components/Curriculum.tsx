@@ -73,24 +73,10 @@ const Curriculum: React.FC<CurriculumProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Header stats */}
-      <div className="flex flex-wrap items-center gap-2 mb-5">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600/10 border border-red-500/20 text-red-400 text-[11px] font-black uppercase tracking-widest">
-          <ListVideo size={13} />
-          {t(
-            `${curriculum.totalLessons} lezioni`,
-            `${curriculum.totalLessons} lessons`
-          )}
-        </span>
-        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-zinc-900/5 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 text-[11px] font-black uppercase tracking-widest">
-          IT / EN
-        </span>
-        {progress && (
-          <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-[11px] font-black uppercase tracking-widest">
-            {t(`${doneCount}/${curriculum.totalLessons} completate`, `${doneCount}/${curriculum.totalLessons} done`)}
-          </span>
-        )}
-      </div>
+      <p className="body-copy mb-5 text-sm">
+        {t(`${curriculum.totalLessons} lezioni, in italiano e in inglese`, `${curriculum.totalLessons} lessons, in Italian and English`)}
+        {progress && t(`. Completate: ${doneCount}`, `. Completed: ${doneCount}`)}
+      </p>
 
       {curriculum.sections.map((section, si) => {
         const isOpen = openSection === section.id;
@@ -99,20 +85,18 @@ const Curriculum: React.FC<CurriculumProps> = ({
         return (
           <div
             key={section.id}
-            className="bg-white dark:bg-zinc-900/30 border border-zinc-200 dark:border-white/10 rounded-2xl overflow-hidden"
+            className="card overflow-hidden"
           >
             <button
               onClick={() => setOpenSection(isOpen ? null : section.id)}
               className="w-full p-4 sm:p-5 flex items-center gap-4 text-left hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03] transition-colors duration-300 ease-out"
             >
-              <span className="text-[11px] font-black text-red-500 tracking-widest shrink-0">
-                {String(si + 1).padStart(2, "0")}
-              </span>
+              <span className="meta-mono shrink-0">{si + 1}</span>
               <span className="grow min-w-0">
-                <span className="block font-black text-zinc-900 dark:text-white text-sm sm:text-base uppercase tracking-tight truncate">
+                <span className="block font-semibold text-zinc-900 dark:text-white text-sm sm:text-base tracking-tight truncate">
                   {locale === "en" ? section.titleEn : section.title}
                 </span>
-                <span className="block text-[11px] text-zinc-500 font-medium mt-0.5">
+                <span className="block text-[13px] text-zinc-500 font-medium mt-0.5">
                   {t(
                     `Lezioni ${firstLessonNo}–${lastLessonNo}`,
                     `Lessons ${firstLessonNo}–${lastLessonNo}`
@@ -150,7 +134,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                             locked
                               ? "border-zinc-200 dark:border-white/5 bg-zinc-100 dark:bg-zinc-950/40"
                               : done
-                                ? "border-green-500/20 bg-green-500/[0.03]"
+                                ? "border-zinc-200 dark:border-white/5"
                                 : "border-zinc-200 dark:border-white/5 bg-white dark:bg-zinc-950/60 hover:border-zinc-400 dark:hover:border-white/15"
                           }`}
                         >
@@ -164,10 +148,10 @@ const Curriculum: React.FC<CurriculumProps> = ({
                             <span
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                                 locked
-                                  ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-600"
+                                  ? "text-zinc-400 dark:text-zinc-600"
                                   : done
-                                    ? "bg-green-500/15 text-green-400"
-                                    : "bg-red-600/15 text-red-400"
+                                    ? "text-green-600 dark:text-green-400"
+                                    : "text-zinc-500"
                               }`}
                             >
                               {locked ? (
@@ -180,7 +164,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                             </span>
                             <span className="grow min-w-0">
                               <span
-                                className={`block text-[10px] font-black uppercase tracking-widest ${
+                                className={`block text-[13px] ${
                                   locked
                                     ? "text-zinc-400 dark:text-zinc-600"
                                     : "text-zinc-500"
@@ -189,8 +173,8 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                 {t("Lezione", "Lesson")} {lessonNo}
                               </span>
                               <span
-                                className={`block text-sm font-bold truncate ${
-                                  locked ? "text-zinc-400 dark:text-zinc-600" : done ? "text-zinc-500 dark:text-zinc-400 line-through" : "text-zinc-800 dark:text-zinc-100"
+                                className={`block text-sm font-medium truncate ${
+                                  locked ? "text-zinc-400 dark:text-zinc-600" : done ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-800 dark:text-zinc-100"
                                 }`}
                               >
                                 {locale === "en"
@@ -199,7 +183,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                               </span>
                             </span>
                             {preview && lesson.freePreview && (
-                              <span className="shrink-0 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400">
+                              <span className="shrink-0 text-[13px] font-medium text-red-600 dark:text-red-400">
                                 {t("Anteprima", "Preview")}
                               </span>
                             )}
@@ -220,7 +204,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                     onToggleLesson(lesson.id);
                                   }
                                 }}
-                                className={`shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center transition-all duration-300 ease-out ${
+                                className={`shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center transition-smooth ${
                                   done
                                     ? "bg-green-500 border-green-500 text-white"
                                     : "border-zinc-300 dark:border-white/15 text-zinc-400 dark:text-zinc-600 hover:border-green-500/50 hover:text-green-400"
@@ -262,7 +246,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                       onOpenWorkout && (
                                         <button
                                           onClick={onOpenWorkout}
-                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] font-black uppercase tracking-widest transition-colors duration-300 ease-out"
+                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[13px] font-semibold transition-colors duration-300 ease-out"
                                         >
                                           <Dumbbell size={12} />
                                           {t(
@@ -277,7 +261,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                           onClick={() =>
                                             onOpenExercise(lesson.exerciseId)
                                           }
-                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-700 dark:bg-white/10 dark:hover:bg-white/15 text-white text-[11px] font-black uppercase tracking-widest transition-colors duration-300 ease-out"
+                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-700 dark:bg-white/10 dark:hover:bg-white/15 text-white text-[13px] font-semibold transition-colors duration-300 ease-out"
                                         >
                                           <Dumbbell size={12} />
                                           {t(

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useChatContext } from "../context/ChatContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { Sparkles, Bot, X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 
 type Corner = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
@@ -51,12 +51,12 @@ const getSectionMessages = (
   t: (it: string, en: string) => string
 ): Record<string, string[]> => ({
   "how-it-works": [
-    t("Ecco come funziona il protocollo", "Here's how the protocol works"),
-    t("Scopri l'integrazione con l'AI", "Discover the AI integration"),
+    t("Dubbi su come funziona? Chiedi", "Not sure how it works? Ask"),
+    t("Posso adattare una scheda ai tuoi giorni", "I can adapt a plan to your days"),
   ],
   "programs": [
-    t("Sblocca Planche & Front Lever", "Unlock Planche & Front Lever"),
-    t("Trova il programma perfetto per te", "Find the perfect program for you"),
+    t("Planche o front lever? Dimmi a che punto sei", "Planche or front lever? Tell me where you are"),
+    t("Non sai quale programma scegliere?", "Not sure which program to pick?"),
     t("Tre programmi sono gratuiti", "Three programs are free"),
   ],
   "pricing": [
@@ -66,7 +66,7 @@ const getSectionMessages = (
     t("Nella Room ti segue una persona", "In the Room a person follows you"),
   ],
   "about": [
-    t("Maxthenics è più di una scheda", "Maxthenics is more than a plan"),
+    t("Hai una domanda sull'allenamento?", "Got a training question?"),
   ],
   "default": userName
     ? [
@@ -98,6 +98,7 @@ export default function ChatToggle() {
   const dragStart = useRef({ mx: 0, my: 0, ox: 0, oy: 0 });
   const hasMoved = useRef(false);
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewShownRef = useRef(false);
 
   // Page section awareness (drives proactive messages)
   useEffect(() => {
@@ -137,19 +138,14 @@ export default function ChatToggle() {
       const randomMsg = messages[Math.floor(Math.random() * messages.length)];
       setPreviewMsg(randomMsg);
       setShowPreview(true);
-
-      setTimeout(() => setShowPreview(false), 4500);
+      previewShownRef.current = true;
+      previewTimerRef.current = setTimeout(() => setShowPreview(false), 4500);
     };
 
-    const timer = setTimeout(() => {
-      triggerBubble();
-      previewTimerRef.current = setInterval(triggerBubble, 20000 + Math.random() * 10000);
-    }, 6000);
-
-    return () => {
-      clearTimeout(timer);
-      if (previewTimerRef.current) clearInterval(previewTimerRef.current);
-    };
+    // Una volta sola: un invito che torna ogni mezzo minuto disturba chi legge
+    if (previewShownRef.current) return;
+    const timer = setTimeout(triggerBubble, 6000);
+    return () => clearTimeout(timer);
   }, [isChatOpen, dragging, activeSection, user?.name]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
@@ -223,15 +219,12 @@ export default function ChatToggle() {
               [isCornerRight ? "right" : "left"]: GAP,
             }}
           >
-            <div className="relative bg-white/95 dark:bg-zinc-950/95 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-2.5 max-w-[260px] hover:border-red-500/40 transition-colors duration-300 ease-out">
-              <div className="p-1.5 rounded-lg bg-red-500/10 text-red-500 shrink-0">
-                <Bot size={15} />
-              </div>
+            <div className="relative max-w-[260px] rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm shadow-lg dark:border-white/10 dark:bg-zinc-900">
               <span className="leading-snug text-zinc-700 dark:text-zinc-200">{previewMsg}</span>
 
               {/* Tail Arrow Pointer */}
               <div
-                className={`absolute w-3 h-3 bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 rotate-45 ${
+                className={`absolute w-3 h-3 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/10 rotate-45 ${
                   isCornerBottom ? "-bottom-1.5 border-r border-b" : "-top-1.5 border-l border-t"
                 } ${isCornerRight ? "right-6" : "left-6"}`}
               />
@@ -262,17 +255,11 @@ export default function ChatToggle() {
             <X size={22} strokeWidth={2.25} />
           ) : (
             <>
-              <Sparkles
+              <MessageCircle
                 size={22}
                 strokeWidth={2}
                 className={isHovered || dragging ? "text-red-500" : "text-zinc-700 dark:text-zinc-200"}
               />
-              {!dragging && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60 animate-ping motion-reduce:animate-none" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600 border-2 border-white dark:border-zinc-950" />
-                </span>
-              )}
             </>
           )}
         </span>

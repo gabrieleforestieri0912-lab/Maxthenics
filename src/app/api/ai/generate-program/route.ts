@@ -4,11 +4,10 @@ import Program from '@/models/Program';
 import User from '@/models/User';
 import { refreshPlan } from '@/lib/fulfillment';
 import { aiPlansPerMonth } from '@/config/plans';
-import { getEnv } from '@/lib/env';
 import { getUserId } from '@/lib/auth';
 import { z } from 'zod';
 import { isRateLimited, getRateLimitHeaders, getClientId } from '@/lib/rateLimiter';
-import { getOpenAI } from '@/lib/clients';
+import { complete } from '@/lib/ai';
 
 const PROGRAM_PROMPT = `Sei un personal trainer specializzato in Calisthenics. Genera un programma di allenamento in formato JSON con questa struttura esatta:
 {
@@ -57,6 +56,12 @@ const GenerateProgramSchema = z.object({
     injuries: z.string().max(1000).optional(),
   }),
 });
+
+function parseProgram(text: string) {
+  const program = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? '');
+  if (!program.title || !Array.isArray(program.exercises) || !program.exercises.length) throw new Error('programma incompleto');
+  return program;
+}
 
 export async function POST(request: Request) {
   try {
@@ -176,40 +181,11 @@ ${goalsText}
 
 ${injuriesText}
 
-Genera almeno 4-6 esercizi per giorno con dettagli precisi su serie, ripetizioni e recupero.`;
+Genera ${5 * (preferences?.daysPerWeek || 3)} esercizi in totale, 5 per ogni giorno e in ordine di giorno, con dettagli precisi su serie, ripetizioni e recupero.`;
 
 
     try {
-      const completion = await getOpenAI().chat.completions.create({
-        model: getEnv().OPENAI_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: 4096,
-      });
-
-      let programData;
-      try {
-        const responseText = completion.choices[0]?.message?.content || '';
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          programData = JSON.parse(jsonMatch[0]);
-        } else {
-          throw new Error('No JSON found');
-        }
-      } catch (parseError) {
-        console.error('Parse error:', parseError instanceof Error ? parseError.message : 'Unknown error');
-        return NextResponse.json(
-          { message: 'Errore nella generazione del programma. Riprova.' },
-          { status: 500 }
-        );
-      }
-
-      if (!programData.title || !programData.exercises || !Array.isArray(programData.exercises)) {
-        return NextResponse.json(
-          { message: 'Programma generato non valido' },
-          { status: 500 }
-        );
-      }
+      const programData = await complete([{ role: 'user', content: prompt }], 4096, parseProgram);
 
       const program = await Program.create({
         title: programData.title,

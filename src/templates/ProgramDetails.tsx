@@ -2,27 +2,16 @@
 
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart,
   BookOpen,
   Check,
-  Clock,
-  Dumbbell,
-  Flame,
-  HelpCircle,
-  CalendarDays,
   ShieldCheck,
   ShoppingCart,
-  Target,
-  UserCheck,
-  Zap,
 } from "lucide-react";
 import Curriculum from "../components/Curriculum";
-import MetaPill from "../components/MetaPill";
 import SectionHeading from "../components/SectionHeading";
 import ShareButton from "../components/ShareButton";
 import Button from "../components/Button";
@@ -64,22 +53,21 @@ const FAQ_ITEMS = [
 
 const TARGET_AUDIENCE = [
   {
-    it: "Atleti determinati a superare i plateau di forza",
-    en: "Athletes determined to break through strength plateaus",
+    it: "Chi è fermo sugli stessi numeri e vuole una progressione chiara",
+    en: "Anyone stuck on the same numbers who wants a clear progression",
   },
   {
-    it: "Appassionati di corpo libero che cercano una struttura scientifica",
-    en: "Bodyweight enthusiasts looking for a scientific structure",
+    it: "Chi si allena a corpo libero e vuole sapere cosa fare in ogni seduta",
+    en: "Anyone training with bodyweight who wants to know what to do each session",
   },
   {
-    it: "Chi vuole apprendere skill avanzate riducendo il rischio di infortuni",
-    en: "Anyone who wants to learn advanced skills while reducing injury risk",
+    it: "Chi vuole imparare una skill preparando prima tendini e articolazioni",
+    en: "Anyone who wants to learn a skill after preparing tendons and joints",
   },
 ];
 
 const PHASES = [
   {
-    dotClass: "border-red-500 ring-4 ring-red-500/20",
     title: { it: "Accumulo", en: "Accumulation" },
     body: {
       it: "Più serie, sforzo moderato (2-3 ripetizioni di riserva). Costruisci volume, tecnica e tolleranza di tendini e articolazioni.",
@@ -87,7 +75,6 @@ const PHASES = [
     },
   },
   {
-    dotClass: "border-zinc-300 dark:border-white/20",
     title: { it: "Intensificazione", en: "Intensification" },
     body: {
       it: "Meno ripetizioni, varianti più difficili e recuperi più lunghi. Il volume scende mentre sale lo sforzo.",
@@ -95,7 +82,6 @@ const PHASES = [
     },
   },
   {
-    dotClass: "border-zinc-300 dark:border-white/20",
     title: { it: "Scarico e picco", en: "Deload and peak" },
     body: {
       it: "Ogni blocco si chiude con una settimana leggera per recuperare. Nei programmi più lunghi un picco finale mette alla prova la skill con poche serie, fresche.",
@@ -103,8 +89,6 @@ const PHASES = [
     },
   },
 ];
-
-const HIGHLIGHT_ICONS = { workouts: CalendarDays, exercises: Dumbbell, theory: BookOpen } as const;
 
 const ProgramDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -172,7 +156,7 @@ const ProgramDetails: React.FC = () => {
   return (
     <div className="page-shell px-6 lg:px-8">
       <SEO
-        title={`${program.localizedTitle} | ${t("Protocollo", "Protocol")}`}
+        title={`${program.localizedTitle} | ${t("Programma", "Program")}`}
         description={program.localizedDescription}
         keywords={`calisthenics, ${program.localizedTitle}, ${t("allenamento", "training")}, skills, ${program.localizedLevel}`}
         image={program.image}
@@ -185,7 +169,7 @@ const ProgramDetails: React.FC = () => {
             className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out font-bold text-sm group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300 ease-out" aria-hidden />
-            {t("Torna all'Accademia", "Back to the Academy")}
+            {t("Tutti i programmi", "All programs")}
           </Link>
           <div className="flex items-center gap-2">
             <ShareButton
@@ -203,48 +187,33 @@ const ProgramDetails: React.FC = () => {
 
         {/* HERO */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-7 order-2 lg:order-1"
-          >
-            <span className="eyebrow-pill">
-              <Flame size={12} aria-hidden />
-              {t("Programma", "Program")}
-            </span>
+          <div className="lg:col-span-6 order-2 lg:order-1">
+            <h1 className="page-title">{program.localizedTitle}</h1>
 
-            <h1 className="page-title mt-5 text-4xl md:text-6xl">{program.localizedTitle}</h1>
+            <p className="body-copy mt-5">{program.localizedDescription}</p>
 
-            <p className="body-copy mt-5 text-lg">{program.localizedDescription}</p>
-
-            <div className="flex flex-wrap gap-3 mt-8">
-              <MetaPill
-                icon={Clock}
-                label={t("Durata", "Duration")}
-                value={program.localizedDuration}
-              />
-              <MetaPill
-                icon={BarChart}
-                label={t("Livello", "Level")}
-                value={program.localizedLevel}
-              />
-              <MetaPill
-                icon={Zap}
-                label={t("Intensità", "Intensity")}
-                value={program.localizedIntensity}
-              />
-            </div>
+            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+              {[
+                [t("Durata", "Duration"), program.localizedDuration],
+                [t("Livello", "Level"), program.localizedLevel],
+                [t("Intensità", "Intensity"), program.localizedIntensity],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="meta-mono">{label}</dt>
+                  <dd className="text-lg font-semibold text-zinc-900 dark:text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
 
             <div className="pt-6 mt-8 border-t border-zinc-200 dark:border-white/10">
               {isFree ? (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <div className="flex flex-col mr-auto">
-                    <span className="text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    <span className="text-4xl font-semibold tabular-nums text-zinc-900 dark:text-white">
                       {t("Gratuito", "Free")}
                     </span>
-                    <span className="meta-mono text-emerald-500 mt-1.5">
-                      {t("Accesso Immediato", "Instant Access")}
+                    <span className="meta-mono mt-1.5">
+                      {t("Si apre subito", "Opens right away")}
                     </span>
                   </div>
                   <Button size="lg" onClick={handleUnlockFree}>
@@ -260,7 +229,7 @@ const ProgramDetails: React.FC = () => {
               ) : !PAYMENTS_ENABLED ? (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <div className="flex flex-col mr-auto">
-                    <span className="text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    <span className="text-4xl font-semibold tabular-nums text-zinc-900 dark:text-white">
                       {t("In arrivo", "Coming soon")}
                     </span>
                     <span className="meta-mono mt-1.5">
@@ -275,9 +244,8 @@ const ProgramDetails: React.FC = () => {
               ) : (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <div className="flex flex-col mr-auto">
-                    <span className="text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                      <span className="text-2xl text-zinc-500">€</span>
-                      {program.price}
+                    <span className="text-4xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                      €{program.price}
                     </span>
                     <span className="meta-mono mt-1.5">
                       {t("Pagamento unico", "One-time payment")}
@@ -296,7 +264,6 @@ const ProgramDetails: React.FC = () => {
                           removeFromCart(program.id.toString());
                           addNotification(t("Programma rimosso", "Program removed"), "error");
                         }}
-                        className="text-emerald-400"
                       >
                         {t("Nel carrello", "In cart")}
                         <Check className="w-4 h-4" aria-hidden />
@@ -313,7 +280,7 @@ const ProgramDetails: React.FC = () => {
                             level: program.localizedLevel,
                           });
                           addNotification(
-                            t("Aggiunto al carrello!", "Added to cart!"),
+                            t("Aggiunto al carrello", "Added to cart"),
                             "success"
                           );
                         }}
@@ -326,70 +293,52 @@ const ProgramDetails: React.FC = () => {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5 order-1 lg:order-2"
-          >
-            <div className="relative group rounded-2xl overflow-hidden aspect-[4/5] lg:aspect-square border border-zinc-200 dark:border-white/10 bg-zinc-950">
+          <div className="lg:col-span-6 order-1 lg:order-2">
+            <div className="relative rounded-2xl overflow-hidden aspect-4/3">
               <Image
                 src={program.image}
                 alt={program.localizedTitle}
                 fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority
+                className="object-cover"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-zinc-950/70 to-transparent" />
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        {/* HIGHLIGHTS */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-16">
-          {curriculum.highlights.map((h, i) => {
-            const HIcon = HIGHLIGHT_ICONS[h.icon];
-            return (
-              <div key={i} className="card flex items-start gap-3 p-5">
-                <div className="bg-red-500/10 p-2.5 rounded-lg shrink-0">
-                  <HIcon className="w-5 h-5 text-red-500" aria-hidden />
-                </div>
-                <p className="text-sm font-bold text-zinc-700 dark:text-zinc-200 leading-snug">
-                  {locale === "en" ? h.textEn : h.text}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+        <ul className="mt-16 grid gap-6 sm:grid-cols-3">
+          {curriculum.highlights.map((h) => (
+            <li key={h.text} className="border-t-2 border-zinc-900 pt-4 text-lg font-semibold leading-snug text-zinc-900 dark:border-zinc-200 dark:text-white">
+              {locale === "en" ? h.textEn : h.text}
+            </li>
+          ))}
+        </ul>
 
         {/* BODY + SIDEBAR */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12 mt-20">
           <div className="lg:col-span-2 space-y-16">
             <section>
               <SectionHeading
-                index="01" eyebrow={t("Struttura", "Structure")}
-                title={t("Struttura del Percorso", "Program Structure")}
+                title={t("Le fasi", "The phases")}
               />
-              <p className="body-copy mt-4 mb-8 text-[15px]">
+              <p className="body-copy mt-4 mb-8">
                 {t(
                   "Le fasi che incontri nel programma. Quelli più brevi ne usano solo una parte.",
                   "The phases you go through. Shorter programs use only some of them."
                 )}
               </p>
 
-              <ol className="relative border-l border-zinc-200 dark:border-white/10 ml-3 space-y-8">
-                {PHASES.map((phase) => (
-                  <li key={phase.title.it} className="relative pl-8">
-                    <span
-                      className={`absolute left-[-5px] top-1.5 w-2.5 h-2.5 rounded-full bg-zinc-950 border-2 ${phase.dotClass}`}
-                      aria-hidden
-                    />
-                    <h4 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
-                      {t(phase.title.it, phase.title.en)}
-                    </h4>
-                    <p className="prose-block mt-2">{t(phase.body.it, phase.body.en)}</p>
+              <ol>
+                {PHASES.map((phase, i) => (
+                  <li key={phase.title.it} className="grid grid-cols-[2.5rem_1fr] border-t hairline py-5">
+                    <span className="text-lg font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">{i + 1}</span>
+                    <div>
+                      <h3 className="text-lg">{t(phase.title.it, phase.title.en)}</h3>
+                      <p className="mt-1.5">{t(phase.body.it, phase.body.en)}</p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -397,10 +346,9 @@ const ProgramDetails: React.FC = () => {
 
             <section>
               <SectionHeading
-                index="02" eyebrow={t("Contenuto", "Content")}
-                title={t("Contenuto del Programma", "Program Content")}
+                title={t("Le lezioni", "The lessons")}
               />
-              <p className="body-copy mt-4 mb-8 text-[15px]">
+              <p className="body-copy mt-4 mb-8">
                 {t(
                   "Un percorso a lezioni: teoria, biomeccanica, tecnica, piani di allenamento e consigli pratici.",
                   "A lesson-based path: theory, biomechanics, technique, workout plans and practical tips."
@@ -411,18 +359,12 @@ const ProgramDetails: React.FC = () => {
 
             <section>
               <SectionHeading
-                index="03" eyebrow={t("Destinatari", "Audience")}
-                title={t("Per chi è pensato?", "Who is it for?")}
+                title={t("Per chi è pensato", "Who it is for")}
               />
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              <ul className="mt-6">
                 {TARGET_AUDIENCE.map((item) => (
-                  <li key={item.it} className="card flex items-start gap-3 p-5">
-                    <div className="bg-red-500/10 p-2 rounded-lg shrink-0 mt-0.5">
-                      <UserCheck className="w-4 h-4 text-red-500" aria-hidden />
-                    </div>
-                    <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      {locale === "en" ? item.en : item.it}
-                    </p>
+                  <li key={item.it} className="border-t hairline py-4 text-base text-zinc-600 dark:text-zinc-300">
+                    {locale === "en" ? item.en : item.it}
                   </li>
                 ))}
               </ul>
@@ -430,22 +372,13 @@ const ProgramDetails: React.FC = () => {
 
             <section>
               <SectionHeading
-                index="04" eyebrow={t("Supporto", "Support")}
-                title={t("Domande Frequenti", "Frequently Asked Questions")}
+                title={t("Domande frequenti", "Frequently asked questions")}
               />
-              <div className="space-y-3 mt-6">
+              <div className="mt-6">
                 {FAQ_ITEMS.map((faq) => (
-                  <div key={faq.question} className="card p-6">
-                    <h4 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-2">
-                      <HelpCircle
-                        className="w-4 h-4 text-red-500 inline-block mr-2 -mt-0.5"
-                        aria-hidden
-                      />
-                      {locale === "en" ? faq.questionEn : faq.question}
-                    </h4>
-                    <p className="prose-block">
-                      {locale === "en" ? faq.answerEn : faq.answer}
-                    </p>
+                  <div key={faq.question} className="border-t hairline py-5">
+                    <h3 className="text-lg">{locale === "en" ? faq.questionEn : faq.question}</h3>
+                    <p className="mt-1.5">{locale === "en" ? faq.answerEn : faq.answer}</p>
                   </div>
                 ))}
               </div>
@@ -455,17 +388,15 @@ const ProgramDetails: React.FC = () => {
           {/* SIDEBAR */}
           <aside className="lg:col-span-1">
             <div className="card p-7 lg:sticky lg:top-28">
-              <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
+              <h3 className="text-lg">
                 {t("Cosa è incluso", "What's included")}
               </h3>
 
               <ul className="mt-6 space-y-4">
                 {program.localizedFeatures.map((feature, index) => (
                   <li key={index} className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 text-emerald-500" aria-hidden />
-                    </div>
-                    <span className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">{feature}</span>
+                    <Check size={16} className="mt-1 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden />
+                    <span className="text-[15px] text-zinc-600 dark:text-zinc-300 leading-relaxed">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -475,10 +406,10 @@ const ProgramDetails: React.FC = () => {
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-6 h-6 text-zinc-500 shrink-0" aria-hidden />
                 <div>
-                  <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <h4 className="text-[15px] font-semibold text-zinc-900 dark:text-white">
                     {t("Allenati in sicurezza", "Train safely")}
                   </h4>
-                  <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  <p className="mt-1 text-sm">
                     {t(
                       "Se senti dolore, fermati. In caso di infortuni o patologie, chiedi prima a un medico.",
                       "If you feel pain, stop. If you have injuries or medical conditions, ask a doctor first."
@@ -488,9 +419,6 @@ const ProgramDetails: React.FC = () => {
               </div>
 
               <div className="mt-7 pt-6 border-t border-zinc-200 dark:border-white/10 flex flex-col gap-2">
-                <span className="meta-mono mb-1">
-                  {t("Prossimo passo", "Next step")}
-                </span>
                 {isFree ? (
                   <Button size="md" onClick={handleUnlockFree} className="w-full">
                     {t("Inizia ora", "Start now")}
@@ -544,14 +472,6 @@ const ProgramDetails: React.FC = () => {
               </div>
             </div>
           </aside>
-        </div>
-
-        <div className="mt-20 flex items-center gap-3 border-t border-zinc-200 dark:border-white/10 pt-8">
-          <Target className="w-4 h-4 text-zinc-600" aria-hidden />
-          <p className="meta-mono">
-            {program.localizedLevel} · {program.localizedDuration}
-            {PAYMENTS_ENABLED && ` · €${program.price}`}
-          </p>
         </div>
       </div>
     </div>

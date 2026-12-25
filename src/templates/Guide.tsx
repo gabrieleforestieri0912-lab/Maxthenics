@@ -1,21 +1,6 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import {
-  BookOpen,
-  Target,
-  Activity,
-  Info,
-  Award,
-  Brain,
-  Apple,
-  Timer,
-  Beef,
-  Droplets,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
 import Button from "../components/Button";
+import PageHeader from "../components/PageHeader";
 import SectionHeading from "../components/SectionHeading";
 import SEO from "../components/SEO";
 import { useLanguage } from "../context/LanguageContext";
@@ -23,212 +8,79 @@ import { useLanguage } from "../context/LanguageContext";
 interface Subsection {
   id: string;
   title: { it: string; en: string };
-  accent: Accent;
 }
 
 interface GuideSection {
   id: string;
   title: { it: string; en: string };
-  icon: React.ReactNode;
-  accent: Accent;
   subsections: Subsection[];
 }
-
-/** Per-section accent colors, restored from the original guide palette. */
-type Accent = "red" | "amber" | "cyan" | "rose" | "violet" | "emerald" | "orange";
-
-const ACCENTS: Record<
-  Accent,
-  {
-    eyebrow: string;
-    icon: string;
-    iconBox: string;
-    hoverBorder: string;
-    highlight: string;
-    dot: string;
-    activeItem: string;
-  }
-> = {
-  red: {
-    eyebrow: "text-red-600",
-    icon: "text-red-500",
-    iconBox: "bg-red-500/10 border-red-500/20",
-    hoverBorder: "hover:border-red-500/30",
-    highlight: "border-red-500/20 bg-red-600/[0.06]",
-    dot: "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]",
-    activeItem: "bg-red-500/10 text-red-400 border-red-500/20",
-  },
-  amber: {
-    eyebrow: "text-amber-500",
-    icon: "text-amber-400",
-    iconBox: "bg-amber-500/10 border-amber-500/20",
-    hoverBorder: "hover:border-amber-500/30",
-    highlight: "border-amber-500/20 bg-amber-600/[0.06]",
-    dot: "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]",
-    activeItem: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  },
-  cyan: {
-    eyebrow: "text-cyan-500",
-    icon: "text-cyan-400",
-    iconBox: "bg-cyan-500/10 border-cyan-500/20",
-    hoverBorder: "hover:border-cyan-500/30",
-    highlight: "border-cyan-500/20 bg-cyan-600/[0.06]",
-    dot: "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]",
-    activeItem: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
-  },
-  rose: {
-    eyebrow: "text-rose-500",
-    icon: "text-rose-400",
-    iconBox: "bg-rose-500/10 border-rose-500/20",
-    hoverBorder: "hover:border-rose-500/30",
-    highlight: "border-rose-500/20 bg-rose-600/[0.06]",
-    dot: "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]",
-    activeItem: "bg-rose-500/10 text-rose-300 border-rose-500/20",
-  },
-  violet: {
-    eyebrow: "text-violet-500",
-    icon: "text-violet-400",
-    iconBox: "bg-violet-500/10 border-violet-500/20",
-    hoverBorder: "hover:border-violet-500/30",
-    highlight: "border-violet-500/20 bg-violet-600/[0.06]",
-    dot: "bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]",
-    activeItem: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-  },
-  emerald: {
-    eyebrow: "text-emerald-500",
-    icon: "text-emerald-400",
-    iconBox: "bg-emerald-500/10 border-emerald-500/20",
-    hoverBorder: "hover:border-emerald-500/30",
-    highlight: "border-emerald-500/20 bg-emerald-600/[0.06]",
-    dot: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]",
-    activeItem: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-  },
-  orange: {
-    eyebrow: "text-orange-500",
-    icon: "text-orange-400",
-    iconBox: "bg-orange-500/10 border-orange-500/20",
-    hoverBorder: "hover:border-orange-500/30",
-    highlight: "border-orange-500/20 bg-orange-600/[0.06]",
-    dot: "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.8)]",
-    activeItem: "bg-orange-500/10 text-orange-300 border-orange-500/20",
-  },
-};
 
 const guideSections: GuideSection[] = [
   {
     id: "intro",
     title: { it: "Introduzione", en: "Introduction" },
-    icon: <BookOpen className="w-4 h-4" />,
-    accent: "red",
-    subsections: [{ id: "introduction", title: { it: "Benvenuto", en: "Welcome" }, accent: "red" }],
+    subsections: [{ id: "introduction", title: { it: "Benvenuto", en: "Welcome" } }],
   },
   {
     id: "concetti-base",
     title: { it: "Concetti Base", en: "Basics" },
-    icon: <Target className="w-4 h-4" />,
-    accent: "red",
     subsections: [
-      { id: "concetti-base", title: { it: "Panoramica", en: "Overview" }, accent: "red" },
-      { id: "intensita-volume", title: { it: "Intensità e volume", en: "Intensity & volume" }, accent: "amber" },
+      { id: "concetti-base", title: { it: "Panoramica", en: "Overview" } },
+      { id: "intensita-volume", title: { it: "Intensità e volume", en: "Intensity & volume" } },
     ],
   },
   {
     id: "scienza",
     title: { it: "Scienza", en: "Science" },
-    icon: <Brain className="w-4 h-4" />,
-    accent: "cyan",
     subsections: [
-      { id: "formula-forza", title: { it: "Formula della forza", en: "Strength formula" }, accent: "cyan" },
-      { id: "imparare-skill", title: { it: "Imparare le skill", en: "Learning skills" }, accent: "cyan" },
-      { id: "percorsi-ipertrofia", title: { it: "Ipertrofia", en: "Hypertrophy" }, accent: "rose" },
+      { id: "formula-forza", title: { it: "Formula della forza", en: "Strength formula" } },
+      { id: "imparare-skill", title: { it: "Imparare le skill", en: "Learning skills" } },
+      { id: "percorsi-ipertrofia", title: { it: "Ipertrofia", en: "Hypertrophy" } },
     ],
   },
   {
     id: "programmazione",
     title: { it: "Programmazione", en: "Programming" },
-    icon: <Target className="w-4 h-4" />,
-    accent: "violet",
     subsections: [
-      { id: "programmazione-allenamento", title: { it: "Programmazione", en: "Programming" }, accent: "violet" },
+      { id: "programmazione-allenamento", title: { it: "Programmazione", en: "Programming" } },
     ],
   },
   {
     id: "alimentazione",
     title: { it: "Alimentazione", en: "Nutrition" },
-    icon: <Apple className="w-4 h-4" />,
-    accent: "emerald",
-    subsections: [{ id: "macronutrienti", title: { it: "Macronutrienti", en: "Macronutrients" }, accent: "emerald" }],
+    subsections: [{ id: "macronutrienti", title: { it: "Macronutrienti", en: "Macronutrients" } }],
   },
   {
     id: "recupero",
     title: { it: "Recupero", en: "Recovery" },
-    icon: <Timer className="w-4 h-4" />,
-    accent: "orange",
     subsections: [
-      { id: "strategie-recupero", title: { it: "Strategie di recupero", en: "Recovery strategies" }, accent: "amber" },
-      { id: "deload", title: { it: "Importanza dello scarico", en: "Why deload matters" }, accent: "orange" },
+      { id: "strategie-recupero", title: { it: "Strategie di recupero", en: "Recovery strategies" } },
+      { id: "deload", title: { it: "Importanza dello scarico", en: "Why deload matters" } },
     ],
   },
 ];
 
-/** All section blocks share this rhythm so the page reads as one document. */
-function GuideBlock({
-  id,
-  index,
-  eyebrow,
-  title,
-  accent = "red",
-  children,
-}: {
-  id: string;
-  index?: string;
-  eyebrow: string;
-  title: string;
-  accent?: Accent;
-  children: React.ReactNode;
-}) {
-  const a = ACCENTS[accent];
+function GuideBlock({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-28 pt-20 first:pt-0">
-      <SectionHeading
-        index={index}
-        eyebrow={eyebrow}
-        eyebrowClassName={`text-xs font-bold uppercase tracking-widest ${a.eyebrow}`}
-        title={title}
-        className="mb-10"
-      />
+    <section id={id} className="scroll-mt-20 border-t hairline pt-12 mt-16">
+      <SectionHeading title={title} className="mb-8" />
       {children}
     </section>
   );
 }
 
-function ConceptCard({
-  icon,
-  title,
-  accent = "red",
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  accent?: Accent;
-  children: React.ReactNode;
-}) {
-  const a = ACCENTS[accent];
+function ConceptCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={`card card-hover p-7 ${a.hoverBorder}`}>
-      <div
-        className={`w-11 h-11 rounded-lg border flex items-center justify-center mb-5 ${a.iconBox} ${a.icon}`}
-      >
-        {icon}
-      </div>
-      <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-3">{title}</h3>
+    <div>
+      <h3 className="mb-2 text-lg">{title}</h3>
       <div className="prose-block">{children}</div>
     </div>
   );
 }
 
 function ProseCard({ children }: { children: React.ReactNode }) {
-  return <div className="card p-7 md:p-9">{children}</div>;
+  return <div className="max-w-3xl">{children}</div>;
 }
 
 /** Elenco "termine: spiegazione". */
@@ -244,47 +96,12 @@ function Points({ items }: { items: [string, string][] }) {
   );
 }
 
-function Highlight({
-  accent = "red",
-  children,
-}: {
-  accent?: Accent;
-  children: React.ReactNode;
-}) {
-  const a = ACCENTS[accent];
-  return (
-    <div className={`card p-7 md:p-9 ${a.highlight}`}>
-      <p className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white leading-snug">{children}</p>
-    </div>
-  );
-}
-
-function MacroCard({
-  icon,
-  title,
-  accent = "emerald",
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  accent?: Accent;
-  children: React.ReactNode;
-}) {
-  const a = ACCENTS[accent];
-  return (
-    <div className={`card card-hover p-7 ${a.hoverBorder}`}>
-      <div className={`mb-5 ${a.icon}`}>{icon}</div>
-      <h4 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-3">{title}</h4>
-      <p className="prose-block">{children}</p>
-    </div>
-  );
+function Highlight({ children }: { children: React.ReactNode }) {
+  return <p className="max-w-3xl border-l-2 border-red-600 pl-5 text-xl font-semibold leading-snug text-zinc-900 dark:text-white">{children}</p>;
 }
 
 const Guide: React.FC = () => {
   const [activeSection, setActiveSection] = useState("introduction");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [dockOffset, setDockOffset] = useState(0);
-  const asideRef = useRef<HTMLElement | null>(null);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -299,43 +116,29 @@ const Guide: React.FC = () => {
         });
       });
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [guideSections]);
+  }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  // La sidebar e fissa, ma si solleva quando arriva al footer
-  // invece di scivolarci sopra.
-  useEffect(() => {
-    let raf = 0;
-    const compute = () => {
-      const footer = document.getElementById("site-footer");
-      if (!footer) {
-        setDockOffset((prev) => (prev === 0 ? prev : 0));
-        return;
-      }
-      const height = isSidebarOpen ? (asideRef.current?.offsetHeight ?? 0) : 44;
-      const bottom = 96 + height;
-      const shift = Math.max(0, bottom + 16 - footer.getBoundingClientRect().top);
-      setDockOffset((prev) => (prev === shift ? prev : shift));
-    };
-    const schedule = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(compute);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      cancelAnimationFrame(raf);
-    };
-  }, [isSidebarOpen]);
+  const index = (
+    <ul className="space-y-0.5">
+      {guideSections.flatMap((section) => section.subsections).map((sub) => (
+        <li key={sub.id}>
+          <a
+            href={`#${sub.id}`}
+            aria-current={activeSection === sub.id ? "true" : undefined}
+            className={`block border-l-2 py-2 pl-4 text-[15px] transition-smooth ${
+              activeSection === sub.id
+                ? "border-red-600 font-semibold text-zinc-900 dark:text-white"
+                : "border-zinc-200 text-zinc-600 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-400 dark:hover:text-white"
+            }`}
+          >
+            {t(sub.title.it, sub.title.en)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -348,127 +151,33 @@ const Guide: React.FC = () => {
         keywords="guida calisthenics, progressioni calisthenics, tecniche bodyweight, front lever tutorial, planche progression"
       />
 
-      <div className="page-shell flex">
-        <aside
-          ref={asideRef}
-          aria-label="Indice della guida"
-          style={dockOffset > 0 ? { transform: `translateY(-${dockOffset}px)` } : undefined}
-          className={`fixed left-4 top-24 z-40 w-72 card shadow-2xl shadow-black/50 max-h-[calc(100vh-8rem)] ${
-            isSidebarOpen ? "flex" : "hidden"
-          }`}
-        >
-          <div className="flex flex-col min-h-0 w-full">
-            <div className="flex items-center justify-between px-5 h-16 border-b border-zinc-200 dark:border-white/10 shrink-0">
-              <span className="meta-mono text-red-500">{t("Guida", "Guide")}</span>
-              <button
-                onClick={() => setIsSidebarOpen(false)}
-                aria-label={t("Chiudi indice", "Close index")}
-                className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out p-1"
-              >
-                <ChevronLeft className="w-5 h-5" aria-hidden />
-              </button>
-            </div>
-
-            <nav className="flex-1 overflow-y-auto py-5 px-4 scrollbar-hide min-h-0">
-              <ul className="space-y-4">
-                {guideSections.map((section) => {
-                  const sectionActive = section.subsections.some(
-                    (sub) => sub.id === activeSection
-                  );
-                  const sa = ACCENTS[section.accent];
-                  return (
-                    <li key={section.id}>
-                      <button
-                        onClick={() => scrollToSection(section.subsections[0].id)}
-                        aria-current={sectionActive ? "true" : undefined}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm font-bold transition-colors duration-300 ease-out border ${
-                          sectionActive
-                            ? sa.activeItem
-                            : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-900/5 dark:hover:text-white dark:hover:bg-white/5 border-transparent"
-                        }`}
-                      >
-                        <span className={sectionActive ? sa.icon : "text-zinc-600"}>
-                          {section.icon}
-                        </span>
-                        <span className="truncate">{t(section.title.it, section.title.en)}</span>
-                      </button>
-                      <ul className="ml-4 mt-1 space-y-0.5 border-l border-zinc-200 dark:border-white/10 pl-3">
-                        {section.subsections.map((sub) => {
-                          const subActive = activeSection === sub.id;
-                          const dot = ACCENTS[sub.accent].dot;
-                          return (
-                            <li key={sub.id} className="relative">
-                              <span
-                                aria-hidden
-                                className={`absolute -left-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full transition-smooth ${
-                                  subActive ? dot : "bg-zinc-300 dark:bg-zinc-700"
-                                }`}
-                              />
-                              <button
-                                onClick={() => scrollToSection(sub.id)}
-                                aria-current={subActive ? "true" : undefined}
-                                className={`w-full rounded-md px-1 py-1 text-left text-xs transition-smooth ${
-                                  subActive
-                                    ? "font-bold text-zinc-900 dark:text-white"
-                                    : "font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
-                                }`}
-                              >
-                                <span className="truncate block">{t(sub.title.it, sub.title.en)}</span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-        </div>
-      </aside>
-
-        {!isSidebarOpen && (
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            aria-label={t("Apri indice", "Open index")}
-            style={dockOffset > 0 ? { transform: `translateY(-${dockOffset}px)` } : undefined}
-            className="fixed top-24 left-4 z-40 p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm border border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors duration-300 ease-out shadow-xl"
-          >
-            <ChevronRight className="w-5 h-5" aria-hidden />
-          </button>
-        )}
-
-        <main
-          className={`flex-1 transition-all duration-300 ${isSidebarOpen ? "md:ml-80" : ""}`}
-        >
-          <div className="max-w-5xl mx-auto px-6 lg:px-8 pt-32 pb-32">
-            <motion.header
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-3xl"
-            >
-              <p className="eyebrow">{t("Centro Educativo", "Education Hub")}</p>
-              <h1 className="page-title mt-3 text-4xl md:text-6xl">
-                {t("Domina il tuo corpo.", "Master your body.")}
-              </h1>
-              <p className="body-copy mt-5 text-lg">
-                {t(
-                  "Come si costruisce un allenamento a corpo libero che funziona: quanto spingere, quanto fare, come progredire e quando fermarsi.",
-                  "How to build bodyweight training that works: how hard to push, how much to do, how to progress and when to stop."
-                )}
-              </p>
-            </motion.header>
-
-            <GuideBlock id="introduction" eyebrow={t("01 — Fondamenti", "01 — Foundations")} title={t("Introduzione", "Introduction")}>
+      <div className="page-shell px-6 lg:px-8">
+        <div className="container-max">
+          <PageHeader
+            title={t("Guida al calisthenics", "Calisthenics guide")}
+            description={t(
+              "Come si costruisce un allenamento a corpo libero che funziona: quanto spingere, quanto fare, come progredire e quando fermarsi.",
+              "How to build bodyweight training that works: how hard to push, how much to do, how to progress and when to stop."
+            )}
+          />
+          <details className="card mt-8 p-5 lg:hidden">
+            <summary className="cursor-pointer text-base font-semibold text-zinc-900 dark:text-white">{t("Indice", "Contents")}</summary>
+            <nav aria-label={t("Indice della guida", "Guide contents")} className="mt-4">{index}</nav>
+          </details>
+          <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-16">
+            <aside className="hidden lg:block">
+              <nav aria-label={t("Indice della guida", "Guide contents")} className="sticky top-28 mt-16">{index}</nav>
+            </aside>
+            <div>
+            <GuideBlock id="introduction" title={t("Introduzione", "Introduction")}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <ConceptCard icon={<BookOpen size={20} />} title={t("Cos'è il Calisthenics?", "What is Calisthenics?")}>
+                <ConceptCard title={t("Cos'è il Calisthenics?", "What is Calisthenics?")}>
                   {t(
                     "Il Calisthenics è l'arte dell'allenamento a corpo libero. Deriva dalle parole greche 'Kalos' (bellezza) e 'Sthenos' (forza).",
                     "Calisthenics is the art of bodyweight training. It comes from the Greek words 'Kalos' (beauty) and 'Sthenos' (strength)."
                   )}
                 </ConceptCard>
-                <ConceptCard icon={<Target size={20} />} title={t("I Pilastri della Forza", "The Pillars of Strength")}>
+                <ConceptCard title={t("I Pilastri della Forza", "The Pillars of Strength")}>
                   {t(
                     "Si parte da quattro movimenti: trazioni, piegamenti, dip e squat. Le skill, come Front Lever e Planche, si costruiscono sopra quella base.",
                     "It starts from four movements: pull-ups, push-ups, dips and squats. Skills such as the Front Lever and Planche are built on that base."
@@ -477,21 +186,21 @@ const Guide: React.FC = () => {
               </div>
             </GuideBlock>
 
-            <GuideBlock id="concetti-base" eyebrow={t("02 — Fondamenti", "02 — Foundations")} title={t("Concetti Base", "Basic Concepts")}>
+            <GuideBlock id="concetti-base" title={t("Concetti Base", "Basic Concepts")}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <ConceptCard icon={<Activity size={20} />} title={t("Fitness", "Fitness")}>
+                <ConceptCard title={t("Fitness", "Fitness")}>
                   {t(
                     "L'effetto positivo dell'allenamento: più forza, più muscolo, tecnica migliore. Si costruisce piano e si perde piano.",
                     "The positive effect of training: more strength, more muscle, better technique. It builds slowly and fades slowly."
                   )}
                 </ConceptCard>
-                <ConceptCard icon={<Info size={20} />} title={t("Affaticamento", "Fatigue")}>
+                <ConceptCard title={t("Affaticamento", "Fatigue")}>
                   {t(
                     "L'effetto negativo dello stesso allenamento. Sale in fretta e scende in fretta, se lasci il tempo di recuperare.",
                     "The negative effect of the same training. It rises quickly and drops quickly, if you allow time to recover."
                   )}
                 </ConceptCard>
-                <ConceptCard icon={<Award size={20} />} title={t("Performance", "Performance")}>
+                <ConceptCard title={t("Performance", "Performance")}>
                   {t(
                     "Quello che riesci a fare oggi: il fitness meno la fatica. Se cala, spesso non sei più debole, sei solo stanco.",
                     "What you can do today: fitness minus fatigue. When it drops you are often not weaker, just tired."
@@ -542,7 +251,7 @@ const Guide: React.FC = () => {
               </div>
             </GuideBlock>
 
-            <GuideBlock id="intensita-volume" eyebrow={t("03 — Intensità", "03 — Intensity")} title={t("Intensità e Volume", "Intensity & Volume")} accent="amber">
+            <GuideBlock id="intensita-volume" title={t("Intensità e Volume", "Intensity & Volume")}>
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
                   {t("Intensità", "Intensity")}
@@ -658,12 +367,12 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="formula-forza" eyebrow={t("04 — Scienza", "04 — Science")} title={t("Principi di Forza", "Strength Principles")} accent="cyan">
+            <GuideBlock id="formula-forza" title={t("Principi di Forza", "Strength Principles")}>
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">{t("Formula", "Formula")}</h3>
                 <p className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-white mb-6 leading-snug">
                   {t("FORZA", "STRENGTH")} ={" "}
-                  <span className="text-cyan-500">{t("ADATTAMENTI NEURALI", "NEURAL ADAPTATIONS")}</span> × {t("AREA DELLA SEZIONE TRASVERSALE (CSA)", "CROSS-SECTIONAL AREA (CSA)")}
+                  {t("Adattamenti neurali", "Neural adaptations")} × {t("area della sezione trasversale (CSA)", "cross-sectional area (CSA)")}
                 </p>
 
                 <h4 className="prose-subheading">{t("Adattamenti neurali", "Neural adaptations")}</h4>
@@ -713,7 +422,7 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="imparare-skill" eyebrow={t("05 — Skill", "05 — Skills")} title={t("Imparare le skill", "Learning skills")} accent="cyan">
+            <GuideBlock id="imparare-skill" title={t("Imparare le skill", "Learning skills")}>
               <ProseCard>
                 <p className="prose-block mb-4">
                   {t(
@@ -762,7 +471,7 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="percorsi-ipertrofia" eyebrow={t("06 — Ipertrofia", "06 — Hypertrophy")} title={t("Percorsi dell'ipertrofia", "Hypertrophy pathways")} accent="rose">
+            <GuideBlock id="percorsi-ipertrofia" title={t("Percorsi dell'ipertrofia", "Hypertrophy pathways")}>
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
                   {t("Tensione meccanica", "Mechanical tension")}
@@ -813,9 +522,9 @@ const Guide: React.FC = () => {
 
             <GuideBlock
               id="programmazione-allenamento"
-              eyebrow={t("07 — Programmazione", "07 — Programming")}
+             
               title={t("Programmazione dell'allenamento", "Training programming")}
-              accent="violet"
+             
             >
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
@@ -893,7 +602,7 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="strategie-recupero" eyebrow={t("08 — Recupero", "08 — Recovery")} title={t("Strategie di recupero", "Recovery strategies")} accent="amber">
+            <GuideBlock id="strategie-recupero" title={t("Strategie di recupero", "Recovery strategies")}>
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">{t("Recupero", "Recovery")}</h3>
                 <p className="prose-block mb-4">
@@ -947,17 +656,17 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="macronutrienti" eyebrow={t("09 — Alimentazione", "09 — Nutrition")} title={t("Alimentazione", "Nutrition")} accent="emerald">
+            <GuideBlock id="macronutrienti" title={t("Alimentazione", "Nutrition")}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <MacroCard icon={<Beef size={22} />} title={t("Proteine", "Protein")}>
+                <ConceptCard title={t("Proteine", "Protein")}>
                   {t("Essenziali per la costruzione muscolare. Tra 1,6 e 2,2 g per kg di peso al giorno.", "Essential for muscle building. Between 1.6 and 2.2 g per kg of body weight a day.")}
-                </MacroCard>
-                <MacroCard icon={<Apple size={22} />} title={t("Carboidrati", "Carbs")}>
+                </ConceptCard>
+                <ConceptCard title={t("Carboidrati", "Carbs")}>
                   {t("La fonte primaria di energia.", "The primary energy source.")}
-                </MacroCard>
-                <MacroCard icon={<Droplets size={22} />} title={t("Grassi", "Fats")}>
+                </ConceptCard>
+                <ConceptCard title={t("Grassi", "Fats")}>
                   {t("Vitali per la produzione ormonale.", "Vital for hormone production.")}
-                </MacroCard>
+                </ConceptCard>
               </div>
 
               <div className="mt-4">
@@ -1049,7 +758,7 @@ const Guide: React.FC = () => {
               </div>
             </GuideBlock>
 
-            <GuideBlock id="deload" eyebrow={t("10 — Recupero", "10 — Recovery")} title={t("L'importanza dello scarico", "Why deloading matters")} accent="orange">
+            <GuideBlock id="deload" title={t("L'importanza dello scarico", "Why deloading matters")}>
               <ProseCard>
                 <p className="prose-block mb-4">
                   {t(
@@ -1099,27 +808,21 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <div className="pt-24">
-              <div className="card flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div>
-                  <p className="eyebrow">{t("Prossimo passo", "Next step")}</p>
-                  <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white mt-2">
-                    {t("Pronto a mettere in pratica?", "Ready to put it into practice?")}
-                  </h2>
-                  <p className="body-copy text-sm mt-2 max-w-md">
-                    {t(
-                      "Scegli il protocollo che risponde al tuo livello e inizia dalla prima lezione.",
-                      "Choose the protocol that matches your level and start from lesson one."
-                    )}
-                  </p>
-                </div>
-                <Button to="/programs" size="lg" className="shrink-0">
-                  {t("Vedi i programmi", "See programs")}
-                </Button>
-              </div>
+            <div className="mt-20 border-t hairline pt-12">
+              <h2 className="text-2xl md:text-3xl">{t("Adesso mettila in pratica", "Now put it into practice")}</h2>
+              <p className="mt-3 max-w-xl">
+                {t(
+                  "Scegli il programma del tuo livello e parti dalla prima lezione.",
+                  "Pick the program for your level and start from lesson one."
+                )}
+              </p>
+              <Button to="/programs" size="lg" className="mt-6">
+                {t("Vedi i programmi", "See programs")}
+              </Button>
+            </div>
             </div>
           </div>
-        </main>
+        </div>
       </div>
     </>
   );

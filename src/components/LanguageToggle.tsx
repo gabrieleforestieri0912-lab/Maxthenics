@@ -6,11 +6,11 @@ import { useLanguage } from "../context/LanguageContext";
 export default function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale } = useLanguage();
   const base = compact
-    ? "text-[11px] px-2 py-1"
-    : "text-[11px] px-3 py-1.5";
+    ? "text-[13px] px-2 py-1"
+    : "text-[13px] px-3 py-1.5";
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
+      className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-900/5 p-1 dark:border-white/10 dark:bg-white/5"
       role="group"
       aria-label="Language / Lingua"
     >
@@ -20,10 +20,10 @@ export default function LanguageToggle({ compact = false }: { compact?: boolean 
           type="button"
           onClick={() => setLocale(l)}
           aria-pressed={locale === l}
-          className={`${base} rounded-lg font-black uppercase tracking-widest transition-all duration-300 ease-out ${
+          className={`${base} rounded-lg font-medium transition-smooth ${
             locale === l
-              ? "bg-white text-black"
-              : "text-zinc-400 hover:text-white"
+              ? "bg-zinc-900 text-white dark:bg-white dark:text-black"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
           }`}
         >
           {l === "it" ? "IT" : "EN"}

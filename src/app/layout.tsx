@@ -8,15 +8,9 @@ import React from 'react';
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from '../lib/seo';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Archivo, Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-// Display: asse "wdth" per titoli larghi (vedi h1/h2 e page-title in globals.css)
+// Una sola famiglia: l'asse "wdth" allarga i titoli (vedi h1/h2 e page-title in globals.css)
 const archivo = Archivo({
   subsets: ["latin"],
   display: "swap",
@@ -27,7 +21,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Maxthenics - Calisthenics Mastery",
+    default: "Maxthenics - Programmi di calisthenics",
     template: "%s | Maxthenics",
   },
   description:
@@ -40,8 +34,6 @@ export const metadata: Metadata = {
     "bodyweight training",
     "fitness",
     "calistenics",
-    "行使街",
-    "街头健身",
   ],
   authors: [{ name: "Maxthenics" }],
   robots: {
@@ -60,24 +52,24 @@ export const metadata: Metadata = {
     locale: "it_IT",
     url: SITE_URL,
     siteName: "Maxthenics",
-    title: "Maxthenics - Calisthenics Mastery",
+    title: "Maxthenics - Programmi di calisthenics",
     description:
-      "La piattaforma definitiva per il Calisthenics. Programmi personalizzati e coaching 1:1.",
+      "Quindici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
     images: [
       {
-        url: "/maxthenics.png",
-        width: 1200,
-        height: 630,
-        alt: "Maxthenics - Calisthenics Training",
+        url: "/Img/programs/203.jpg",
+        width: 1280,
+        height: 960,
+        alt: "Full front lever alla sbarra",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maxthenics - Calisthenics Mastery",
+    title: "Maxthenics - Programmi di calisthenics",
     description:
-      "La piattaforma definitiva per il Calisthenics. Programmi personalizzati e coaching 1:1.",
-    images: ["/maxthenics.png"],
+      "Quindici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
+    images: ["/Img/programs/203.jpg"],
   },
   icons: {
     icon: "/maxthenics.png",
@@ -92,8 +84,8 @@ if (googleVerification) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${inter.variable} ${archivo.variable} dark`}>
-      <body className={`${inter.className} relative antialiased bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-gray-200`}>
+    <html lang="it" className={`${archivo.variable} dark`}>
+      <body className="font-sans relative antialiased bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-200">
         <StructuredData data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers>
           <div className="min-h-screen flex flex-col">

@@ -18,25 +18,21 @@ export default function NotificationRenderer() {
 
   return (
     <div 
-      className={`fixed right-4 sm:right-6 z-[9999] flex flex-col-reverse gap-4 pointer-events-none transition-all duration-300 ${
+      className={`fixed left-4 right-4 sm:left-auto sm:right-6 flex-col-reverse items-end z-[9999] flex gap-3 pointer-events-none transition-smooth ${
         isChatOpen ? 'top-6 bottom-auto' : 'bottom-24'
       }`}
     >
       {notifications.map((n) => (
         <div
           key={n.id}
-          className={`pointer-events-auto min-w-[300px] p-4 rounded-2xl border backdrop-blur-xl shadow-2xl transform transition-all duration-500 animate-slideInUp ${
-            n.type === "success"
-              ? "bg-green-500/10 border-green-500/50 text-green-400"
-              : "bg-red-500/10 border-red-500/50 text-red-400"
-          }`}
+          role={n.type === "success" ? "status" : "alert"}
+          className="pointer-events-auto card flex max-w-sm items-start gap-3 p-4 shadow-lg animate-slideInUp"
         >
-          <div className="flex items-center gap-3">
-            <div
-              className={`h-2 w-2 rounded-full ${n.type === "success" ? "bg-green-500" : "bg-red-500"} animate-pulse`}
-            />
-            <p className="font-bold text-sm tracking-wide">{n.message}</p>
-          </div>
+          <span
+            aria-hidden
+            className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.type === "success" ? "bg-green-600" : "bg-red-600"}`}
+          />
+          <p className="text-sm font-medium text-zinc-900 dark:text-white">{n.message}</p>
         </div>
       ))}
     </div>

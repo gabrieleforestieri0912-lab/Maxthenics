@@ -452,14 +452,14 @@ const MyProgram: React.FC = () => {
           <div key={week.weekNumber} className="mb-16">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="text-2xl font-medium text-zinc-900 dark:text-white">
                   {t("Settimana", "Week")} {week.weekNumber}
                 </h2>
                 {week.theme && (
                   <span className="text-sm text-zinc-500">{week.theme}</span>
                 )}
                 {week.isDeload && (
-                  <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <span className="text-sm text-zinc-500">
                     {t("Scarico", "Deload")}
                   </span>
                 )}
@@ -472,7 +472,7 @@ const MyProgram: React.FC = () => {
             </div>
 
             {week.days.map((day, dayIdx) => (
-              <div key={day.id || dayIdx} className={`mb-8 p-6 rounded-xl border ${day.workouts.length > 0 ? 'border-zinc-700' : 'border-zinc-800/50'}`}>
+              <div key={day.id || dayIdx} className="card mb-6 p-6">
                 <div className="flex justify-between items-center mb-5">
                   {isEditable ? (
                     <input
@@ -484,10 +484,10 @@ const MyProgram: React.FC = () => {
                         newProgram.weeks[weekIdx].days[dayIdx].name = e.target.value;
                         setEditedProgram(newProgram);
                       }}
-                      className="text-xl font-bold text-zinc-900 dark:text-white bg-transparent border-b-2 border-red-500 focus:outline-none w-1/2"
+                      className="text-xl font-medium text-zinc-900 dark:text-white bg-transparent border-b-2 border-red-500 focus:outline-none w-1/2"
                     />
                   ) : (
-                    <h3 className="text-xl font-bold text-zinc-900 dark:text-white">{day.name}</h3>
+                    <h3 className="text-xl font-medium text-zinc-900 dark:text-white">{day.name}</h3>
                   )}
                   {isEditable && (
                     <button onClick={() => handleRemoveDay(weekIdx, dayIdx)} className="text-red-500 hover:text-red-400 transition-smooth">
@@ -576,7 +576,7 @@ const MyProgram: React.FC = () => {
                                 <span className="font-semibold text-zinc-900 dark:text-white">{exercise.exercise.name}</span>
                               )}
                               {exercise.exercise.muscleGroups && exercise.exercise.muscleGroups.length > 0 && !isEditable && (
-                                <p className="text-[10px] text-zinc-500 uppercase mt-1">
+                                <p className="text-[13px] text-zinc-500 mt-1">
                                   {exercise.exercise.muscleGroups.join(', ')}
                                 </p>
                               )}
@@ -712,14 +712,14 @@ const MyProgram: React.FC = () => {
                 </button>
                 <div className="absolute right-0 top-full mt-1 z-50 w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl shadow-2xl overflow-hidden hidden group-hover:block">
                   <div className="p-2">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-wider px-2 py-1">{t("Semplice (lista piatta)", "Simple (flat list)")}</p>
+                    <p className="text-[13px] text-zinc-500 px-2 py-1">{t("Semplice (lista piatta)", "Simple (flat list)")}</p>
                     <button onClick={() => handleExportSimple('txt')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">TXT</button>
                     <button onClick={() => handleExportSimple('csv')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">CSV</button>
                     <button onClick={() => handleExportSimple('json')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">JSON</button>
                     <button onClick={() => handleExportSimple('pdf')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">{t("PDF / Stampa", "PDF / Print")}</button>
                   </div>
                   <div className="border-t border-zinc-200 dark:border-white/5 p-2">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-wider px-2 py-1">{t("Completo (per settimane)", "Full (by weeks)")}</p>
+                    <p className="text-[13px] text-zinc-500 px-2 py-1">{t("Completo (per settimane)", "Full (by weeks)")}</p>
                     <button onClick={() => handleExportWeeks('txt')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">TXT</button>
                     <button onClick={() => handleExportWeeks('csv')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">CSV</button>
                     <button onClick={() => handleExportWeeks('json')} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-colors duration-300 ease-out">JSON</button>
@@ -752,10 +752,10 @@ const MyProgram: React.FC = () => {
 
       {/* Exercise Browser Modal */}
       {showExerciseBrowser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-500/30 dark:bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 dark:bg-black/60 p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-xl">
             <div className="flex items-center justify-between p-4 border-b border-zinc-300 dark:border-zinc-700">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">{t("Database Esercizi", "Exercise Database")}</h3>
+              <h3 className="text-lg font-medium text-zinc-900 dark:text-white">{t("Scegli un esercizio", "Pick an exercise")}</h3>
               <button onClick={() => setShowExerciseBrowser(false)} className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-smooth">
                 <X size={20} />
               </button>
@@ -775,7 +775,7 @@ const MyProgram: React.FC = () => {
               <div className="flex gap-2 overflow-x-auto pb-1">
                 <button
                   onClick={() => setExerciseFilter(null)}
-                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-300 ease-out ${
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-300 ease-out ${
                     !exerciseFilter ? 'bg-red-600 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >
@@ -785,18 +785,18 @@ const MyProgram: React.FC = () => {
                   <button
                     key={d}
                     onClick={() => setExerciseFilter(exerciseFilter === d ? null : d)}
-                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-300 ease-out ${
+                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-300 ease-out ${
                       exerciseFilter === d ? 'bg-red-600 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
-                    {d === 'beginner' ? t('Princip.', 'Begin.') : d === 'intermediate' ? t('Intermed.', 'Interm.') : t('Avanz.', 'Adv.')}
+                    {d === 'beginner' ? t('Principiante', 'Beginner') : d === 'intermediate' ? t('Intermedio', 'Intermediate') : t('Avanzato', 'Advanced')}
                   </button>
                 ))}
                 {muscleGroups.slice(0, 8).map(m => (
                   <button
                     key={m}
                     onClick={() => setExerciseFilter(exerciseFilter === m ? null : m)}
-                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-300 ease-out ${
+                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-300 ease-out ${
                       exerciseFilter === m ? 'bg-red-600 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
@@ -815,20 +815,13 @@ const MyProgram: React.FC = () => {
                       addExerciseFromBrowser(ex);
                       setShowExerciseBrowser(false);
                     }}
-                    className="text-left p-3 rounded-xl bg-white dark:bg-zinc-800/50 border border-zinc-300 dark:border-zinc-700/50 hover:border-red-500/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all duration-300 ease-out group"
+                    className="text-left p-3 rounded-xl bg-white dark:bg-zinc-800/50 border border-zinc-300 dark:border-zinc-700/50 hover:border-red-500/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-smooth group"
                   >
-                    <p className="font-semibold text-zinc-900 dark:text-white text-sm group-hover:text-red-400 transition-colors duration-300 ease-out">{ex.name}</p>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {ex.muscleGroups.primary.slice(0, 2).map(m => (
-                        <span key={m} className="text-[9px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-400/70">{m}</span>
-                      ))}
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded ${
-                        ex.difficulty === 'beginner' ? 'bg-emerald-500/10 text-emerald-400' :
-                        ex.difficulty === 'intermediate' ? 'bg-amber-500/10 text-amber-400' :
-                        'bg-red-500/10 text-red-400'
-                      }`}>{ex.difficulty}</span>
-                    </div>
-                    <p className="text-[10px] text-zinc-600 mt-1 line-clamp-1">{ex.description}</p>
+                    <p className="font-semibold text-zinc-900 dark:text-white text-sm">{ex.name}</p>
+                    <p className="mt-1 text-[13px] text-zinc-500">
+                      {ex.muscleGroups.primary.slice(0, 2).join(', ')}, {ex.difficulty === 'beginner' ? t('principiante', 'beginner') : ex.difficulty === 'intermediate' ? t('intermedio', 'intermediate') : t('avanzato', 'advanced')}
+                    </p>
+                    <p className="text-[13px] text-zinc-500 mt-1 line-clamp-1">{ex.description}</p>
                   </button>
                 ))}
               </div>

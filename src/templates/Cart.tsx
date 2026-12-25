@@ -17,7 +17,7 @@ function CartBackLink() {
   return (
     <Link
       to="/programs"
-      className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out font-bold text-sm group"
+      className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out font-medium text-sm group"
     >
       <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300 ease-out" aria-hidden />
       {t("Programmi", "Programs")}
@@ -208,9 +208,9 @@ const Cart: React.FC = () => {
                   </div>
 
                   <div className="grow text-center sm:text-left min-w-0">
-                    <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">{item.title}</h3>
+                    <h3 className="text-lg font-medium tracking-tight text-zinc-900 dark:text-white">{item.title}</h3>
                     {item.level && <p className="meta-mono mt-1.5">{item.level}</p>}
-                    <p className="text-2xl font-bold text-red-500 mt-2">€{item.price.toFixed(2)}</p>
+                    <p className="text-2xl font-medium text-red-500 mt-2">€{item.price.toFixed(2)}</p>
                   </div>
 
                   <Button
@@ -229,7 +229,7 @@ const Cart: React.FC = () => {
 
             <div className="lg:col-span-1">
               <div className="card p-6 lg:sticky lg:top-28">
-                <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">{t("Riepilogo", "Summary")}</h3>
+                <h3 className="text-base font-medium tracking-tight text-zinc-900 dark:text-white">{t("Riepilogo", "Summary")}</h3>
 
                 <dl className="mt-6 space-y-3">
                   <div className="flex justify-between text-sm">
@@ -237,8 +237,8 @@ const Cart: React.FC = () => {
                     <dd className="text-zinc-900 dark:text-zinc-200">€{cartTotal.toFixed(2)}</dd>
                   </div>
                   <div className="flex justify-between pt-4 mt-1 border-t border-zinc-200 dark:border-white/10">
-                    <dt className="text-base font-bold text-zinc-900 dark:text-white">{t("Totale", "Total")}</dt>
-                    <dd className="text-xl font-bold text-red-500">€{cartTotal.toFixed(2)}</dd>
+                    <dt className="text-base font-medium text-zinc-900 dark:text-white">{t("Totale", "Total")}</dt>
+                    <dd className="text-xl font-medium text-red-500">€{cartTotal.toFixed(2)}</dd>
                   </div>
                 </dl>
 
@@ -265,7 +265,7 @@ const Cart: React.FC = () => {
 
                 <Link
                   to="/programs"
-                  className="mt-4 block text-center text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
+                  className="mt-4 block text-center text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
                 >
                   {t("Continua lo shopping", "Continue shopping")}
                 </Link>

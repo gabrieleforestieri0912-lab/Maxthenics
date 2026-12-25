@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 
 const LINK_BASE =
-  "inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm transition-all duration-150";
+  "inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-medium text-sm transition-smooth";
 
 export default function NotFound() {
   const [mounted, setMounted] = useState(false);
@@ -16,44 +16,30 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="relative overflow-hidden flex min-h-screen items-center justify-center px-6">
-      <div
-        className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-600/5 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden
-      />
-      <div
-        className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-orange-600/5 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden
-      />
-
+    <div className="flex min-h-screen items-center px-6 lg:px-8">
       {mounted && (
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-10 text-center max-w-lg"
+          transition={{ duration: 0.3 }}
+          className="container-max w-full"
         >
-          <p className="text-7xl sm:text-8xl font-bold leading-none tracking-tight text-transparent bg-clip-text bg-linear-to-b from-zinc-700 to-zinc-950 select-none">
-            404
-          </p>
-
-          <p className="eyebrow mt-6">Pagina non trovata</p>
-
+          <p className="eyebrow">Errore 404</p>
           <h1 className="page-title mt-3">Questa pagina non esiste</h1>
 
-          <p className="body-copy mt-4">
+          <p className="body-copy mt-4 max-w-lg">
             La pagina che stai cercando è stata spostata, eliminata o non è mai esistita.
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <Link href="/" className={`${LINK_BASE} btn-primary w-full sm:w-auto`}>
-              Torna alla Home
+              Torna alla home
             </Link>
             <Link
               href="/programs"
               className={`${LINK_BASE} btn-secondary w-full sm:w-auto`}
             >
-              Vedi i Programmi
+              Vedi i programmi
             </Link>
           </div>
         </motion.div>

@@ -36,7 +36,7 @@ interface ChatContextType {
   history: ChatHistoryItem[];
   chatCorner: Corner;
   setChatCorner: React.Dispatch<React.SetStateAction<Corner>>;
-  sendMessage: (content: string, isInitial?: boolean) => Promise<boolean>;
+  sendMessage: (content: string) => Promise<boolean>;
   stopGeneration: () => void;
   retry: () => Promise<boolean>;
   editMessage: (index: number, newContent: string) => Promise<void>;
@@ -219,33 +219,27 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     );
   }, []);
 
-  const sendMessage = useCallback(async (content: string, isInitial: boolean = false): Promise<boolean> => {
+  const sendMessage = useCallback(async (content: string): Promise<boolean> => {
     const currentMessages = messagesRef.current;
     const currentActiveChatId = activeChatIdRef.current;
 
-    if ((!content.trim() && !isInitial) || isLoadingRef.current) return false;
+    if (!content.trim() || isLoadingRef.current) return false;
 
     // Raccogli hint di profilo dal testo (una domanda mirata alla volta la fa il modello).
-    if (!isInitial && content.trim()) {
-      const updated = extractProfileHints(content, profileRef.current);
-      profileRef.current = updated;
-      saveProfile(updated);
-    }
+    const updated = extractProfileHints(content, profileRef.current);
+    profileRef.current = updated;
+    saveProfile(updated);
     setLastError(null);
 
-    let updatedMessages = [...currentMessages];
-
-    if (!isInitial) {
-      const userMsg: IMessage = {
-        id: `msg-user-${Date.now()}`,
-        role: "user",
-        content,
-        isNew: false,
-        createdAt: new Date().toISOString(),
-      };
-      updatedMessages = [...currentMessages, userMsg];
-      setMessages(updatedMessages);
-    }
+    const userMsg: IMessage = {
+      id: `msg-user-${Date.now()}`,
+      role: "user",
+      content,
+      isNew: false,
+      createdAt: new Date().toISOString(),
+    };
+    const updatedMessages = [...currentMessages, userMsg];
+    setMessages(updatedMessages);
 
     setIsLoading(true);
     setIsStreaming(true);
@@ -262,9 +256,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          messages: isInitial
-            ? [{ role: 'user', content: "[SYSTEM_COMMAND: Genera un messaggio di benvenuto breve, tecnico e motivante per l'utente, presentandoti come Sthenox]" }]
-            : updatedMessages,
+          messages: updatedMessages,
           chatId: currentActiveChatId,
           profile: profileRef.current,
           stream: true,
@@ -384,7 +376,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             ? 'La risposta ha impiegato troppo tempo. Premi Riprova.'
             : 'Errore di connessione. Verifica la rete e premi Riprova.';
       setLastError(friendly);
-      if (!isInitial && content.trim()) setLastFailedInput(content);
+      setLastFailedInput(content);
 
       setMessages((prev) => [
         ...prev,

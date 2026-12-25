@@ -155,7 +155,7 @@ const Feedback: React.FC = () => {
               aria-haspopup="listbox"
               aria-expanded={isDropdownOpen}
               aria-labelledby="category-label"
-              className={`${INPUT_CLASS} flex items-center justify-between font-bold`}
+              className={`${INPUT_CLASS} flex items-center justify-between font-medium`}
             >
               <span>{t(selectedCategory.it, selectedCategory.en)}</span>
               <ChevronDown
@@ -175,7 +175,7 @@ const Feedback: React.FC = () => {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.15 }}
                   role="listbox"
-                  className="absolute left-0 right-0 mt-2 rounded-xl bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 overflow-hidden z-50 shadow-2xl shadow-black"
+                  className="absolute left-0 right-0 mt-2 rounded-xl bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 overflow-hidden z-50 shadow-xl shadow-black"
                 >
                   {categories.map((cat) => (
                     <button
@@ -187,7 +187,7 @@ const Feedback: React.FC = () => {
                         setSelectedCategory(cat);
                         setIsDropdownOpen(false);
                       }}
-                      className={`w-full px-4 py-3 text-left text-sm font-bold transition-colors duration-300 ease-out flex items-center justify-between ${
+                      className={`w-full px-4 py-3 text-left text-sm font-medium transition-colors duration-300 ease-out flex items-center justify-between ${
                         selectedCategory.id === cat.id
                           ? "bg-red-600 text-white"
                           : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-900/5 dark:hover:bg-white/5 hover:text-zinc-900 dark:hover:text-white"

@@ -62,8 +62,8 @@ const ShareButton: React.FC<ShareButtonProps> = ({ url, title, text, compact = f
       onClick={handleShare}
       title={t("Condividi programma", "Share program")}
       aria-label={t("Condividi programma", "Share program")}
-      className={`inline-flex items-center gap-2 rounded-xl border font-black uppercase tracking-widest transition-smooth ${
-        compact ? "text-[11px] px-2.5 py-1.5" : "text-[11px] px-3.5 py-2"
+      className={`inline-flex items-center gap-2 rounded-xl border font-semibold   transition-smooth ${
+        compact ? "text-[13px] px-2.5 py-1.5" : "text-[13px] px-3.5 py-2"
       } ${
         copied
           ? "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400"

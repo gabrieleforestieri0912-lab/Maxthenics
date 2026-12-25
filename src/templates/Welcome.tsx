@@ -3,20 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Activity,
-  ArrowLeft,
-  Check,
-  Dumbbell,
-  Flame,
-  Loader2,
-  MessageSquare,
-  Sparkles,
-  Target,
-  Wind,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import Button from "../components/Button";
 import SEO from "../components/SEO";
 import { useAuth } from "../context/AuthContext";
@@ -37,13 +24,13 @@ import {
 
 type L = { it: string; en: string };
 
-const GOALS: { val: OnboardingGoal; icon: LucideIcon; label: L; desc: L }[] = [
-  { val: "skills", icon: Target, label: { it: "Skill", en: "Skills" }, desc: { it: "Front lever, planche, handstand, muscle-up", en: "Front lever, planche, handstand, muscle-up" } },
-  { val: "forza", icon: Zap, label: { it: "Forza", en: "Strength" }, desc: { it: "Più trazioni, dip e push-up, anche zavorrati", en: "More pull-ups, dips and push-ups, weighted too" } },
-  { val: "ipertrofia", icon: Dumbbell, label: { it: "Massa muscolare", en: "Muscle" }, desc: { it: "Volume a corpo libero per crescere", en: "Bodyweight volume to build size" } },
-  { val: "dimagrimento", icon: Flame, label: { it: "Dimagrimento", en: "Fat loss" }, desc: { it: "Circuiti densi, poco recupero", en: "Dense circuits, short rest" } },
-  { val: "resistenza", icon: Activity, label: { it: "Resistenza", en: "Endurance" }, desc: { it: "Serie lunghe e capacità di lavoro", en: "Long sets and work capacity" } },
-  { val: "mobilita", icon: Wind, label: { it: "Mobilità", en: "Mobility" }, desc: { it: "Spalle, polsi e anche più libere", en: "Freer shoulders, wrists and hips" } },
+const GOALS: { val: OnboardingGoal; label: L; desc: L }[] = [
+  { val: "skills", label: { it: "Skill", en: "Skills" }, desc: { it: "Front lever, planche, handstand, muscle-up", en: "Front lever, planche, handstand, muscle-up" } },
+  { val: "forza", label: { it: "Forza", en: "Strength" }, desc: { it: "Più trazioni, dip e push-up, anche zavorrati", en: "More pull-ups, dips and push-ups, weighted too" } },
+  { val: "ipertrofia", label: { it: "Massa muscolare", en: "Muscle" }, desc: { it: "Volume a corpo libero per crescere", en: "Bodyweight volume to build size" } },
+  { val: "dimagrimento", label: { it: "Dimagrimento", en: "Fat loss" }, desc: { it: "Circuiti densi, poco recupero", en: "Dense circuits, short rest" } },
+  { val: "resistenza", label: { it: "Resistenza", en: "Endurance" }, desc: { it: "Serie lunghe e capacità di lavoro", en: "Long sets and work capacity" } },
+  { val: "mobilita", label: { it: "Mobilità", en: "Mobility" }, desc: { it: "Spalle, polsi e anche più libere", en: "Freer shoulders, wrists and hips" } },
 ];
 
 // Riferimenti concreti: l'utente si riconosce in un numero, non in un'etichetta
@@ -115,7 +102,7 @@ const Welcome: React.FC = () => {
 
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4 mb-10">
-          <Link to="/" className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
+          <Link to="/" className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
             Maxthenics
           </Link>
           <button type="button" onClick={skip} className="btn-ghost text-sm px-3 py-2">
@@ -160,7 +147,6 @@ const Welcome: React.FC = () => {
                     const active = answers.goal === g.val;
                     return (
                       <button key={g.val} type="button" role="radio" aria-checked={active} onClick={() => set("goal", g.val)} className={`choice flex items-start gap-3 p-4 text-left ${active ? "choice-active" : ""}`}>
-                        <g.icon size={20} className={`mt-0.5 shrink-0 ${active ? "text-red-500" : "text-zinc-500"}`} aria-hidden />
                         <span>
                           <span className="block text-sm font-bold text-zinc-900 dark:text-white">{pick(g.label)}</span>
                           <span className="block text-sm text-zinc-500 mt-0.5">{pick(g.desc)}</span>
@@ -263,9 +249,6 @@ const Welcome: React.FC = () => {
                 </p>
 
                 <div className="card p-6 mt-8 flex flex-col sm:flex-row gap-5 sm:items-center">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-red-600 to-orange-500 text-white">
-                    <Sparkles size={22} aria-hidden />
-                  </span>
                   <div className="flex-1">
                     <p className="text-base font-bold text-zinc-900 dark:text-white">{t("Programma su misura con l'AI", "Custom program with AI")}</p>
                     <p className="text-sm text-zinc-500 mt-1">
@@ -284,7 +267,6 @@ const Welcome: React.FC = () => {
                     </button>
                   )}
                   <button type="button" onClick={() => finish("/chat")} className="card card-hover p-5 text-left">
-                    <MessageSquare size={18} className="text-red-500" aria-hidden />
                     <span className="block text-sm font-bold text-zinc-900 dark:text-white mt-2">{t("Chiedi a Sthenox", "Ask Sthenox")}</span>
                     <span className="block text-sm text-zinc-500 mt-1">{t("Il coach AI conosce già il tuo livello.", "The AI coach already knows your level.")}</span>
                   </button>

@@ -28,7 +28,7 @@ Validate in `src/lib/env.ts`.
 | `SUPABASE_SECRET_KEY` | chiave segreta usata dal server per il database; va impostata prima di eseguire `supabase-rls.sql` |
 | `EMAIL_FROM`, `CONTACT_EMAIL` | mittente delle email e casella che riceve contatti e feedback (facoltative) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth Google legacy (`/api/auth/google`) |
-| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | generatore programmi e chat Sthenox |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | generatore programmi e chat Sthenox; `OPENAI_MODEL` accetta più modelli separati da virgola, usati in ordine se uno è pieno o fermo |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | checkout, abbonamenti, webhook |
 | `RESEND_API_KEY` | email (contatti, feedback) |
 | `NEXT_PUBLIC_APP_URL`, `CLIENT_URL` | URL pubblico per redirect e link |

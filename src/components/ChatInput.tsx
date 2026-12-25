@@ -173,8 +173,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
         }}
       >
         <div
-          className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)] transition-all duration-200 motion-reduce:transition-none focus-within:border-zinc-400 dark:focus-within:border-white/25 focus-within:shadow-[0_4px_24px_rgba(0,0,0,0.10)] dark:focus-within:shadow-[0_4px_24px_rgba(0,0,0,0.5)] ${
-            multiline ? "rounded-3xl" : "rounded-full"
+          className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)] transition-smooth motion-reduce:transition-none focus-within:border-zinc-400 dark:focus-within:border-white/25 focus-within:shadow-[0_4px_24px_rgba(0,0,0,0.10)] dark:focus-within:shadow-[0_4px_24px_rgba(0,0,0,0.5)] ${
+            multiline ? "rounded-2xl" : "rounded-full"
           }`}
         >
           <div className={`flex items-end gap-1 ${compact ? "px-2 py-2" : "px-3 py-2.5"}`}>
@@ -226,7 +226,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   aria-label={listening ? t("Interrompi dettatura", "Stop dictation") : t("Dettatura vocale", "Voice dictation")}
                   aria-hidden={canSend}
                   tabIndex={canSend ? -1 : 0}
-                  className={`absolute inset-0 rounded-full flex items-center justify-center transition-all duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/40 ${
+                  className={`absolute inset-0 rounded-full flex items-center justify-center transition-smooth motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/40 ${
                     canSend
                       ? "opacity-0 scale-90 pointer-events-none"
                       : listening
@@ -242,7 +242,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   disabled={!canSend}
                   title={t("Invia messaggio", "Send message")}
                   aria-label={t("Invia messaggio", "Send message")}
-                  className={`absolute inset-0 rounded-full flex items-center justify-center transition-all duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900 ${
+                  className={`absolute inset-0 rounded-full flex items-center justify-center transition-smooth motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900 ${
                     canSend
                       ? "bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200 opacity-100 scale-100"
                       : "bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600 cursor-not-allowed opacity-0 scale-90 pointer-events-none"
@@ -265,7 +265,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
               role="listitem"
               onClick={() => onSuggestionClick!(s)}
               className={`shrink-0 rounded-full border border-zinc-200 dark:border-white/10 bg-zinc-900/[0.03] dark:bg-white/[0.03] hover:bg-zinc-900/[0.07] dark:hover:bg-white/[0.07] hover:border-zinc-400 dark:hover:border-white/20 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors duration-150 font-medium motion-reduce:transition-none ${
-                compact ? "px-3 py-1.5 text-[11px]" : "px-4 py-2 text-xs"
+                compact ? "px-3 py-1.5 text-[13px]" : "px-4 py-2 text-xs"
               }`}
             >
               <span className="whitespace-nowrap">{s}</span>

@@ -2,11 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  X, Trash2, History, Plus, ChevronDown,
-  Copy, Check, Pencil, RefreshCw, Download, CheckCheck,
-  CornerDownRight, Eye,
-} from "lucide-react";
+import { Search, X, Trash2, History, Plus, ChevronDown, Copy, Check, Pencil, RefreshCw, Download, CheckCheck } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
@@ -260,19 +256,16 @@ const ChatWidgetContent = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDeleteConfirmId(null)}
-              className="absolute inset-0 bg-zinc-500/30 dark:bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-zinc-900/40 dark:bg-black/60"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
               className="relative w-full max-w-[320px] card p-6 shadow-2xl"
             >
-              <div className="w-12 h-12 bg-red-600/10 border border-red-500/20 rounded-xl flex items-center justify-center mb-4">
-                <Trash2 className="text-red-500" size={24} />
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight mb-2">{t("Elimina chat?", "Delete chat?")}</h3>
-              <p className="body-copy text-xs mb-6">{t("Questa azione è irreversibile. Sei sicuro di voler procedere?", "This action is irreversible. Are you sure you want to proceed?")}</p>
+              <h3 className="text-lg font-medium text-zinc-900 dark:text-white tracking-tight mb-2">{t("Elimina chat?", "Delete chat?")}</h3>
+              <p className="body-copy text-sm mb-6">{t("La conversazione viene cancellata e non si può recuperare.", "The conversation is deleted and cannot be recovered.")}</p>
               <div className="grid grid-cols-2 gap-3">
                 <button onClick={() => setDeleteConfirmId(null)} className="btn-secondary-sm">{t("Annulla", "Cancel")}</button>
                 <button onClick={confirmDelete} className="btn-primary-sm">{t("Elimina", "Delete")}</button>
@@ -298,19 +291,13 @@ const ChatWidgetContent = () => {
               initial={anim.initial}
               animate={anim.animate}
               exit={anim.exit}
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              className="fixed z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[460px] sm:h-[560px] max-h-[85vh] bg-white/90 dark:bg-zinc-950/90 backdrop-blur-3xl border border-zinc-200 dark:border-white/[0.06] rounded-2xl shadow-[0_40px_120px_rgba(0,0,0,0.25)] dark:shadow-[0_40px_120px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden"
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="fixed z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[460px] sm:h-[560px] max-h-[85vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-2xl shadow-xl flex flex-col overflow-hidden"
               style={posStyle}
             >
-              {/* Gradient top edge accent */}
-              <div className="absolute top-0 left-0 right-0 h-[1px] bg-linear-to-r from-transparent via-red-500/30 to-transparent" />
-
               {/* ── Header ── */}
-              <div className="px-4 py-3 relative shrink-0">
-                {/* Background blur */}
-                <div className="absolute inset-0 bg-zinc-900/[0.02] dark:bg-white/[0.02] rounded-t-3xl" />
-
-                <div className="relative flex items-center justify-between">
+              <div className="px-4 py-3 shrink-0 border-b border-zinc-200 dark:border-white/10">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Image
                       src="/maxthenics.png"
@@ -320,8 +307,8 @@ const ChatWidgetContent = () => {
                       className="h-8 w-8 rounded-xl object-contain shrink-0"
                     />
                     <div className="flex flex-col">
-                      <span className="text-[13px] font-bold text-zinc-900 dark:text-white tracking-tight leading-none">Sthenox AI</span>
-                      <span className="text-[8px] text-zinc-500 font-bold uppercase tracking-[0.15em] mt-0.5" role="status">
+                      <span className="text-[13px] font-medium text-zinc-900 dark:text-white tracking-tight leading-none">Sthenox AI</span>
+                      <span className="text-[13px] text-zinc-500 font-medium mt-0.5" role="status">
                         {isStreaming ? t("Sthenox sta scrivendo…", "Sthenox is typing…") : (messages.length > 0 ? `${messages.length} ${t("messaggi", "messages")}` : t("In linea", "Online"))}
                       </span>
                     </div>
@@ -338,29 +325,29 @@ const ChatWidgetContent = () => {
                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                            className="absolute top-full right-0 mt-2 w-64 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-3xl border border-zinc-200 dark:border-white/[0.06] rounded-2xl shadow-2xl overflow-hidden z-[70]"
+                            className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl shadow-xl overflow-hidden z-[70]"
                           >
                             <div className="p-2 border-b border-zinc-200 dark:border-white/[0.04]">
-                              <button onClick={handleNewChat} className="w-full flex items-center gap-3 p-2.5 hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl text-xs font-bold text-zinc-900 dark:text-white transition-colors duration-300 ease-out group">
-                                <div className="w-6 h-6 rounded-lg bg-linear-to-br from-red-600 to-orange-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ease-out shadow-lg shadow-red-900/30"><Plus size={13} /></div> {t("Nuova Chat", "New Chat")}
+                              <button onClick={handleNewChat} className="w-full flex items-center gap-3 p-2.5 hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl text-xs font-medium text-zinc-900 dark:text-white transition-colors duration-300 ease-out group">
+                                <Plus size={15} aria-hidden /> {t("Nuova Chat", "New Chat")}
                               </button>
                             </div>
                             <div className="max-h-[300px] overflow-y-auto p-1.5 scrollbar-hide">
                               {history.length === 0 ? (
-                                <p className="p-4 text-[10px] text-zinc-500 dark:text-zinc-600 text-center font-bold uppercase tracking-widest">{t("Nessuna cronologia", "No history")}</p>
+                                <p className="p-4 text-[13px] text-zinc-500 dark:text-zinc-600 text-center font-medium">{t("Nessuna cronologia", "No history")}</p>
                               ) : (
                                 history.map((chat: any) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
                                   <div key={chat._id} className="relative group/item">
-                                    <button onClick={() => handleSelectChat(chat._id)} className={`w-full text-left p-3 rounded-xl text-[11px] transition-colors duration-300 ease-out hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03] ${activeChatId === chat._id ? 'bg-red-600/[0.06] border border-red-500/20 text-red-400' : 'text-zinc-500 dark:text-zinc-400 border border-transparent'}`}>
+                                    <button onClick={() => handleSelectChat(chat._id)} className={`w-full text-left p-3 rounded-xl text-[13px] transition-colors duration-300 ease-out hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03] ${activeChatId === chat._id ? 'bg-red-600/[0.06] border border-red-500/20 text-red-600 dark:text-red-400' : 'text-zinc-500 dark:text-zinc-400 border border-transparent'}`}>
                                       {renamingChatId === chat._id ? (
-                                        <input value={renamingChatTitle} onChange={(e) => setRenamingChatTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') { setRenamingChatId(null); } }} onBlur={saveRename} autoFocus onClick={(e) => e.stopPropagation()} className="w-full bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white px-2 py-1 rounded text-[11px] outline-none border border-red-500/30" />
+                                        <input value={renamingChatTitle} onChange={(e) => setRenamingChatTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') { setRenamingChatId(null); } }} onBlur={saveRename} autoFocus onClick={(e) => e.stopPropagation()} className="w-full bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white px-2 py-1 rounded text-[13px] outline-none border border-red-500/30" />
                                       ) : (
-                                        <><div className="font-bold truncate pr-16">{chat.title || t('Nuova Conversazione', 'New Conversation')}</div><div className="text-[8px] opacity-40 mt-1 uppercase font-bold tracking-tighter">{new Date(chat.updatedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'it-IT')}</div></>
+                                        <><div className="font-medium truncate pr-16">{chat.title || t('Nuova Conversazione', 'New Conversation')}</div><div className="text-[13px] opacity-40 mt-1 font-medium">{new Date(chat.updatedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'it-IT')}</div></>
                                       )}
                                     </button>
                                     <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                                      <button onClick={(e) => { e.stopPropagation(); startRename(chat._id, chat.title); }} aria-label={t("Rinomina", "Rename")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-amber-400 opacity-0 group-hover/item:opacity-100 transition-colors duration-300 ease-out"><Pencil size={11} /></button>
-                                      <button onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(chat._id); }} aria-label={t("Elimina", "Delete")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-red-400 opacity-0 group-hover/item:opacity-100 transition-colors duration-300 ease-out"><Trash2 size={11} /></button>
+                                      <button onClick={(e) => { e.stopPropagation(); startRename(chat._id, chat.title); }} aria-label={t("Rinomina", "Rename")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-amber-400 opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-colors duration-300 ease-out"><Pencil size={11} /></button>
+                                      <button onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(chat._id); }} aria-label={t("Elimina", "Delete")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-red-400 opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-colors duration-300 ease-out"><Trash2 size={11} /></button>
                                     </div>
                                   </div>
                                 ))
@@ -386,37 +373,27 @@ const ChatWidgetContent = () => {
                 className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 scrollbar-hide overscroll-contain"
               >
                 {isOffline && (
-                  <div role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                  <div role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-[13px] font-medium text-amber-600 dark:text-amber-400">
                     {t("Sei offline. Le risposte riprenderanno alla riconnessione.", "You are offline. Answers will resume on reconnect.")}
                   </div>
                 )}
                 {messages.length === 0 && !isLoading ? (
-                  <div className="flex flex-col items-center justify-center h-full text-center px-4">
+                  <div className="flex flex-col justify-end h-full">
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-                      <Image
-                        src="/maxthenics.png"
-                        alt="Sthenox"
-                        width={64}
-                        height={64}
-                        className="h-14 w-14 rounded-2xl object-contain mx-auto mb-4"
-                      />
-                      <h2 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight mb-2">
-                        {t("Come posso", "How can I")} <span className="text-red-500">{t("aiutarti", "help you")}</span>?
+                      <h2 className="text-xl font-medium text-zinc-900 dark:text-white tracking-tight mb-1">
+                        {t("Su cosa ti stai allenando?", "What are you working on?")}
                       </h2>
-                      <p className="text-zinc-500 text-xs font-medium">{t("Scegli un argomento o scrivi la tua domanda", "Pick a topic or write your question")}</p>
+                      <p className="text-zinc-500 text-sm">{t("Scegli un argomento o scrivi la tua domanda", "Pick a topic or write your question")}</p>
                     </motion.div>
-                    <div className="grid grid-cols-2 gap-1.5 w-full max-w-[300px]">
+                    <div className="grid gap-1.5 w-full">
                       {QUICK_SUGGESTIONS.map((suggestion) => (
-                        <motion.button key={suggestion}
+                        <button type="button" key={suggestion}
                           onClick={() => { if (!isLoading && !isStreaming && !isOffline) sendMessage(t(suggestion, suggestion)); }}
                           disabled={isLoading || isStreaming || isOffline}
-                          className="p-2 bg-zinc-900/[0.03] dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl text-left text-[10px] leading-snug font-bold text-zinc-500 hover:text-zinc-900 hover:border-red-500/30 hover:bg-red-600/[0.04] dark:hover:text-white transition-colors duration-300 ease-out flex items-center gap-1.5 group disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                          className="px-3 py-2.5 border border-zinc-200 dark:border-white/10 rounded-lg text-left text-sm text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-white/25 transition-smooth disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
-                          <span className="w-4 h-4 rounded-md bg-zinc-900/[0.04] dark:bg-white/[0.04] flex items-center justify-center text-zinc-400 dark:text-zinc-600 shrink-0">
-                            <CornerDownRight size={9} />
-                          </span>
-                          <span className="min-w-0">{t(suggestion, suggestion)}</span>
-                        </motion.button>
+                          {t(suggestion, suggestion)}
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -437,15 +414,15 @@ const ChatWidgetContent = () => {
                               <div className="space-y-2">
                                 <textarea value={editingMessageContent} onChange={(e) => setEditingMessageContent(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } if (e.key === 'Escape') cancelEdit(); }} autoFocus className="w-full bg-white dark:bg-zinc-800 border border-red-500/30 text-zinc-900 dark:text-white px-3 py-2 rounded-2xl text-xs outline-none resize-none" rows={2} />
                                 <div className="flex items-center gap-2 justify-end">
-                                  <button onClick={cancelEdit} className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out">{t("Annulla", "Cancel")}</button>
-                                  <button onClick={saveEdit} className="btn-primary px-3 py-1 text-[9px]"><CheckCheck size={10} /> {t("Rigenera", "Regenerate")}</button>
+                                  <button onClick={cancelEdit} className="text-[13px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out">{t("Annulla", "Cancel")}</button>
+                                  <button onClick={saveEdit} className="btn-primary px-3 py-1 text-[13px]"><CheckCheck size={10} /> {t("Rigenera", "Regenerate")}</button>
                                 </div>
                               </div>
                             ) : (
                               <>
                                 <div className={`px-4 py-3 text-[13px] leading-relaxed break-words ${
                                   msg.role === "user"
-                                    ? "bg-linear-to-br from-red-600 to-orange-500 text-white rounded-2xl rounded-tr-md shadow-lg shadow-red-900/20"
+                                    ? "bg-red-600 text-white rounded-2xl rounded-tr-md"
                                     : "bg-zinc-900/[0.04] dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-zinc-700 dark:text-zinc-200 rounded-2xl rounded-tl-md"
                                 }`}>
                                   {msg.role === "assistant" && (msg.isNew || msg.isStreaming) ? (
@@ -457,11 +434,11 @@ const ChatWidgetContent = () => {
                                 </div>
                                 {!msg.isStreaming && (
                                   <div className={`flex items-center gap-1.5 mt-1.5 px-1 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                                    <span className="text-[7px] text-zinc-500 dark:text-zinc-700 font-bold uppercase tracking-widest">{formatTime(msg.createdAt)}</span>
+                                    <span className="text-xs text-zinc-500 font-medium">{formatTime(msg.createdAt)}</span>
                                     <span className="text-zinc-300 dark:text-zinc-800">·</span>
-                                    <button onClick={() => copyMessage(msg.content, i)} className="p-0.5 text-zinc-400 dark:text-zinc-700 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors duration-300 ease-out" title={t("Copia", "Copy")}>{copiedMessageId === i ? <Check size={9} className="text-green-500" /> : <Copy size={9} />}</button>
-                                    {msg.role === "user" && <button onClick={() => startEdit(i, msg.content)} className="p-0.5 text-zinc-400 dark:text-zinc-700 hover:text-amber-400 transition-colors duration-300 ease-out" title={t("Modifica", "Edit")}><Pencil size={9} /></button>}
-                                    {msg.role === "assistant" && !isLoading && !isStreaming && i === messages.length - 1 && <button onClick={() => regenerate()} className="p-0.5 text-zinc-400 dark:text-zinc-700 hover:text-blue-400 transition-colors duration-300 ease-out" title={t("Rigenera", "Regenerate")}><RefreshCw size={9} /></button>}
+                                    <button onClick={() => copyMessage(msg.content, i)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Copia", "Copy")}>{copiedMessageId === i ? <Check size={13} className="text-green-500" /> : <Copy size={13} />}</button>
+                                    {msg.role === "user" && <button onClick={() => startEdit(i, msg.content)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Modifica", "Edit")}><Pencil size={13} /></button>}
+                                    {msg.role === "assistant" && !isLoading && !isStreaming && i === messages.length - 1 && <button onClick={() => regenerate()} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Rigenera", "Regenerate")}><RefreshCw size={13} /></button>}
                                   </div>
                                 )}
                               </>
@@ -473,18 +450,18 @@ const ChatWidgetContent = () => {
                     {isLoading && (
                       <div className="flex justify-start">
                         <div className="bg-zinc-900/[0.04] dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] px-4 py-3 rounded-2xl rounded-tl-md flex items-center gap-2">
-                          {[0, 1, 2].map((i) => <motion.span key={i} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }} className="w-1.5 h-1.5 bg-linear-to-r from-red-500 to-orange-400 rounded-full" />)}
-                          {isStreaming && <span className="text-[7px] text-zinc-500 font-bold uppercase tracking-widest ml-1" role="status">{t("Sthenox sta scrivendo…", "Sthenox is typing…")}</span>}
+                          {[0, 1, 2].map((i) => <motion.span key={i} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }} className="w-1.5 h-1.5 bg-red-600 rounded-full" />)}
+                          {isStreaming && <span className="text-xs text-zinc-500 font-medium ml-1" role="status">{t("Sthenox sta scrivendo…", "Sthenox is typing…")}</span>}
                         </div>
                       </div>
                     )}
                     {lastError && !isLoading && (
-                      <div role="alert" className="flex items-center justify-between gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[11px] font-bold text-red-600 dark:text-red-400">
+                      <div role="alert" className="flex items-center justify-between gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[13px] font-medium text-red-600 dark:text-red-400">
                         <span>{lastError}</span>
                         <button
                           type="button"
                           onClick={() => retry()}
-                          className="flex shrink-0 items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white hover:bg-red-500 transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                          className="flex shrink-0 items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-red-700 transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
                           <RefreshCw size={10} aria-hidden /> {t("Riprova", "Retry")}
                         </button>
@@ -497,7 +474,6 @@ const ChatWidgetContent = () => {
 
               {/* ── Footer / Input ── */}
               <div className="px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] relative">
-                <div className="absolute top-0 left-3 right-3 h-[1px] bg-linear-to-r from-transparent via-zinc-300 dark:via-white/[0.04] to-transparent" />
                 <ChatInput
                   value={input}
                   onChange={setInput}
@@ -516,19 +492,19 @@ const ChatWidgetContent = () => {
                   <div className="flex items-center gap-2">
                     {messages.length > 0 && (
                       <>
-                        <button onClick={() => { setShowSearch(!showSearch); if (!showSearch) setTimeout(() => searchInputRef.current?.focus(), 100); else setSearchQuery(""); }} className="text-[7px] text-zinc-500 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-400 font-bold uppercase tracking-[0.15em] transition-colors duration-300 ease-out flex items-center gap-1">{showSearch ? <X size={9} /> : <Eye size={9} />} {t("Cerca", "Search")}</button>
-                        <button onClick={handleExportText} className="text-[7px] text-zinc-500 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-400 font-bold uppercase tracking-[0.15em] transition-colors duration-300 ease-out flex items-center gap-1"><Copy size={9} /> {t("Copia", "Copy")}</button>
-                        <button onClick={handleExportMarkdown} className="text-[7px] text-zinc-500 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-400 font-bold uppercase tracking-[0.15em] transition-colors duration-300 ease-out flex items-center gap-1"><Download size={9} /> .md</button>
+                        <button onClick={() => { setShowSearch(!showSearch); if (!showSearch) setTimeout(() => searchInputRef.current?.focus(), 100); else setSearchQuery(""); }} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1">{showSearch ? <X size={13} /> : <Search size={13} />} {t("Cerca", "Search")}</button>
+                        <button onClick={handleExportText} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1"><Copy size={13} /> {t("Copia", "Copy")}</button>
+                        <button onClick={handleExportMarkdown} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1"><Download size={13} /> .md</button>
                       </>
                     )}
                   </div>
                 </div>
                 {showSearch && (
                   <div className="mt-2">
-                    <input ref={searchInputRef} type="text" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder={t("Cerca nei messaggi...", "Search messages...")} className="w-full bg-zinc-900/[0.03] dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-zinc-900 dark:text-white px-3 py-2 rounded-xl text-[11px] outline-none focus:border-red-500/30 focus:bg-zinc-900/[0.06] dark:focus:bg-white/[0.06] transition-colors" />
+                    <input ref={searchInputRef} type="text" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder={t("Cerca nei messaggi...", "Search messages...")} className="w-full bg-zinc-900/[0.03] dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-zinc-900 dark:text-white px-3 py-2 rounded-xl text-[13px] outline-none focus:border-red-500/30 focus:bg-zinc-900/[0.06] dark:focus:bg-white/[0.06] transition-colors" />
                     {searchResults.length > 0 && (
                       <div className="flex items-center gap-2 mt-2">
-                        <span className="text-[8px] text-zinc-500 font-bold">{activeSearchIndex + 1}/{searchResults.length}</span>
+                        <span className="text-[13px] text-zinc-500 font-medium">{activeSearchIndex + 1}/{searchResults.length}</span>
                         <button onClick={() => navigateSearch('up')} aria-label={t("Risultato precedente", "Previous result")} className="p-1 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-900/5 dark:hover:text-white dark:hover:bg-white/5 rounded-lg transition-colors duration-300 ease-out"><ChevronDown size={11} className="rotate-180" /></button>
                         <button onClick={() => navigateSearch('down')} aria-label={t("Risultato successivo", "Next result")} className="p-1 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-900/5 dark:hover:text-white dark:hover:bg-white/5 rounded-lg transition-colors duration-300 ease-out"><ChevronDown size={11} /></button>
                       </div>

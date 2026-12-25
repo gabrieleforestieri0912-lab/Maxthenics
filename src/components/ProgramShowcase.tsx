@@ -1,102 +1,33 @@
 "use client";
 
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Clock } from "lucide-react";
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import Button from "./Button";
+import ProgramCard from "./ProgramCard";
+import SectionHeading from "./SectionHeading";
 import { useLanguage } from "../context/LanguageContext";
-import { localizeProgram, programData } from "../data/programs";
-
-const ProgramCard = ({ program, index }: { program: ReturnType<typeof localizeProgram>; index: number }) => {
-  const { t } = useLanguage();
-  return (
-    <motion.div
-      key={program.id}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.08, duration: 0.35 }}
-      className="group relative bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-xl overflow-hidden flex flex-col h-full hover:border-zinc-300 dark:hover:border-white/25 transition-colors duration-300 ease-out"
-    >
-
-      <Link to={`/program/${program.id}`} className="flex flex-col h-full">
-        {/* Image Container */}
-        <div className="relative h-52 overflow-hidden border-b border-zinc-200 dark:border-white/10">
-          <Image
-            src={program.image}
-            alt={program.localizedTitle}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover"
-          />
-          {/* Level Badge */}
-          <div className="absolute bottom-3 left-5">
-            <span className="px-2.5 py-1 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/15 rounded-md text-zinc-600 dark:text-zinc-200 text-[11px] font-mono uppercase">
-              {program.localizedLevel}
-            </span>
-          </div>
-        </div>
-
-        {/* Content — descrizione sempre intera, mai troncata */}
-        <div className="p-6 grow flex flex-col">
-          <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2 tracking-tight">
-            {program.localizedTitle}
-          </h3>
-          <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-6 leading-relaxed">
-            {program.localizedDescription}
-          </p>
-
-          <div className="mt-auto pt-5 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[11px] text-zinc-500 font-mono uppercase mb-0.5">{t("Prezzo", "Price")}</span>
-              <span className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                {t("Gratis", "Free")}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
-                <Clock size={13} />
-                {program.localizedDuration}
-              </div>
-            </div>
-          </div>
-        </div>
-      </Link>
-    </motion.div>
-  );
-};
+import { programData } from "../data/programs";
 
 const ProgramShowcase = () => {
-  const { locale, t } = useLanguage();
-  const showcasePrograms = programData.workout.map((p) => localizeProgram(p, locale));
-
+  const { t } = useLanguage();
   return (
-    <section className="section-padding bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-white/10">
+    <section className="section-padding border-t hairline">
       <div className="container-max">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-red-600 mb-3">
-              {t("03 — I programmi", "03 — Programs")}
-            </p>
-            <h2 className="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white tracking-tight mb-4">
-              {t("Parti da uno di questi.", "Start from one of these.")}
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-base leading-relaxed">
-              {t(
-                "Tre programmi gratuiti per costruire le basi: attivazione, core e movimenti fondamentali.",
-                "Three free programs to build your foundations: activation, core and fundamental movements."
-              )}
-            </p>
-          </div>
-          <Link to="/programs" className="shrink-0 inline-flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/15 rounded-lg px-5 py-3 hover:border-zinc-500 dark:hover:border-white/30 transition-colors duration-300 ease-out">
-            {t("Tutti i programmi", "All programs")} <ArrowRight size={15} />
-          </Link>
+        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading
+            title={t("Parti da uno di questi tre", "Start from one of these three")}
+            description={t(
+              "Sono gratuiti e costruiscono le basi: attivazione, core, trazioni, piegamenti e dip.",
+              "They are free and build your foundations: activation, core, pull-ups, push-ups and dips."
+            )}
+          />
+          <Button to="/programs" variant="secondary" size="lg" className="shrink-0">
+            {t("Tutti e 15 i programmi", "All 15 programs")}
+            <ArrowRight size={16} aria-hidden />
+          </Button>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {showcasePrograms.map((program, index) => (
-            <ProgramCard key={program.id} program={program} index={index} />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {programData.workout.map((program) => (
+            <ProgramCard key={program.id} program={program} />
           ))}
         </div>
       </div>

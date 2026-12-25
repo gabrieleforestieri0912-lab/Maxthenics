@@ -1,51 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { loadPrefs } from "../lib/onboarding";
 import { useLanguage } from "../context/LanguageContext";
-import {
-  User,
-  Award,
-  Activity,
-  Target,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
-  Download,
-  FileText,
-  FileJson,
-  Printer,
-  Pencil,
-  Trash2,
-  Layout,
-  Dumbbell,
-  AlertTriangle,
-  CheckCircle2,
-  Zap,
-  BrainCircuit,
-  Shield,
-  Ruler,
-  Scale,
-  Calendar,
-  Flame,
-  Wind,
-  Sprout,
-  Crown,
-  MoveLeft,
-  Crosshair,
-  Footprints,
-  Circle,
-  Building2,
-  Orbit,
-  Bomb,
-  HeartPulse,
-  RefreshCw,
-  Layers,
-  Lock,
-  type LucideIcon,
-} from "lucide-react";
+import { User, Target, ChevronRight, ChevronLeft, Download, FileText, FileJson, Printer, Pencil, Trash2, Dumbbell, AlertTriangle, CheckCircle2, Shield, Ruler, Scale, Calendar, Lock } from "lucide-react";
 import { downloadTxt, downloadJson, downloadPdf } from "../lib/exportProgram";
 import type { ProgramForExport } from "../lib/exportProgram";
 import { safeJsonParse } from "../lib/safeJson";
@@ -63,8 +23,6 @@ interface LocalizedText {
 interface ExperienceOption {
   val: string;
   label: LocalizedText;
-  icon: LucideIcon;
-  color: string;
   desc: LocalizedText;
 }
 
@@ -72,15 +30,12 @@ interface WorkoutIntensity {
   value: string;
   label: LocalizedText;
   desc: LocalizedText;
-  barColor: string;
 }
 
 interface FocusOption {
   val: string;
   label: LocalizedText;
-  icon: LucideIcon;
   desc: LocalizedText;
-  gradient: string;
 }
 
 interface GenderOption {
@@ -88,65 +43,41 @@ interface GenderOption {
   label: LocalizedText;
 }
 
-const LEVEL_STYLES: Record<string, { bg: string; border: string; glow: string; accent: string; tag: string }> = {
-  principiante: {
-    bg: "bg-emerald-600/10",
-    border: "border-emerald-500/30",
-    glow: "shadow-[0_0_30px_rgba(16,185,129,0.12)]",
-    accent: "text-emerald-400",
-    tag: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  },
-  intermedio: {
-    bg: "bg-red-600/10",
-    border: "border-red-600/30",
-    glow: "shadow-[0_0_30px_rgba(220,38,38,0.12)]",
-    accent: "text-red-500",
-    tag: "bg-red-500/15 text-red-400 border-red-500/30",
-  },
-  avanzato: {
-    bg: "bg-amber-600/10",
-    border: "border-amber-500/30",
-    glow: "shadow-[0_0_30px_rgba(245,158,11,0.12)]",
-    accent: "text-amber-400",
-    tag: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  },
-};
-
 const FOCUS_OPTIONS: FocusOption[] = [
-  { val: "ipertrofia", icon: Dumbbell, label: { it: "Ipertrofia", en: "Hypertrophy" }, desc: { it: "Aumenta la massa muscolare e definizione", en: "Build muscle mass and definition" }, gradient: "from-red-600/20 to-red-500/5" },
-  { val: "forza", icon: Zap, label: { it: "Forza Pura", en: "Pure Strength" }, desc: { it: "Rafforza il sistema neuromuscolare e la potenza", en: "Strengthen the neuromuscular system and power" }, gradient: "from-blue-600/20 to-blue-500/5" },
-  { val: "resistenza", icon: Activity, label: { it: "Resistenza", en: "Endurance" }, desc: { it: "Migliora la resistenza cardiovascolare e muscolare", en: "Improve cardiovascular and muscular endurance" }, gradient: "from-green-600/20 to-green-500/5" },
-  { val: "skills", icon: Target, label: { it: "Skills & Moves", en: "Skills & Moves" }, desc: { it: "Padroneggia le mosse avanzate", en: "Master advanced moves" }, gradient: "from-violet-600/20 to-violet-500/5" },
-  { val: "dimagrimento", icon: Flame, label: { it: "Dimagrimento", en: "Fat Loss" }, desc: { it: "Riduci la massa grassa con allenamenti intensi", en: "Reduce body fat with intense training" }, gradient: "from-orange-600/20 to-orange-500/5" },
-  { val: "mobilita", icon: Wind, label: { it: "Mobilità & Recupero", en: "Mobility & Recovery" }, desc: { it: "Aumenta la flessibilità articolare e previeni infortuni", en: "Increase joint mobility and prevent injuries" }, gradient: "from-cyan-600/20 to-cyan-500/5" },
+  { val: "ipertrofia", label: { it: "Ipertrofia", en: "Hypertrophy" }, desc: { it: "Aumenta la massa muscolare e definizione", en: "Build muscle mass and definition" } },
+  { val: "forza", label: { it: "Forza Pura", en: "Pure Strength" }, desc: { it: "Rafforza il sistema neuromuscolare e la potenza", en: "Strengthen the neuromuscular system and power" } },
+  { val: "resistenza", label: { it: "Resistenza", en: "Endurance" }, desc: { it: "Migliora la resistenza cardiovascolare e muscolare", en: "Improve cardiovascular and muscular endurance" } },
+  { val: "skills", label: { it: "Skills & Moves", en: "Skills & Moves" }, desc: { it: "Padroneggia le mosse avanzate", en: "Master advanced moves" } },
+  { val: "dimagrimento", label: { it: "Dimagrimento", en: "Fat Loss" }, desc: { it: "Riduci la massa grassa con allenamenti intensi", en: "Reduce body fat with intense training" } },
+  { val: "mobilita", label: { it: "Mobilità & Recupero", en: "Mobility & Recovery" }, desc: { it: "Aumenta la flessibilità articolare e previeni infortuni", en: "Increase joint mobility and prevent injuries" } },
 ];
 
 const INTENSITY_OPTIONS: WorkoutIntensity[] = [
-  { value: "baja", label: { it: "Bassa", en: "Low" }, desc: { it: "Sessione leggera, ideale per recupero o principianti", en: "Light session, ideal for recovery or beginners" }, barColor: "bg-emerald-500" },
-  { value: "media", label: { it: "Media", en: "Medium" }, desc: { it: "Allenamento bilanciato — adatto alla maggior parte", en: "Balanced training — suitable for most people" }, barColor: "bg-amber-500" },
-  { value: "alta", label: { it: "Alta", en: "High" }, desc: { it: "Massimo impegno — richiede esperienza", en: "Maximum effort — requires experience" }, barColor: "bg-red-500" },
+  { value: "baja", label: { it: "Bassa", en: "Low" }, desc: { it: "Sessione leggera, ideale per recupero o principianti", en: "Light session, ideal for recovery or beginners" } },
+  { value: "media", label: { it: "Media", en: "Medium" }, desc: { it: "Allenamento bilanciato: adatto alla maggior parte", en: "Balanced training: suitable for most people" } },
+  { value: "alta", label: { it: "Alta", en: "High" }, desc: { it: "Massimo impegno: richiede esperienza", en: "Maximum effort: requires experience" } },
 ];
 
 const EXPERIENCE_OPTIONS: ExperienceOption[] = [
-  { val: "0-1", label: { it: "0-1 anni", en: "0-1 years" }, icon: Sprout, color: "text-emerald-400", desc: { it: "Inizio del percorso", en: "Start of the journey" } },
-  { val: "1-3", label: { it: "1-3 anni", en: "1-3 years" }, icon: Zap, color: "text-red-400", desc: { it: "Fondamenti solidi", en: "Solid foundations" } },
-  { val: "3-5", label: { it: "3-5 anni", en: "3-5 years" }, icon: Flame, color: "text-orange-400", desc: { it: "Consolidamento", en: "Consolidation" } },
-  { val: "5+", label: { it: "5+ anni", en: "5+ years" }, icon: Crown, color: "text-amber-400", desc: { it: "Livello esperto", en: "Expert level" } },
+  { val: "0-1", label: { it: "0-1 anni", en: "0-1 years" }, desc: { it: "Inizio del percorso", en: "Start of the journey" } },
+  { val: "1-3", label: { it: "1-3 anni", en: "1-3 years" }, desc: { it: "Fondamenti solidi", en: "Solid foundations" } },
+  { val: "3-5", label: { it: "3-5 anni", en: "3-5 years" }, desc: { it: "Consolidamento", en: "Consolidation" } },
+  { val: "5+", label: { it: "5+ anni", en: "5+ years" }, desc: { it: "Livello esperto", en: "Expert level" } },
 ];
 
-const BODY_FOCUS_OPTIONS: { label: LocalizedText; icon: LucideIcon; group: string }[] = [
-  { label: { it: "Petto", en: "Chest" }, icon: Dumbbell, group: "Upper" },
-  { label: { it: "Schiena", en: "Back" }, icon: MoveLeft, group: "Upper" },
-  { label: { it: "Spalle", en: "Shoulders" }, icon: Crosshair, group: "Upper" },
-  { label: { it: "Bicipiti", en: "Biceps" }, icon: Dumbbell, group: "Upper" },
-  { label: { it: "Tricipiti", en: "Triceps" }, icon: Dumbbell, group: "Upper" },
-  { label: { it: "Addominali", en: "Abs" }, icon: Flame, group: "Core" },
-  { label: { it: "Core", en: "Core" }, icon: Shield, group: "Core" },
-  { label: { it: "Quadricipiti", en: "Quadriceps" }, icon: Footprints, group: "Lower" },
-  { label: { it: "Femorali", en: "Hamstrings" }, icon: Footprints, group: "Lower" },
-  { label: { it: "Glutei", en: "Glutes" }, icon: Circle, group: "Lower" },
-  { label: { it: "Polpacci", en: "Calves" }, icon: Footprints, group: "Lower" },
-  { label: { it: "Gambe Completo", en: "Full Legs" }, icon: Building2, group: "Lower" },
+const BODY_FOCUS_OPTIONS: { label: LocalizedText; group: string }[] = [
+  { label: { it: "Petto", en: "Chest" }, group: "Upper" },
+  { label: { it: "Schiena", en: "Back" }, group: "Upper" },
+  { label: { it: "Spalle", en: "Shoulders" }, group: "Upper" },
+  { label: { it: "Bicipiti", en: "Biceps" }, group: "Upper" },
+  { label: { it: "Tricipiti", en: "Triceps" }, group: "Upper" },
+  { label: { it: "Addominali", en: "Abs" }, group: "Core" },
+  { label: { it: "Core", en: "Core" }, group: "Core" },
+  { label: { it: "Quadricipiti", en: "Quadriceps" }, group: "Lower" },
+  { label: { it: "Femorali", en: "Hamstrings" }, group: "Lower" },
+  { label: { it: "Glutei", en: "Glutes" }, group: "Lower" },
+  { label: { it: "Polpacci", en: "Calves" }, group: "Lower" },
+  { label: { it: "Gambe Completo", en: "Full Legs" }, group: "Lower" },
 ];
 
 const GENDER_OPTIONS: GenderOption[] = [
@@ -164,25 +95,25 @@ const DURATION_OPTIONS: { val: string; label: string; sub: LocalizedText }[] = [
   { val: "90", label: "90 min", sub: { it: "Massimale su tutto", en: "Maximum on everything" } },
 ];
 
-const TRAINING_TYPES: { val: string; icon: LucideIcon; label: LocalizedText; desc: LocalizedText }[] = [
-  { val: "street-workout", icon: Building2, label: { it: "Street Workout", en: "Street Workout" }, desc: { it: "Esplosività, tricking, muscle-up, movimenti dinamici", en: "Explosiveness, tricking, muscle-ups, dynamic moves" } },
-  { val: "skill-work", icon: Crosshair, label: { it: "Skill Work", en: "Skill Work" }, desc: { it: "Front Lever, Planche, Handstand, progressioni tecniche", en: "Front Lever, Planche, Handstand, technical progressions" } },
-  { val: "freestyle", icon: Orbit, label: { it: "Freestyle & Flow", en: "Freestyle & Flow" }, desc: { it: "Combinazioni creative, transizioni fluide, stile libero", en: "Creative combos, fluid transitions, freestyle" } },
-  { val: "power", icon: Bomb, label: { it: "Power & Static Holds", en: "Power & Static Holds" }, desc: { it: "Massimale isometrico, tenute statiche, forza bruta", en: "Max isometrics, static holds, raw strength" } },
-  { val: "rings", icon: Circle, label: { it: "Anelli & Gymnastics", en: "Rings & Gymnastics" }, desc: { it: "Lavoro agli anelli, elementi olimpici, controllo", en: "Ring work, gymnastic elements, control" } },
-  { val: "hypertrophy", icon: Dumbbell, label: { it: "Ipertrofia & Estetica", en: "Hypertrophy & Aesthetics" }, desc: { it: "Volume alto, definizione, scheda estetica classica", en: "High volume, definition, classic aesthetic split" } },
-  { val: "endurance", icon: HeartPulse, label: { it: "Endurance & High Rep", en: "Endurance & High Rep" }, desc: { it: "Resistenza muscolare, high rep, circuiti", en: "Muscular endurance, high reps, circuits" } },
+const TRAINING_TYPES: { val: string; label: LocalizedText; desc: LocalizedText }[] = [
+  { val: "street-workout", label: { it: "Street Workout", en: "Street Workout" }, desc: { it: "Esplosività, tricking, muscle-up, movimenti dinamici", en: "Explosiveness, tricking, muscle-ups, dynamic moves" } },
+  { val: "skill-work", label: { it: "Skill Work", en: "Skill Work" }, desc: { it: "Front Lever, Planche, Handstand, progressioni tecniche", en: "Front Lever, Planche, Handstand, technical progressions" } },
+  { val: "freestyle", label: { it: "Freestyle & Flow", en: "Freestyle & Flow" }, desc: { it: "Combinazioni creative, transizioni fluide, stile libero", en: "Creative combos, fluid transitions, freestyle" } },
+  { val: "power", label: { it: "Power & Static Holds", en: "Power & Static Holds" }, desc: { it: "Massimale isometrico, tenute statiche, forza bruta", en: "Max isometrics, static holds, raw strength" } },
+  { val: "rings", label: { it: "Anelli & Gymnastics", en: "Rings & Gymnastics" }, desc: { it: "Lavoro agli anelli, elementi olimpici, controllo", en: "Ring work, gymnastic elements, control" } },
+  { val: "hypertrophy", label: { it: "Ipertrofia & Estetica", en: "Hypertrophy & Aesthetics" }, desc: { it: "Volume alto, definizione, scheda estetica classica", en: "High volume, definition, classic aesthetic split" } },
+  { val: "endurance", label: { it: "Endurance & High Rep", en: "Endurance & High Rep" }, desc: { it: "Resistenza muscolare, high rep, circuiti", en: "Muscular endurance, high reps, circuits" } },
 ];
 
-const EQUIPMENT_OPTIONS: { val: string; icon: LucideIcon; label: LocalizedText; sub: LocalizedText }[] = [
-  { val: "nessuna", icon: User, label: { it: "Solo Corpo Libero", en: "Bodyweight Only" }, sub: { it: "Nessun attrezzo", en: "No equipment" } },
-  { val: "sbarra", icon: Building2, label: { it: "Sbarra Trazioni", en: "Pull-up Bar" }, sub: { it: "Pull-up bar", en: "Pull-up bar" } },
-  { val: "parallele", icon: MoveLeft, label: { it: "Parallette", en: "Parallettes" }, sub: { it: "Dip bars / P-bars", en: "Dip bars / P-bars" } },
-  { val: "anelli", icon: Circle, label: { it: "Anelli", en: "Rings" }, sub: { it: "Anelli ginnici", en: "Gymnastics rings" } },
-  { val: "bande", icon: RefreshCw, label: { it: "Bande Elastiche", en: "Resistance Bands" }, sub: { it: "Bande di resistenza", en: "Resistance bands" } },
-  { val: "zavorra", icon: Dumbbell, label: { it: "Zavorra", en: "Weighted" }, sub: { it: "Giubbotto / Cintura", en: "Weight vest / Belt" } },
-  { val: "base", icon: Building2, label: { it: "Set Base", en: "Basic Set" }, sub: { it: "Sbarra + Parallele", en: "Bar + Parallettes" } },
-  { val: "completo", icon: Layers, label: { it: "Completo", en: "Full Kit" }, sub: { it: "Tutto disponibile", en: "Everything available" } },
+const EQUIPMENT_OPTIONS: { val: string; label: LocalizedText; sub: LocalizedText }[] = [
+  { val: "nessuna", label: { it: "Solo Corpo Libero", en: "Bodyweight Only" }, sub: { it: "Nessun attrezzo", en: "No equipment" } },
+  { val: "sbarra", label: { it: "Sbarra Trazioni", en: "Pull-up Bar" }, sub: { it: "Pull-up bar", en: "Pull-up bar" } },
+  { val: "parallele", label: { it: "Parallette", en: "Parallettes" }, sub: { it: "Dip bars / P-bars", en: "Dip bars / P-bars" } },
+  { val: "anelli", label: { it: "Anelli", en: "Rings" }, sub: { it: "Anelli ginnici", en: "Gymnastics rings" } },
+  { val: "bande", label: { it: "Bande Elastiche", en: "Resistance Bands" }, sub: { it: "Bande di resistenza", en: "Resistance bands" } },
+  { val: "zavorra", label: { it: "Zavorra", en: "Weighted" }, sub: { it: "Giubbotto / Cintura", en: "Weight vest / Belt" } },
+  { val: "base", label: { it: "Set Base", en: "Basic Set" }, sub: { it: "Sbarra + Parallele", en: "Bar + Parallettes" } },
+  { val: "completo", label: { it: "Completo", en: "Full Kit" }, sub: { it: "Tutto disponibile", en: "Everything available" } },
 ];
 
 // ─── EXTRACTED COMPONENTS ─────────────────────────────────────────────────
@@ -195,66 +126,40 @@ interface StepProgressProps {
 const StepProgress: React.FC<StepProgressProps> = ({ step, setStep }) => {
   const { t } = useLanguage();
   return (
-  <div className="space-y-4">
-    {[
-      { n: 1, label: { it: "Identità", en: "Identity" }, icon: User },
-      { n: 2, label: { it: "Livello & Esperienza", en: "Level & Experience" }, icon: Award },
-      { n: 3, label: { it: "Logistica", en: "Logistics" }, icon: Activity },
-      { n: 4, label: { it: "Obiettivi", en: "Goals" }, icon: Target },
-      { n: 5, label: { it: "Riepilogo", en: "Summary" }, icon: CheckCircle2 },
-    ].map((s) => {
-      const Icon = s.icon;
-      const active = step === s.n;
-      const done = step > s.n;
-      return (
-        <button
-          key={s.n}
-          type="button"
-          onClick={() => s.n <= step && setStep(s.n)}
-          className={`flex items-center gap-4 w-full text-left transition-smooth group ${
-            s.n > step ? "opacity-40 cursor-default" : "cursor-pointer hover:opacity-100"
-          }`}
-        >
-          <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm transition-smooth shrink-0 ${
-              done
-                ? "bg-red-600 text-white"
-                : active
-                ? "bg-red-500/10 border border-red-500/40 text-red-500"
-                : "bg-zinc-200 dark:bg-zinc-800/50 border border-zinc-200 dark:border-white/5 text-zinc-600 group-hover:border-zinc-300 dark:group-hover:border-white/10"
+    <ol>
+      {[
+        t("Profilo", "Profile"),
+        t("Livello ed esperienza", "Level and experience"),
+        t("Giorni e attrezzatura", "Days and equipment"),
+        t("Obiettivi", "Goals"),
+        t("Riepilogo", "Summary"),
+      ].map((label, i) => (
+        <li key={label} className="border-t hairline">
+          <button
+            type="button"
+            disabled={i + 1 > step}
+            aria-current={step === i + 1 ? "step" : undefined}
+            onClick={() => setStep(i + 1)}
+            className={`flex w-full gap-4 py-3 text-left text-base transition-smooth ${
+              step === i + 1
+                ? "font-semibold text-zinc-900 dark:text-white"
+                : "text-zinc-600 enabled:hover:text-zinc-900 dark:text-zinc-400 dark:enabled:hover:text-white"
             }`}
           >
-            {done ? <CheckCircle2 className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p
-              className={`text-sm font-bold transition-smooth ${
-                done || active ? "text-zinc-900 dark:text-white" : "text-zinc-600"
-              }`}
-            >
-              {t(s.label.it, s.label.en)}
-            </p>
-            <div className={`h-0.5 rounded-full mt-2 transition-smooth ${done || active ? "bg-red-600" : "bg-zinc-200 dark:bg-zinc-800"}`}>
-              <div className={`h-full rounded-full ${done || active ? "bg-red-600 w-full" : "w-0"}`} />
-            </div>
-          </div>
-        </button>
-      );
-    })}
-  </div>
+            <span className={`w-4 tabular-nums ${step === i + 1 ? "text-red-600 dark:text-red-500" : ""}`}>{i + 1}</span>
+            {label}
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 };
 
 /* Intestazione di ogni passo del wizard */
-const StepTitle: React.FC<{ icon: LucideIcon; title: string; description: string }> = ({ icon: Icon, title, description }) => (
-  <div className="flex items-center gap-3 mb-2">
-    <span className="w-10 h-10 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center shrink-0">
-      <Icon className="w-5 h-5" aria-hidden />
-    </span>
-    <div>
-      <h2 className="text-xl font-bold text-zinc-900 dark:text-white">{title}</h2>
-      <p className="text-sm text-zinc-500 mt-0.5">{description}</p>
-    </div>
+const StepTitle: React.FC<{ title: string; description: string }> = ({ title, description }) => (
+  <div>
+    <h2 className="text-2xl">{title}</h2>
+    <p className="mt-1">{description}</p>
   </div>
 );
 
@@ -270,33 +175,28 @@ const StepHint: React.FC<StepHintProps> = ({ step }) => {
       body: { it: "L'IA usa età, peso e altezza per calcolare il carico, il volume e la densità di allenamento ottimale per te.", en: "The AI uses age, weight and height to calculate the optimal load, volume and training density for you." },
     },
     2: {
-      title: { it: "Sii onesto con te stesso", en: "Be honest with yourself" },
-      body: { it: "Il livello definisce la difficoltà degli esercizi e la densità del programma. Non farti vedere più bravo di quello che sei.", en: "Your level defines exercise difficulty and program density. Do not oversell your skills." },
+      title: { it: "Scegli il livello di oggi", en: "Pick today's level" },
+      body: { it: "Il livello decide la difficoltà degli esercizi e quante serie fai. Se sei tra due, prendi il più basso.", en: "Your level sets exercise difficulty and how many sets you do. If you are between two, pick the lower one." },
     },
     3: {
-      title: { it: "Logistica vincente", en: "Winning logistics" },
-      body: { it: "Scegliere i giorni giusti è la chiave della consistenza. L'IA costruisce il programma attorno alla tua disponibilità.", en: "Choosing the right days is the key to consistency. The AI builds the program around your availability." },
+      title: { it: "Giorni che puoi mantenere", en: "Days you can keep" },
+      body: { it: "Tre giorni fatti ogni settimana valgono più di cinque saltati a metà.", en: "Three days done every week beat five that you half skip." },
     },
     4: {
-      title: { it: "Più dettagli = programma migliore", en: "More details = better program" },
-      body: { it: "Specificare obiettivi e focus permette all'IA di selezionare gli esercizi più efficaci per raggiungere i tuoi risultati.", en: "Specifying goals and focus lets the AI pick the most effective exercises for your results." },
+      title: { it: "Scrivi numeri e skill", en: "Write numbers and skills" },
+      body: { it: "«Da 5 a 10 trazioni» dà una scheda più precisa di «migliorare la schiena».", en: "\"From 5 to 10 pull-ups\" gives a more precise plan than \"improve my back\"." },
     },
     5: {
-      title: { it: "Quasi pronto!", en: "Almost ready!" },
+      title: { it: "Cosa ricevi", en: "What you get" },
       body: { it: "L'IA genererà un programma completo con esercizi, serie, ripetizioni, recupero e note tecniche — tutto su misura per te.", en: "The AI will generate a complete program with exercises, sets, reps, rest and technical notes — fully tailored to you." },
     },
   };
   const hint = hints[step];
   if (!hint) return null;
   return (
-    <div className="bg-white dark:bg-zinc-950/30 border border-zinc-200 dark:border-white/5 rounded-2xl p-5">
-      <div className="flex items-start gap-3">
-        <BrainCircuit className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-        <div>
-          <p className="meta-mono text-red-500 mb-1">{t(hint.title.it, hint.title.en)}</p>
-          <p className="text-[11px] text-zinc-500 leading-relaxed">{t(hint.body.it, hint.body.en)}</p>
-        </div>
-      </div>
+    <div className="border-t hairline pt-4">
+      <p className="font-semibold text-zinc-900 dark:text-white">{t(hint.title.it, hint.title.en)}</p>
+      <p className="mt-1 text-[15px]">{t(hint.body.it, hint.body.en)}</p>
     </div>
   );
 };
@@ -323,54 +223,33 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
   const { t } = useLanguage();
   return (
   <div className="space-y-4">
-    <h2 className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-3">
-      <Layout className="w-6 h-6 text-red-500" />
-      {t("I Tuoi Piani", "Your Plans")}
+    <h2 className="text-2xl md:text-3xl">
+      {t("Le tue schede", "Your Plans")}
     </h2>
-    <p className="text-[11px] text-zinc-500">
+    <p className="text-[13px] text-zinc-500">
       {t("I programmi che hai creato con l'AI. Modifica, esporta o eliminali quando vuoi.", "The programs you created with AI. Edit, export or delete them anytime.")}
     </p>
 
     {programs.length === 0 ? (
-      <div className="bg-white dark:bg-zinc-900/20 border border-dashed border-zinc-200 dark:border-white/10 rounded-[1.5rem] p-10 text-center">
-        <Layout className="mx-auto text-zinc-800 mb-4" size={40} />
-        <p className="text-zinc-600 text-sm">{t("Nessun programma creato ancora.", "No programs created yet.")}</p>
-        <p className="text-zinc-700 text-xs mt-1">{t("Compila il wizard e genera il tuo primo piano!", "Fill in the wizard and generate your first plan!")}</p>
-      </div>
+      <p>{t("Non hai ancora schede. Completa i cinque passaggi e la prima compare qui.", "No plans yet. Finish the five steps and the first one shows up here.")}</p>
     ) : (
       <div className="space-y-3">
         {programs.map((p, i) => {
-          const lvlStyle = LEVEL_STYLES[p.level] || LEVEL_STYLES.principiante;
           return (
             <div
               key={i}
-              className="group bg-white dark:bg-zinc-900/60 backdrop-blur-sm p-5 rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-red-500/25 transition-smooth hover:bg-zinc-100 dark:hover:bg-zinc-900/80"
+              className="card p-5"
             >
               {/* Header row */}
               <div className="flex justify-between items-start gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap gap-1.5 mb-2">
-                    <span className={`text-[9px] font-bold uppercase tracking-[0.1em] px-2 py-0.5 rounded-full ${lvlStyle.tag}`}>
-                      {p.level}
-                    </span>
-                    {p.focus && (
-                      <span className="text-[9px] font-bold uppercase tracking-[0.1em] px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">
-                        {p.focus}
-                      </span>
-                    )}
-                    {p.intensity && (
-                      <span className="text-[9px] font-bold uppercase tracking-[0.1em] px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/5">
-                        {p.intensity}
-                      </span>
-                    )}
-                  </div>
                   <p className="text-base font-bold text-zinc-900 dark:text-white truncate">{p.title}</p>
-                  <p className="text-[11px] text-zinc-500 mt-1">
-                    {p.daysPerWeek} {t("giorni/sett", "days/week")} · {p.sessionDuration}min ·&nbsp;
+                  <p className="text-[13px] text-zinc-500 mt-1">
+                    {[p.level, p.focus, p.intensity].filter(Boolean).join(" · ")} · {p.daysPerWeek} {t("giorni/sett", "days/week")} · {p.sessionDuration}min ·&nbsp;
                     {p.goals ? `"${p.goals.length > 60 ? p.goals.slice(0, 60) + "..." : p.goals}"` : t("Senza obiettivi", "No goals")}
                   </p>
                 </div>
-                <div className="flex gap-0.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 ease-out">
+                <div className="flex gap-0.5 shrink-0 ">
                   <button
                     onClick={() => handleEdit(i)}
                     className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-smooth"
@@ -426,7 +305,7 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
               </div>
 
               {/* Meta bar */}
-              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[10px] text-zinc-600">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[13px] text-zinc-600">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3 h-3" /> {p.date}
                 </span>
@@ -451,13 +330,13 @@ const SavedProgramsPanel: React.FC<SavedProgramsPanelProps> = ({
                   {p.exercises.slice(0, 6).map((ex: any, j: number) => (
                     <span
                       key={j}
-                      className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-zinc-900/5 dark:bg-white/5 text-zinc-600 rounded-full"
+                      className="text-[13px] font-bold px-2 py-0.5 bg-zinc-900/5 dark:bg-white/5 text-zinc-600 rounded-full"
                     >
                       {ex.name || t("Esercizio", "Exercise")}
                     </span>
                   ))}
                   {p.exercises.length > 6 && (
-                    <span className="text-[9px] text-zinc-700">+{p.exercises.length - 6} {t("altri", "more")}</span>
+                    <span className="text-[13px] text-zinc-700">+{p.exercises.length - 6} {t("altri", "more")}</span>
                   )}
                 </div>
               )}
@@ -483,13 +362,13 @@ const GenerationProgressBar: React.FC<GenerationProgressBarProps> = ({ isGenerat
       <div className="flex items-center justify-between">
         <span className="meta-mono text-red-500 flex items-center gap-2">
           <div className="w-3 h-3 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-          {t("Generazione in corso...", "Generating...")}
+          {t("Sto generando", "Generating")}
         </span>
-        <span className="text-[10px] font-bold text-zinc-500">{Math.min(100, Math.round(generationProgress))}%</span>
+        <span className="text-[13px] font-bold text-zinc-500">{Math.min(100, Math.round(generationProgress))}%</span>
       </div>
       <div className="h-2 bg-zinc-200 dark:bg-zinc-900 rounded-full overflow-hidden border border-zinc-200 dark:border-white/5">
         <div
-          className="h-full bg-linear-to-r from-red-600 to-orange-500 rounded-full transition-all duration-500 ease-out"
+          className="h-full bg-red-600 rounded-full transition-smooth"
           style={{ width: `${Math.min(100, generationProgress)}%` }}
         />
       </div>
@@ -502,7 +381,6 @@ const GenerationProgressBar: React.FC<GenerationProgressBarProps> = ({ isGenerat
 const Create: React.FC = () => {
   const { user, loading: authLoading, addNotification } = useAuth();
   const { t, locale } = useLanguage();
-  const confettiRef = useRef<HTMLDivElement>(null);
 
   const [programs, setPrograms] = useState<SavedProgram[]>(() => {
     if (typeof window !== "undefined") {
@@ -572,64 +450,6 @@ const Create: React.FC = () => {
     setBodyFocus((prev) =>
       prev.includes(label) ? prev.filter((b) => b !== label) : [...prev, label]
     );
-  };
-
-  // ─── CELEBRATION ANIMATION ─────────────────────────────────────────────
-  const triggerCelebration = () => {
-    if (!confettiRef.current) return;
-    const container = confettiRef.current;
-    container.innerHTML = "";
-    const COLORS = [
-      "from-red-500 to-orange-400",
-      "from-orange-500 to-yellow-400",
-      "from-red-600 to-red-400",
-      "from-white to-red-400",
-      "from-amber-500 to-yellow-400",
-      "from-emerald-500 to-teal-400",
-    ];
-    const N = 120;
-    for (let idx = 0; idx < N; idx++) {
-      const el = document.createElement("span");
-      const col = COLORS[idx % COLORS.length];
-      const elSize = Math.random() * 12 + 6;
-      const vx = Math.random() * 100 - 50;
-      const vy = Math.random() * 80 - 20;
-      const dur = Math.random() * 1800 + 1200;
-      const dly = Math.random() * 500;
-      const isSquare = Math.random() > 0.5;
-
-      Object.assign(el.style, {
-        position: "fixed",
-        top: "-20px",
-        left: Math.random() * 100 + "vw",
-        width: elSize + "px",
-        height: elSize + "px",
-        borderRadius: isSquare ? "3px" : "50%",
-        background: "linear-gradient(" + col + ")",
-        pointerEvents: "none",
-        zIndex: "9999",
-        opacity: "1",
-        filter: "brightness(1.1)",
-      });
-
-      container.appendChild(el);
-
-      let startedAt: number | null = null;
-      function tick(ts: number): void {
-        if (startedAt === null) startedAt = ts;
-        const progress = Math.max(0, (ts - startedAt - dly) / dur);
-        if (progress >= 1) {
-          el.remove();
-          return;
-        }
-        el.style.top = (8 + progress * progress * 100 + progress * 260) + "px";
-        el.style.left = String(vx + progress * vy * 0.6);
-        el.style.opacity = String(Math.max(0, 1 - progress * 0.9));
-        el.style.transform = `rotate(${progress * 720}deg) scale(${1 - progress * 0.3})`;
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
   };
 
   // ─── SUBMIT ───────────────────────────────────────────────────────────
@@ -728,14 +548,13 @@ const Create: React.FC = () => {
         const updated = [...programs];
         updated[editingIndex] = newProgram;
         setPrograms(updated);
-        addNotification(t("Programma aggiornato con successo!", "Program updated successfully!"), "success");
+        addNotification(t("Programma aggiornato ", "Program updated"), "success");
       } else {
         setPrograms([...programs, newProgram]);
-        addNotification(t("Programma generato con successo!", "Program generated successfully!"), "success");
+        addNotification(t("Programma generato ", "Program generated"), "success");
       }
 
       setGenerationProgress(100);
-      triggerCelebration();
 
       setTimeout(() => {
         resetForm();
@@ -833,26 +652,26 @@ const Create: React.FC = () => {
       case 1:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <StepTitle icon={User} title={t("Identità Atletica", "Athletic Identity")} description={t("Definisci il tuo profilo per un programma su misura", "Define your profile for a tailored program")} />
+            <StepTitle title={t("Il tuo profilo", "Your profile")} description={t("Definisci il tuo profilo per un programma su misura", "Define your profile for a tailored program")} />
 
             {/* Gender */}
             <div className="space-y-3">
-              <label className="block meta-mono">
+              <label className="block font-medium text-zinc-900 dark:text-white">
                 {t("Sesso", "Gender")} <span className="text-zinc-600 font-normal ml-1">{t("(opzionale)", "(optional)")}</span>
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {GENDER_OPTIONS.map((g) => (
                   <button
                     key={g.val}
                     type="button"
                     onClick={() => setGender(g.val)}
-                    className={`p-3.5 choice text-center ${
+                    className={`p-3.5 choice text-left ${
                       gender === g.val
                         ? "choice-active"
                         : ""
                     }`}
                   >
-                    <p className={`text-[10px] font-bold text-zinc-700 dark:text-zinc-300 leading-tight ${gender === g.val ? "text-zinc-900 dark:text-white" : ""}`}>
+                    <p className={`text-[13px] font-bold text-zinc-700 dark:text-zinc-300 leading-tight ${gender === g.val ? "text-zinc-900 dark:text-white" : ""}`}>
                       {t(g.label.it, g.label.en)}
                     </p>
                   </button>
@@ -897,7 +716,7 @@ const Create: React.FC = () => {
                     <div className="flex items-center gap-2 mb-3">
                       <FI className={`w-4 h-4 ${field.iconCls}`} />
                       <span className="meta-mono">{t(field.label.it, field.label.en)}</span>
-                      <span className="text-[10px] text-zinc-600 ml-auto">{t(field.unit.it, field.unit.en)}</span>
+                      <span className="text-[13px] text-zinc-600 ml-auto">{t(field.unit.it, field.unit.en)}</span>
                     </div>
                     <input
                       type="number"
@@ -929,16 +748,15 @@ const Create: React.FC = () => {
       case 2:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <StepTitle icon={Award} title={t("Livello & Esperienza", "Level & Experience")} description={t("Scegli il tuo livello: l'IA lo rispeterà in ogni dettaglio", "Choose your level: the AI will respect it in every detail")} />
+            <StepTitle title={t("Livello ed esperienza", "Level and experience")} description={t("Scegli il tuo livello: l'IA lo rispeterà in ogni dettaglio", "Choose your level: the AI will respect it in every detail")} />
 
             {/* Level cards */}
             <div className="space-y-3">
-              <p className="meta-mono">{t("Livello di Abilità", "Skill Level")}</p>
+              <p className="font-medium text-zinc-900 dark:text-white">{t("Livello", "Skill Level")}</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {[
                   {
                     val: "principiante",
-                    icon: Sprout,
                     title: { it: "Principiante", en: "Beginner" },
                     subt: { it: "0 – 1 anni di esperienza", en: "0 – 1 years of experience" },
                     points: [
@@ -946,11 +764,9 @@ const Create: React.FC = () => {
                       { it: "Progressioni graduali", en: "Gradual progressions" },
                       { it: "Volume moderato", en: "Moderate volume" },
                     ],
-                    style: LEVEL_STYLES.principiante,
                   },
                   {
                     val: "intermedio",
-                    icon: Zap,
                     title: { it: "Intermedio", en: "Intermediate" },
                     subt: { it: "1 – 3 anni di esperienza", en: "1 – 3 years of experience" },
                     points: [
@@ -958,11 +774,9 @@ const Create: React.FC = () => {
                       { it: "Periodizzazione", en: "Periodization" },
                       { it: "Volume progressivo", en: "Progressive volume" },
                     ],
-                    style: LEVEL_STYLES.intermedio,
                   },
                   {
                     val: "avanzato",
-                    icon: Flame,
                     title: { it: "Avanzato", en: "Advanced" },
                     subt: { it: "3+ anni di esperienza", en: "3+ years of experience" },
                     points: [
@@ -970,7 +784,6 @@ const Create: React.FC = () => {
                       { it: "Massimo volume", en: "Maximum volume" },
                       { it: "Periodizzazione completa", en: "Full periodization" },
                     ],
-                    style: LEVEL_STYLES.avanzato,
                   },
                 ].map((lvl) => (
                   <button
@@ -983,32 +796,20 @@ const Create: React.FC = () => {
                         : ""
                     }`}
                   >
-                    <lvl.icon
-                      size={28}
-                      className={`mb-3 ${level === lvl.val ? lvl.style.accent : "text-zinc-600"}`}
-                      aria-hidden
-                    />
-                    <p className={`text-base font-bold mb-0.5 transition-smooth ${level === lvl.val ? lvl.style.accent : "text-zinc-900 dark:text-white"}`}>
+                    <p className={`text-base font-bold mb-0.5 transition-smooth text-zinc-900 dark:text-white`}>
                       {t(lvl.title.it, lvl.title.en)}
                     </p>
-                    <p className="text-[11px] text-zinc-500 mb-4">{t(lvl.subt.it, lvl.subt.en)}</p>
+                    <p className="text-[13px] text-zinc-500 mb-4">{t(lvl.subt.it, lvl.subt.en)}</p>
                     <div className="space-y-1.5">
                       {lvl.points.map((pt) => (
                         <div key={pt.it} className="flex items-center gap-2">
                           <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${level === lvl.val ? "bg-red-500" : "bg-zinc-700"}`} />
-                          <p className={`text-[11px] font-medium leading-snug ${level === lvl.val ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-600"}`}>
+                          <p className={`text-[13px] font-medium leading-snug ${level === lvl.val ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-600"}`}>
                             {t(pt.it, pt.en)}
                           </p>
                         </div>
                       ))}
                     </div>
-                    {level === lvl.val && (
-                      <div className="absolute top-4 right-4">
-                        <div className="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/40">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-white" aria-hidden />
-                        </div>
-                      </div>
-                    )}
                   </button>
                 ))}
               </div>
@@ -1016,32 +817,25 @@ const Create: React.FC = () => {
 
             {/* Experience pills */}
             <div>
-              <label className="block meta-mono mb-4">
-                {t("Anni di Allenamento", "Years of Training")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-4">
+                {t("Anni di allenamento", "Years of Training")}
               </label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {EXPERIENCE_OPTIONS.map((exp) => (
                   <button
                     key={exp.val}
                     type="button"
                     onClick={() => setExperience(exp.val)}
-                    className={`flex-1 py-4 choice text-center group ${
+                    className={`p-4 choice text-left group ${
                       experience === exp.val
                         ? "choice-active"
                         : ""
                     }`}
                   >
-                    <exp.icon
-                      size={22}
-                      className={`mx-auto mb-1.5 transition-smooth ${
-                        exp.color
-                      } ${experience === exp.val ? "scale-110" : "opacity-50 group-hover:opacity-80"}`}
-                      aria-hidden
-                    />
                     <p className={`text-xs font-bold transition-smooth ${experience === exp.val ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
                       {t(exp.label.it, exp.label.en)}
                     </p>
-                    <p className="text-[10px] text-zinc-600 mt-0.5">{t(exp.desc.it, exp.desc.en)}</p>
+                    <p className="text-[13px] text-zinc-600 mt-0.5">{t(exp.desc.it, exp.desc.en)}</p>
                   </button>
                 ))}
               </div>
@@ -1053,43 +847,25 @@ const Create: React.FC = () => {
       case 3:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <StepTitle icon={Activity} title={t("Configura il Tuo Allenamento", "Set Up Your Training")} description={t("Completa i dettagli logistici e scegli come vuoi allenarti", "Fill in the logistics details and choose how you want to train")} />
+            <StepTitle title={t("Giorni e attrezzatura", "Days and equipment")} description={t("Completa i dettagli logistici e scegli come vuoi allenarti", "Fill in the logistics details and choose how you want to train")} />
 
             {/* Days/week + session duration */}
             <div className="space-y-5">
               <div>
-                <label className="block meta-mono mb-5">
-                  {t("Frequenza Settimanale", "Weekly Frequency")}
+                <label className="block font-medium text-zinc-900 dark:text-white mb-5">
+                  {t("Giorni a settimana", "Weekly Frequency")}
                 </label>
-                <div className="flex items-center gap-6 bg-white dark:bg-zinc-950/30 rounded-2xl p-5 border border-zinc-200 dark:border-white/5">
-                  <input
-                    type="range"
-                    min="2"
-                    max="7"
-                    value={daysPerWeek}
-                    onChange={(e) => setDaysPerWeek(parseInt(e.target.value))}
-                    className="grow accent-red-600 h-3 bg-zinc-200 dark:bg-zinc-800 rounded-xl cursor-pointer"
-                    style={{
-                      background: `linear-gradient(to right, #dc2626 0%, #dc2626 ${((daysPerWeek - 2) / 5) * 100}%, #27272a ${((daysPerWeek - 2) / 5) * 100}%, #27272a 100%)`,
-                    }}
-                  />
-                  <div className="flex gap-1.5">
-                    {Array.from({ length: 7 }, (_, i) => i + 2).map((d) => (
-                      <span
-                        key={d}
-                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center transition-smooth ${
-                          daysPerWeek >= d
-                            ? "bg-red-500 text-white"
-                            : "bg-zinc-200 dark:bg-zinc-800 text-zinc-600"
-                        }`}
-                      >
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <p className="text-center mt-4">
-                  <span className="text-4xl font-extrabold text-zinc-900 dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
+                <input
+                  type="range"
+                  min="2"
+                  max="7"
+                  value={daysPerWeek}
+                  onChange={(e) => setDaysPerWeek(parseInt(e.target.value))}
+                  aria-label={t("Giorni a settimana", "Days per week")}
+                  className="w-full cursor-pointer accent-red-600"
+                />
+                <p className="mt-2">
+                  <span className="text-4xl font-semibold text-zinc-900 dark:text-white">
                     {daysPerWeek}
                   </span>
                   <span className="text-zinc-600 text-sm font-medium ml-1">{t("giorni / settimana", "days / week")}</span>
@@ -1098,16 +874,16 @@ const Create: React.FC = () => {
 
               {/* Session duration */}
               <div>
-                <label className="block meta-mono mb-4">
-                  {t("Durata Sessione Stimata", "Estimated Session Length")}
+                <label className="block font-medium text-zinc-900 dark:text-white mb-4">
+                  {t("Durata della seduta", "Estimated Session Length")}
                 </label>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                   {DURATION_OPTIONS.map((d) => (
                     <button
                       key={d.val}
                       type="button"
                       onClick={() => setSessionDuration(d.val)}
-                      className={`flex-1 py-3.5 choice text-center ${
+                      className={`p-4 choice text-left ${
                         sessionDuration === d.val
                           ? "choice-active"
                           : ""
@@ -1116,7 +892,7 @@ const Create: React.FC = () => {
                       <p className={`text-base font-bold transition-smooth ${sessionDuration === d.val ? "text-zinc-900 dark:text-white" : "text-zinc-500"}`}>
                         {d.label}
                       </p>
-                      <p className="text-[10px] text-zinc-600 mt-0.5">{t(d.sub.it, d.sub.en)}</p>
+                      <p className="text-[13px] text-zinc-600 mt-0.5">{t(d.sub.it, d.sub.en)}</p>
                     </button>
                   ))}
                 </div>
@@ -1125,34 +901,25 @@ const Create: React.FC = () => {
 
             {/* Training Type */}
             <div>
-              <label className="block meta-mono mb-4">
-                {t("Tipo di Allenamento", "Training Type")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-4">
+                {t("Tipo di allenamento", "Training Type")}
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {TRAINING_TYPES.map((tr) => (
                   <button
                     key={tr.val}
                     type="button"
                     onClick={() => setTrainingType(tr.val)}
-                    className={`p-3 choice text-center group ${
+                    className={`p-3 choice text-left group ${
                       trainingType === tr.val
                         ? "choice-active"
                         : ""
                     }`}
                   >
-                    <tr.icon
-                      size={20}
-                      className={`mx-auto mb-1 transition-smooth ${
-                        trainingType === tr.val
-                          ? "text-red-500"
-                          : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
-                      }`}
-                      aria-hidden
-                    />
-                    <p className={`text-[11px] font-bold leading-tight ${trainingType === tr.val ? "text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}>
+                    <p className={`text-[13px] font-bold leading-tight ${trainingType === tr.val ? "text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}>
                       {t(tr.label.it, tr.label.en)}
                     </p>
-                    <p className="text-[9px] text-zinc-600 mt-1 leading-snug">{t(tr.desc.it, tr.desc.en)}</p>
+                    <p className="text-[13px] text-zinc-600 mt-1 leading-snug">{t(tr.desc.it, tr.desc.en)}</p>
                   </button>
                 ))}
               </div>
@@ -1160,8 +927,8 @@ const Create: React.FC = () => {
 
             {/* Equipment */}
             <div>
-              <label className="block meta-mono mb-4">
-                {t("Attrezzatura Disponibile", "Available Equipment")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-4">
+                {t("Attrezzatura", "Available Equipment")}
               </label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {EQUIPMENT_OPTIONS.map((eq) => (
@@ -1169,21 +936,14 @@ const Create: React.FC = () => {
                     key={eq.val}
                     type="button"
                     onClick={() => setEquipment(eq.val)}
-                    className={`p-3 choice text-center group ${
+                    className={`p-3 choice text-left group ${
                       equipment === eq.val
                         ? "choice-active"
                         : ""
                     }`}
                   >
-                    <eq.icon
-                      size={18}
-                      className={`mx-auto mb-1 transition-smooth ${
-                        equipment === eq.val ? "text-red-500" : "text-zinc-600"
-                      }`}
-                      aria-hidden
-                    />
-                    <p className={`text-[10px] font-bold leading-tight ${equipment === eq.val ? "text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}>{t(eq.label.it, eq.label.en)}</p>
-                    <p className="text-[9px] text-zinc-600 mt-0.5">{t(eq.sub.it, eq.sub.en)}</p>
+                    <p className={`text-[13px] font-bold leading-tight ${equipment === eq.val ? "text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}>{t(eq.label.it, eq.label.en)}</p>
+                    <p className="text-[13px] text-zinc-600 mt-0.5">{t(eq.sub.it, eq.sub.en)}</p>
                   </button>
                 ))}
               </div>
@@ -1191,10 +951,10 @@ const Create: React.FC = () => {
 
             {/* Intensity */}
             <div>
-              <label className="block meta-mono mb-4">
-                {t("Intensità di Allenamento", "Training Intensity")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-4">
+                {t("Intensità", "Training Intensity")}
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-2 sm:grid-cols-3">
                 {INTENSITY_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -1206,13 +966,12 @@ const Create: React.FC = () => {
                         : ""
                     }`}
                   >
-                    <div className="flex items-center gap-3 mb-2">
-                      <Zap className={`w-4 h-4 ${intensity === opt.value ? "text-red-500" : "text-zinc-600"}`} />
+                    <div className="mb-1">
                       <p className={`text-sm font-bold ${intensity === opt.value ? "text-zinc-900 dark:text-white" : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"}`}>
                         {t(opt.label.it, opt.label.en)}
                       </p>
                     </div>
-                    <p className="text-[10px] text-zinc-600 leading-snug">{t(opt.desc.it, opt.desc.en)}</p>
+                    <p className="text-[13px] text-zinc-600 leading-snug">{t(opt.desc.it, opt.desc.en)}</p>
                   </button>
                 ))}
               </div>
@@ -1224,45 +983,29 @@ const Create: React.FC = () => {
       case 4:
         return (
           <div className="space-y-8 animate-fadeIn">
-            <StepTitle icon={Target} title={t("Obiettivi & Focus", "Goals & Focus")} description={t("Specifica cosa vuoi raggiungere e dove concentrarti", "Specify what you want to achieve and where to focus")} />
+            <StepTitle title={t("Obiettivi", "Goals")} description={t("Specifica cosa vuoi raggiungere e dove concentrarti", "Specify what you want to achieve and where to focus")} />
 
             {/* Focus principale */}
             <div>
-              <label className="block meta-mono mb-5">
-                {t("Focus Principale", "Main Focus")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-5">
+                {t("Obiettivo principale", "Main Focus")}
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {FOCUS_OPTIONS.map((opt) => (
                   <button
                     key={opt.val}
                     type="button"
                     onClick={() => setFocus(opt.val)}
-                    className={`p-4 choice text-center relative overflow-hidden group ${
+                    className={`p-4 choice text-left relative overflow-hidden group ${
                       focus === opt.val ? "choice-active" : ""
                     }`}
                   >
                     <div className="relative z-10">
-                      <opt.icon
-                        size={20}
-                        className={`mb-1.5 transition-smooth ${
-                          focus === opt.val
-                            ? "text-red-500"
-                            : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
-                        }`}
-                        aria-hidden
-                      />
                       <p className={`text-xs font-bold ${focus === opt.val ? "text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200"}`}>
                         {t(opt.label.it, opt.label.en)}
                       </p>
-                      <p className="text-[10px] text-zinc-600 mt-0.5 leading-snug">{t(opt.desc.it, opt.desc.en)}</p>
+                      <p className="text-[13px] text-zinc-600 mt-0.5 leading-snug">{t(opt.desc.it, opt.desc.en)}</p>
                     </div>
-                    {focus === opt.val && (
-                      <div className="absolute top-2 right-2 z-10">
-                        <div className="w-5 h-5 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-700/30">
-                          <CheckCircle2 className="w-3 h-3 text-white" />
-                        </div>
-                      </div>
-                    )}
                   </button>
                 ))}
               </div>
@@ -1270,11 +1013,11 @@ const Create: React.FC = () => {
 
             {/* Body parts focus */}
             <div>
-              <label className="block meta-mono mb-2">
-                {t("Aree del Corpo da Lavorare", "Body Areas to Train")}{" "}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-2">
+                {t("Zone del corpo", "Body Areas to Train")}{" "}
                 <span className="text-zinc-600 font-normal normal-case ml-1">{t("(opzionale)", "(optional)")}</span>
               </label>
-              <p className="text-[11px] text-zinc-600 mb-4">
+              <p className="text-[13px] text-zinc-600 mb-4">
                 {t("Seleziona le aree su cui vuoi concentrarti di più.", "Select the areas you want to focus on most.")}{" "}
                 {bodyFocus.length > 0 ? (
                   <span className="text-red-400 font-bold"> {bodyFocus.length} {t("selezionate", "selected")}</span>
@@ -1289,22 +1032,13 @@ const Create: React.FC = () => {
                       key={bf.label.it}
                       type="button"
                       onClick={() => toggleBodyFocus(label)}
-                      className={`p-3 choice text-center ${
+                      className={`p-3 choice text-left ${
                         active
                           ? "choice-active text-zinc-900 dark:text-white"
                           : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
                       }`}
                     >
-                      <bf.icon
-                        size={16}
-                        className={`mx-auto transition-smooth ${
-                          active
-                            ? "text-red-500"
-                            : "text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300"
-                        }`}
-                        aria-hidden
-                      />
-                      <p className="text-[10px] font-bold mt-1">{label}</p>
+                      <p className="text-[13px] font-bold mt-1">{label}</p>
                     </button>
                   );
                 })}
@@ -1313,8 +1047,8 @@ const Create: React.FC = () => {
 
             {/* Goals */}
             <div>
-              <label className="block meta-mono mb-2">
-                {t("I Tuoi Obiettivi Specifici", "Your Specific Goals")}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-2">
+                {t("I tuoi obiettivi", "Your Specific Goals")}
               </label>
               <div className="relative">
                 <textarea
@@ -1324,7 +1058,7 @@ const Create: React.FC = () => {
                   placeholder={t("Es. Sbloccare la Planche, aumentare le trazioni senza aiuto, migliorare la resistenza per un trail di 10km...", "E.g. Unlock the Planche, increase unassisted pull-ups, improve endurance for a 10km trail...")}
                   className="input-field px-4 py-3 leading-relaxed resize-none"
                 />
-                <div className="absolute bottom-3 right-3 text-[10px] text-zinc-700">
+                <div className="absolute bottom-3 right-3 text-[13px] text-zinc-700">
                   {goals.length > 0 ? `${goals.length} ${t("caratteri", "characters")}` : ""}
                 </div>
               </div>
@@ -1332,8 +1066,8 @@ const Create: React.FC = () => {
 
             {/* Injury */}
             <div>
-              <label className="block meta-mono mb-2">
-                {t("Condizioni Mediche o Infortuni", "Medical Conditions or Injuries")}{" "}
+              <label className="block font-medium text-zinc-900 dark:text-white mb-2">
+                {t("Infortuni o condizioni mediche", "Medical Conditions or Injuries")}{" "}
                 <span className="text-zinc-600 font-normal normal-case ml-1">{t("(opzionale)", "(optional)")}</span>
               </label>
               <div className="relative">
@@ -1350,7 +1084,7 @@ const Create: React.FC = () => {
                   </div>
                 )}
               </div>
-              <p className="text-[10px] text-zinc-600 mt-2 flex items-center gap-1.5">
+              <p className="text-[13px] text-zinc-600 mt-2 flex items-center gap-1.5">
                 <Shield className="w-3 h-3" />
                 {t("Questi dati vengono inviati al fornitore AI che scrive la scheda. Lascia vuoto se preferisci non condividerli.", "This data is sent to the AI provider that writes the plan. Leave it blank if you prefer not to share it.")}
               </p>
@@ -1362,116 +1096,28 @@ const Create: React.FC = () => {
       case 5:
         return (
           <div className="space-y-6 animate-fadeIn">
-            <StepTitle icon={Layout} title={t("Riepilogo Finale", "Final Summary")} description={t("Verifica i dati prima di generare il tuo programma", "Review your data before generating your program")} />
+            <StepTitle title={t("Riepilogo", "Summary")} description={t("Verifica i dati prima di generare il tuo programma", "Review your data before generating your program")} />
 
-            {/* Grand Summary Card */}
-            <div className="bg-linear-to-br from-zinc-200 via-white to-zinc-100 dark:from-zinc-900 dark:via-zinc-950 dark:to-black border border-zinc-200 dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl relative overflow-hidden">
-              {/* Subtle glow border */}
-              <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-red-600/5 via-transparent to-orange-600/5 pointer-events-none" />
-
-              {/* Header row */}
-              <div className="relative z-10 flex items-center justify-between">
-                <span className="meta-mono text-red-500">
-                  {level.charAt(0).toUpperCase() + level.slice(1)} — {focus}
-                </span>
-                <span className="text-[10px] font-bold text-zinc-600">
-                  {sessionDuration}min / {t("sessione", "session")} · {daysPerWeek}x {t("settimana", "week")}
-                </span>
-              </div>
-
-              <div className="h-px bg-linear-to-r from-red-600/30 via-zinc-200 dark:via-zinc-800 to-transparent relative z-10" />
-
-              {/* Profile row */}
-              <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: { it: "Età", en: "Age" }, value: `${age} ${t("anni", "yrs")}`, col: "text-red-400" },
-                  { label: { it: "Peso", en: "Weight" }, value: `${weight} kg`, col: "text-blue-400" },
-                  { label: { it: "Altezza", en: "Height" }, value: `${height} cm`, col: "text-emerald-400" },
-                  { label: { it: "Esperienza", en: "Experience" }, value: `${experience} ${t("anni", "yrs")}`, col: "text-amber-400" },
-                ].map((stat) => (
-                  <div key={stat.label.it} className="bg-white dark:bg-zinc-950/60 rounded-xl p-3.5 border border-zinc-200 dark:border-white/5">
-                    <p className="meta-mono text-zinc-600 mb-1">{t(stat.label.it, stat.label.en)}</p>
-                    <p className={`text-base font-bold ${stat.col}`}>{stat.value}</p>
+            <dl>
+              {[
+                [t("Profilo", "Profile"), `${age} ${t("anni", "years")}, ${weight} kg, ${height} cm`],
+                [t("Livello", "Level"), `${level}, ${experience} ${t("anni di allenamento", "years of training")}`],
+                [t("Frequenza", "Frequency"), `${daysPerWeek} ${t("giorni a settimana", "days a week")}, ${sessionDuration} min`],
+                [t("Obiettivo principale", "Main goal"), focus],
+                [t("Attrezzatura", "Equipment"), equipment],
+                [t("Intensità", "Intensity"), INTENSITY_OPTIONS.filter((o) => o.value === intensity).map((o) => t(o.label.it, o.label.en)).join("")],
+                [t("Zone del corpo", "Body areas"), bodyFocus.join(", ")],
+                [t("I tuoi obiettivi", "Your goals"), goals],
+                [t("Infortuni o condizioni mediche", "Injuries or medical conditions"), injury || t("Nessuna nota: la scheda non avrà adattamenti", "No notes: the plan will have no adaptations")],
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="grid gap-1 border-t hairline py-3 sm:grid-cols-[14rem_1fr]">
+                    <dt className="text-zinc-600 dark:text-zinc-400">{label}</dt>
+                    <dd className="font-medium text-zinc-900 first-letter:uppercase dark:text-white">{value}</dd>
                   </div>
                 ))}
-              </div>
-
-              <div className="h-px bg-zinc-900/5 dark:bg-white/5 relative z-10" />
-
-              {/* Detail rows */}
-              {[
-                {
-                  label: { it: "Attrezzatura", en: "Equipment" },
-                  value: equipment.charAt(0).toUpperCase() + equipment.slice(1),
-                  icon: Dumbbell,
-                  iconCol: "text-orange-400",
-                },
-                {
-                  label: { it: "Intensità", en: "Intensity" },
-                  value: intensity.charAt(0).toUpperCase() + intensity.slice(1),
-                  icon: Zap,
-                  iconCol: "text-red-400",
-                },
-                ...(bodyFocus.length > 0
-                  ? [
-                      {
-                        label: { it: "Aree Focus", en: "Focus Areas" },
-                        value: bodyFocus.join(", "),
-                        icon: Target,
-                        iconCol: "text-emerald-400",
-                      },
-                    ]
-                  : []),
-              ].map((row) => (
-                <div key={row.label.it} className="relative z-10 flex items-center justify-between py-1">
-                  <span className="meta-mono text-zinc-500 flex items-center gap-2">
-                    <row.icon className={`w-3.5 h-3.5 ${row.iconCol}`} />
-                    {t(row.label.it, row.label.en)}
-                  </span>
-                  <span className="text-sm font-bold text-zinc-900 dark:text-white">{row.value}</span>
-                </div>
-              ))}
-
-              {goals && (
-                <>
-                  <div className="h-px bg-zinc-900/5 dark:bg-white/5 relative z-10" />
-                  <div className="relative z-10">
-                    <p className="meta-mono text-zinc-500 mb-2">{t("Obiettivi", "Goals")}</p>
-                    <div className="bg-white dark:bg-zinc-950/60 rounded-xl p-4 border border-zinc-200 dark:border-white/5 border-l-2 border-l-red-500/60">
-                      <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">&ldquo;{goals}&rdquo;</p>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {injury && (
-                <>
-                  <div className="h-px bg-zinc-900/5 dark:bg-white/5 relative z-10" />
-                  <div className="relative z-10">
-                    <p className="meta-mono text-zinc-500 mb-2 flex items-center gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                      {t("Note su Infortuni / Condizioni", "Injury / Condition Notes")}
-                    </p>
-                    <div className="bg-amber-950/20 rounded-xl p-4 border border-amber-500/10 border-l-2 border-l-amber-500/60">
-                      <p className="text-sm text-amber-200/80 leading-relaxed">&ldquo;{injury}&rdquo;</p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Injury reminder */}
-            {!injury && (
-              <div className="bg-amber-500/5 border border-amber-500/10 rounded-xl p-4 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-bold text-amber-500 mb-0.5">{t("Nessuna nota su infortuni", "No injury notes")}</p>
-                  <p className="text-[11px] text-zinc-500 leading-snug">
-                    {t("Il programma sarà progettato senza adattamenti per infortuni specifici.", "The program will be designed without adaptations for specific injuries.")}
-                  </p>
-                </div>
-              </div>
-            )}
+            </dl>
           </div>
         );
 
@@ -1500,16 +1146,11 @@ const Create: React.FC = () => {
         keywords={t("creare programma calisthenics, personalizza workout, allenamento personalizzato", "create calisthenics program, customize workout, personalized training")}
       />
       <div className="page-shell relative overflow-hidden px-6 lg:px-8">
-        {/* Confetti container */}
-          <div ref={confettiRef} className="fixed inset-0 [z-index:var(--z-overlay)] pointer-events-none" />
-
         <div className="max-w-6xl mx-auto">
           {/* Page header */}
           <div className="mb-10">
             <PageHeader
-              align="center"
-              eyebrow={t("Generatore AI", "AI generator")}
-              title={editingIndex !== null ? t("Ricalibra il tuo programma", "Recalibrate your program") : t("Costruisci il tuo programma", "Build your program")}
+              title={editingIndex !== null ? t("Modifica il tuo programma", "Edit your program") : t("Costruisci il tuo programma", "Build your program")}
               description={t("Cinque passaggi: profilo, livello, logistica, obiettivi, riepilogo. Più dettagli dai, più il programma ti somiglia.", "Five steps: profile, level, logistics, goals, summary. The more detail you give, the closer the program fits you.")}
             />
             {/* Avanzamento compatto per mobile: su desktop c'è la colonna laterale */}
@@ -1563,12 +1204,11 @@ const Create: React.FC = () => {
                         {isGenerating ? (
                           <>
                             <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            {t("Generazione in corso...", "Generating...")}
+                            {t("Sto generando", "Generating")}
                           </>
                         ) : (
                           <>
-                            <Sparkles className="w-6 h-6" />
-                            {editingIndex !== null ? t("Aggiorna Programma", "Update Program") : t("Genera Programma", "Generate Program")}
+                            {editingIndex !== null ? t("Aggiorna il programma", "Update Program") : t("Genera il programma", "Generate Program")}
                           </>
                         )}
                       </button>
