@@ -333,8 +333,8 @@ export function getCurriculum(programId: number): ProgramCurriculum {
         {
           id: `${programId}-l12`, kind: 'technique',
           title: 'Errori comuni e correzioni', titleEn: 'Common mistakes & fixes',
-          description: 'Gli errori più frequenti, come riconoscerli in video e come correggerli.',
-          descriptionEn: 'The most frequent mistakes, how to spot them on video and how to fix them.',
+          description: 'Gli errori più frequenti, come riconoscerli e come correggerli.',
+          descriptionEn: 'The most frequent mistakes, how to spot them and how to fix them.',
           minutes: 10,
         },
       ],
@@ -425,29 +425,29 @@ export function getCurriculum(programId: number): ProgramCurriculum {
     },
     {
       id: 'videos',
-      title: 'Video degli esercizi',
-      titleEn: 'Exercise videos',
+      title: 'Tecnica degli esercizi',
+      titleEn: 'Exercise technique',
       lessons: meta.videos.map((v, i) => ({
         id: `${programId}-v${i + 1}`,
         kind: 'video' as const,
-        title: `Video: ${v.name}`,
-        titleEn: `Video: ${v.nameEn}`,
-        description: `Dimostrazione video ed esecuzione tecnica di ${v.name}.`,
-        descriptionEn: `Video demonstration and technical execution of ${v.nameEn}.`,
+        title: v.name,
+        titleEn: v.nameEn,
+        description: `Muscoli coinvolti, varianti e progressione di ${v.name}.`,
+        descriptionEn: `Muscles involved, variations and progression of ${v.nameEn}.`,
         minutes: 5,
         exerciseId: v.exerciseId,
       })),
     },
     {
       id: 'tips',
-      title: 'Consigli segreti',
-      titleEn: 'Secret tips',
+      title: 'Consigli pratici',
+      titleEn: 'Practical tips',
       lessons: [
         {
           id: `${programId}-t1`, kind: 'tips',
-          title: `I miei consigli bonus per ${skill1}`, titleEn: `My bonus tips for ${skill1En}`,
-          description: 'I trucchi pratici che hanno sbloccato la skill più in fretta ai miei atleti.',
-          descriptionEn: 'The practical tricks that unlocked the skill fastest for my athletes.',
+          title: `Consigli per ${skill1}`, titleEn: `Tips for ${skill1En}`,
+          description: 'I trucchi pratici per lavorare meglio sulla skill.',
+          descriptionEn: 'The practical tricks to work better on the skill.',
           minutes: 9,
         },
         {
@@ -465,13 +465,13 @@ export function getCurriculum(programId: number): ProgramCurriculum {
   const highlights: CurriculumHighlight[] = [
     {
       icon: 'workouts',
-      text: `${routines} schede di allenamento create ad hoc`,
-      textEn: `${routines} expertly crafted workout routines`,
+      text: `${routines} sedute in ${weeks} settimane`,
+      textEn: `${routines} sessions over ${weeks} weeks`,
     },
     {
       icon: 'videos',
-      text: 'Video-dimostrazioni di ogni esercizio',
-      textEn: 'Video demonstrations for every exercise',
+      text: 'Schede degli esercizi con varianti e progressioni',
+      textEn: 'Exercise sheets with variations and progressions',
     },
     {
       icon: 'theory',

@@ -73,12 +73,7 @@ export async function GET(request: NextRequest) {
     await dbConnect();
 
     // Find or create user by Google ID (more secure than email)
-    let user = await User.findOne({
-      $or: [
-        { email: userData.email },
-        { googleId: userData.id },
-      ],
-    });
+    let user = (await User.findOne({ googleId: userData.id })) ?? (await User.findOne({ email: userData.email }));
 
     if (!user) {
       user = await User.create({

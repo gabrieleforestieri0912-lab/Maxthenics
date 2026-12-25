@@ -4,7 +4,7 @@ import { getAllPrograms } from '@/lib/seo';
 type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
 // Stable lastmod: content changes rarely, keep the sitemap cacheable.
-const LAST_MOD = '2026-08-19T00:00:00.000Z';
+const LAST_MOD = '2026-12-25T00:00:00.000Z';
 
 interface SitemapEntry {
   url: string;
@@ -31,12 +31,6 @@ const staticPages: SitemapEntry[] = [
     url: '/guide',
     changefreq: 'weekly',
     priority: 0.8,
-    lastmod: LAST_MOD,
-  },
-  {
-    url: '/calisthenics-room',
-    changefreq: 'monthly',
-    priority: 0.6,
     lastmod: LAST_MOD,
   },
 ];

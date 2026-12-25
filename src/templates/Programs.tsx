@@ -12,6 +12,7 @@ import { localizeProgram, programData, type ProgramDataItem } from "../data/prog
 import PageHeader from "../components/PageHeader";
 import SectionHeading from "../components/SectionHeading";
 import SEO from "../components/SEO";
+import { PAYMENTS_ENABLED } from "../config/beta";
 
 interface ProgramGroup {
   key: keyof typeof programData;
@@ -76,6 +77,7 @@ const ProgramCard: React.FC<{
   const mouseY = useMotionValue(0);
 
   const isFree = program.price === 0;
+  const comingSoon = !isFree && !PAYMENTS_ENABLED;
 
   function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
     const { left, top } = currentTarget.getBoundingClientRect();
@@ -111,7 +113,9 @@ const ProgramCard: React.FC<{
           {t("Gratuito", "Free")}
         </span>
       ) : (
-        <span className="eyebrow-pill absolute top-4 right-4 z-30">Premium</span>
+        <span className="eyebrow-pill absolute top-4 right-4 z-30">
+          {comingSoon ? t("In arrivo", "Coming soon") : "Premium"}
+        </span>
       )}
 
       <div
@@ -143,13 +147,13 @@ const ProgramCard: React.FC<{
 
         <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between gap-3">
           <div className="flex flex-col">
-            <span className="meta-mono">{t("Investimento", "Investment")}</span>
+            <span className="meta-mono">{comingSoon ? t("Durata", "Duration") : t("Prezzo", "Price")}</span>
             <span className="text-2xl font-bold text-white tracking-tight">
-              {program.price === 0 ? "FREE" : `€${program.price}`}
+              {comingSoon ? display.localizedDuration : isFree ? t("Gratis", "Free") : `€${program.price}`}
             </span>
           </div>
 
-          {isFree ? (
+          {isFree || comingSoon ? (
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -236,8 +240,8 @@ function Programs() {
           eyebrow={t("Programmi di Allenamento", "Training Programs")}
           title={t("Scegli il tuo percorso.", "Choose your path.")}
           description={t(
-            "Dal principiante all'elite, ogni programma è progettato con metodologie biomeccaniche avanzate per trasformare il tuo corpo attraverso la forza a corpo libero.",
-            "From beginner to elite, every program is built on advanced biomechanical methods to transform your body through bodyweight strength."
+            "I tre programmi base sono gratuiti e aperti ora. Gli altri sono in preparazione.",
+            "The three foundation programs are free and open now. The others are in the works."
           )}
         />
 

@@ -7,7 +7,9 @@ import { getCurriculum } from '../data/curriculum';
 import { localizeList, localizeNote } from '../data/exerciseI18n';
 import { getLessonProgress, toggleLessonProgress } from '../lib/lessonProgress';
 import Curriculum from '../components/Curriculum';
+import Button from '../components/Button';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { exerciseDatabase, Exercise } from '../data/exercises';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronDown, ChevronRight, Target, Dumbbell, BookOpen, Flame, Zap, Check, GraduationCap } from 'lucide-react';
@@ -818,7 +820,7 @@ const WeekTabs: React.FC<WeekTabsProps> = ({ plan, weekIndex, setWeekIndex }) =>
 };
 
 // ─── Main Component ───
-interface IProgram { id: number; title: string; level: string; duration?: string; }
+interface IProgram { id: number; title: string; level: string; duration?: string; price: number; }
 
 const ProgramContent: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -828,6 +830,7 @@ const ProgramContent: React.FC = () => {
   const [lessonDone, setLessonDone] = useState<Set<string>>(new Set());
   const [progressFor, setProgressFor] = useState<string | null>(null);
   const { locale, t } = useLanguage();
+  const { user, loading } = useAuth();
 
   const allPrograms: IProgram[] = [
     ...programData.workout,
@@ -853,10 +856,32 @@ const ProgramContent: React.FC = () => {
       <div className="page-shell flex flex-col items-center justify-center px-6 text-center">
         <p className="eyebrow">404</p>
         <h1 className="page-title mt-3">{t('Programma non trovato', 'Program not found')}</h1>
-        <Link to="/programs" className="btn-primary mt-8">
+        <Button to="/programs" className="mt-8">
           <ArrowLeft className="w-4 h-4" />
           {t('Torna ai programmi', 'Back to programs')}
-        </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  // shortcut: i dati del programma sono comunque nel bundle JS, prima di vendere vanno serviti da un'API con controllo acquisti
+  if (program.price > 0 && !user?.purchases?.includes(program.id.toString())) {
+    return (
+      <div className="page-shell flex flex-col items-center justify-center px-6 text-center">
+        <SEO title={program.title} />
+        {!loading && (
+          <>
+            <p className="eyebrow">{program.title}</p>
+            <h1 className="page-title mt-3">{t('Programma non disponibile', 'Program not available')}</h1>
+            <p className="body-copy mt-4 max-w-md">
+              {t('Questo programma non è nella tua libreria.', 'This program is not in your library.')}
+            </p>
+            <Button to="/programs" className="mt-8">
+              <ArrowLeft className="w-4 h-4" aria-hidden />
+              {t('Torna ai programmi', 'Back to programs')}
+            </Button>
+          </>
+        )}
       </div>
     );
   }
@@ -1001,8 +1026,8 @@ const ProgramContent: React.FC = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
               <p className="text-xs text-zinc-500 mb-2">
                 {t(
-                  'Il percorso completo: teoria, tecnica, schede, video e consigli. Tocca una lezione per aprirla.',
-                  'The full journey: theory, technique, plans, videos and tips. Tap a lesson to open it.'
+                  'Il percorso completo: teoria, tecnica, schede e consigli. Tocca una lezione per aprirla.',
+                  'The full journey: theory, technique, plans and tips. Tap a lesson to open it.'
                 )}
               </p>
               <Curriculum

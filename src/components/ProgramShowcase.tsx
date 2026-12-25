@@ -5,18 +5,9 @@ import { motion } from "framer-motion";
 import { ArrowRight, Clock } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "../context/LanguageContext";
+import { localizeProgram, programData } from "../data/programs";
 
-interface ShowcaseProgram {
-  id: number;
-  title: string;
-  level: string;
-  duration: string;
-  image: string;
-  description: string;
-  price: number;
-}
-
-const ProgramCard = ({ program, index }: { program: ShowcaseProgram; index: number }) => {
+const ProgramCard = ({ program, index }: { program: ReturnType<typeof localizeProgram>; index: number }) => {
   const { t } = useLanguage();
   return (
     <motion.div
@@ -28,12 +19,12 @@ const ProgramCard = ({ program, index }: { program: ShowcaseProgram; index: numb
       className="group relative bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-xl overflow-hidden flex flex-col h-full hover:border-zinc-300 dark:hover:border-white/25 transition-colors duration-300 ease-out"
     >
 
-      <Link to="/programs" className="flex flex-col h-full">
+      <Link to={`/program/${program.id}`} className="flex flex-col h-full">
         {/* Image Container */}
         <div className="relative h-52 overflow-hidden border-b border-zinc-200 dark:border-white/10">
           <Image
             src={program.image}
-            alt={program.title}
+            alt={program.localizedTitle}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover"
@@ -41,7 +32,7 @@ const ProgramCard = ({ program, index }: { program: ShowcaseProgram; index: numb
           {/* Level Badge */}
           <div className="absolute bottom-3 left-5">
             <span className="px-2.5 py-1 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/15 rounded-md text-zinc-600 dark:text-zinc-200 text-[11px] font-mono uppercase">
-              {program.level}
+              {program.localizedLevel}
             </span>
           </div>
         </div>
@@ -49,24 +40,24 @@ const ProgramCard = ({ program, index }: { program: ShowcaseProgram; index: numb
         {/* Content — descrizione sempre intera, mai troncata */}
         <div className="p-6 grow flex flex-col">
           <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2 tracking-tight">
-            {program.title}
+            {program.localizedTitle}
           </h3>
           <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-6 leading-relaxed">
-            {program.description}
+            {program.localizedDescription}
           </p>
 
           <div className="mt-auto pt-5 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between">
             <div className="flex flex-col">
               <span className="text-[11px] text-zinc-500 font-mono uppercase mb-0.5">{t("Prezzo", "Price")}</span>
               <span className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                {program.price === 0 ? t('Gratis', 'Free') : `€${program.price}`}
+                {t("Gratis", "Free")}
               </span>
             </div>
 
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
                 <Clock size={13} />
-                {program.duration}
+                {program.localizedDuration}
               </div>
             </div>
           </div>
@@ -77,45 +68,8 @@ const ProgramCard = ({ program, index }: { program: ShowcaseProgram; index: numb
 };
 
 const ProgramShowcase = () => {
-  const { t } = useLanguage();
-  const showcasePrograms: ShowcaseProgram[] = [
-    {
-      id: 201,
-      title: "Front Lever Mastery",
-      level: t("Intermedio", "Intermediate"),
-      duration: t("12 Settimane", "12 Weeks"),
-      image: "/Img/front-lever.jpg",
-      description: t(
-        "Il percorso completo per dominare la Front Lever, dalla retrazione scapolare alla full extension.",
-        "The complete path to master the Front Lever, from scapular retraction to full extension."
-      ),
-      price: 129,
-    },
-    {
-      id: 301,
-      title: "Planche Zero Gravity",
-      level: t("Avanzato", "Advanced"),
-      duration: t("16 Settimane", "16 Weeks"),
-      image: "/Img/one-arm-front-lever.jpg",
-      description: t(
-        "Dalla tuck planche alla full planche: periodizzazione ipertrofica per la massima spinta.",
-        "From tuck planche to full planche: hypertrophic periodization for maximum pushing strength."
-      ),
-      price: 149,
-    },
-    {
-      id: 101,
-      title: "Metabolic Flow",
-      level: t("Principiante", "Beginner"),
-      duration: t("4 Settimane", "4 Weeks"),
-      image: "/Img/programs.jpg",
-      description: t(
-        "Protocollo d'ingresso per costruire le basi biomeccaniche e attivare il potenziale motorio.",
-        "Entry protocol to build biomechanical foundations and unlock motor potential."
-      ),
-      price: 0,
-    },
-  ];
+  const { locale, t } = useLanguage();
+  const showcasePrograms = programData.workout.map((p) => localizeProgram(p, locale));
 
   return (
     <section className="section-padding bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-white/10">
@@ -130,8 +84,8 @@ const ProgramShowcase = () => {
             </h2>
             <p className="text-zinc-600 dark:text-zinc-400 text-base leading-relaxed">
               {t(
-                "Tre percorsi chiari per tre livelli diversi. Ognuno dice cosa fai, per quanto, e cosa ottieni.",
-                "Three clear paths for three different levels. Each tells you what you do, for how long, and what you get."
+                "Tre programmi gratuiti per costruire le basi: attivazione, core e movimenti fondamentali.",
+                "Three free programs to build your foundations: activation, core and fundamental movements."
               )}
             </p>
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PAYMENTS_ENABLED } from "@/config/beta";
 import { faqs } from "@/data/faq";
 import { programData, type ProgramDataItem } from "@/data/programs";
 
@@ -7,7 +8,7 @@ export const SITE_NAME = "Maxthenics";
 export const SITE_TITLE = "Maxthenics - Calisthenics Mastery";
 export const DEFAULT_IMAGE = `${SITE_URL}/maxthenics.png`;
 export const SITE_DESCRIPTION =
-  "La piattaforma definitiva per il Calisthenics. Programmi scientifici personalizzati, tracking avanzato e coaching 1:1 per sbloccare skills come Front Lever e Planche.";
+  "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. Maxthenics è in beta gratuita.";
 
 const CATEGORIES = ["workout", "frontLever", "planche", "skills"] as const;
 
@@ -108,7 +109,7 @@ export function programsMetadata(): Metadata {
   return makeMetadata({
     title: "Programmi Calisthenics",
     description:
-      "Accademia Maxthenics: programmi di calisthenics per tutti i livelli. Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Ipertrofia a corpo libero e Prehab. Progressioni scientifiche, video 4K e accesso a vita.",
+      "Programmi di calisthenics: tre percorsi base gratuiti e, in arrivo, Front Lever, Planche, Handstand, Back Lever, Dragon Flag, ipertrofia e prehab.",
     path: "/programs",
   });
 }
@@ -125,7 +126,7 @@ export function programDetailMetadata(program: ProgramDataItem): Metadata {
 export function programContentMetadata(program: ProgramDataItem): Metadata {
   return makeMetadata({
     title: `${program.title} | Contenuti`,
-    description: `Contenuti del programma ${program.title}: schede, progressioni e video.`,
+    description: `Contenuti del programma ${program.title}: schede e progressioni.`,
     path: `/program/${program.id}/content`,
     image: program.image,
     noindex: true,
@@ -231,7 +232,7 @@ export function homeJsonLd(): JsonLd[] {
 
 export function programJsonLd(program: ProgramDataItem, category?: CategoryName): JsonLd[] {
   const url = `/program/${program.id}`;
-  const price = program.price;
+  const forSale = program.price === 0 || PAYMENTS_ENABLED;
   return [
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -252,14 +253,16 @@ export function programJsonLd(program: ProgramDataItem, category?: CategoryName)
         { "@type": "PropertyValue", name: "Durata", value: program.duration },
         { "@type": "PropertyValue", name: "Intensità", value: program.intensity },
       ],
-      offers: {
-        "@type": "Offer",
-        url: `${SITE_URL}${url}`,
-        priceCurrency: "EUR",
-        price,
-        availability: "https://schema.org/InStock",
-        seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-      },
+      ...(forSale && {
+        offers: {
+          "@type": "Offer",
+          url: `${SITE_URL}${url}`,
+          priceCurrency: "EUR",
+          price: program.price,
+          availability: "https://schema.org/InStock",
+          seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+        },
+      }),
     },
     faqPageJsonLd(PROGRAM_FAQS, `${SITE_URL}${url}#faq`),
   ];
@@ -300,7 +303,7 @@ export const PROGRAM_FAQS = [
   {
     question: "Quanto dura l'accesso al programma?",
     answer:
-      "Una volta sbloccato o acquistato, l'accesso al programma è a vita. Potrai consultare le schede, i video e i materiali didattici in qualsiasi momento, ovunque ti trovi.",
+      "I programmi gratuiti restano nella tua libreria: li apri quando vuoi dal tuo account.",
   },
   {
     question: "Ho bisogno di attrezzatura specifica?",
@@ -319,8 +322,8 @@ export function homeCrawlable(): CrawlableContent {
     h1: SITE_TITLE,
     paragraphs: [
       SITE_DESCRIPTION,
-      "Maxthenics è un ecosistema di allenamento intelligente: programmi di calisthenics scientifici e personalizzati basati su biomeccanica, periodizzazione e coach AI Sthenox, per sbloccare Planche, Front Lever, Handstand e altre skills.",
-      "Disponibili anche programmi per ipertrofia a corpo libero, prehab articolare, Back Lever, Dragon Flag, Human Flag e Maltese, più il servizio di coaching 1:1 Calisthenics Room.",
+      "Scegli uno dei tre programmi base gratuiti, oppure fatti scrivere una scheda dall'AI in base a livello, obiettivo, attrezzatura e giorni. Il coach AI Sthenox risponde in chat su tecnica, varianti e volume.",
+      "In arrivo i programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, ipertrofia e prehab.",
     ],
     list: faqs.map((f) => `${f.question} ${f.answer}`),
   };
@@ -330,22 +333,25 @@ export function programsCrawlable(): CrawlableContent {
   return {
     h1: "Programmi Calisthenics",
     paragraphs: [
-      "Accademia Maxthenics: programmi di calisthenics per principianti, intermedi, avanzati ed elite. Ogni protocollo include progressioni scientifiche, video tutorial, accesso a vita e aggiornamenti.",
+      "I tre programmi base sono gratuiti e aperti ora. Gli altri sono in preparazione.",
     ],
     list: getAllPrograms().map((p) => {
-      const price = p.price === 0 ? "Gratuito" : `${p.price} €`;
-      return `${p.title} (${p.level}, ${p.duration}, ${price}): ${p.description}`;
+      return `${p.title} (${p.level}, ${p.duration}, ${priceLabel(p)}): ${p.description}`;
     }),
   };
 }
 
+function priceLabel(program: ProgramDataItem): string {
+  if (program.price === 0) return "Gratuito";
+  return PAYMENTS_ENABLED ? `${program.price} €` : "in arrivo";
+}
+
 export function programCrawlable(program: ProgramDataItem): CrawlableContent {
-  const price = program.price === 0 ? "Gratuito" : `${program.price} €`;
   return {
     h1: program.title,
     paragraphs: [
       program.description,
-      `Livello: ${program.level}. Durata: ${program.duration}. Intensità: ${program.intensity}. Prezzo: ${price}.`,
+      `Livello: ${program.level}. Durata: ${program.duration}. Intensità: ${program.intensity}. Prezzo: ${priceLabel(program)}.`,
       "Il programma è strutturato in tre fasi: Condizionamento & Adattamento, Intensificazione del Volume, Picco di Forza & Mastery.",
     ],
     list: program.features,
@@ -367,6 +373,8 @@ const STATIC_NOINDEX_PATHS = new Set([
   "/create",
   "/login",
   "/register",
+  "/forgot-password",
+  "/reset-password",
   "/dashboard",
   "/my-program",
   "/my-workouts",

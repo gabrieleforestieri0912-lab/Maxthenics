@@ -38,7 +38,7 @@ export default function robots(): MetadataRoute.Robots {
           "Amazonbot",
           "facebookexternalhit",
         ],
-        allow: ["/", "/programs", "/program", "/guide", "/calisthenics-room"],
+        allow: ["/", "/programs", "/program", "/guide"],
         disallow: PRIVATE_PATHS,
       },
       {

@@ -8,6 +8,7 @@ import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 
 interface Category {
@@ -29,7 +30,9 @@ const INPUT_CLASS =
 
 const Feedback: React.FC = () => {
   const { t } = useLanguage();
+  const { user, addNotification } = useAuth();
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category>(categories[0]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -50,9 +53,32 @@ const Feedback: React.FC = () => {
     };
   }, [isDropdownOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    const form = new FormData(e.currentTarget);
+    setSending(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: user?.name,
+          email: form.get("email"),
+          subject: selectedCategory.it,
+          message: form.get("message"),
+        }),
+      });
+      if (response.ok) {
+        setSubmitted(true);
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      addNotification(data?.error || t("Invio non riuscito. Riprova.", "Sending failed. Try again."));
+    } catch {
+      addNotification(t("Invio non riuscito. Riprova.", "Sending failed. Try again."));
+    } finally {
+      setSending(false);
+    }
   };
 
   if (submitted) {
@@ -182,6 +208,8 @@ const Feedback: React.FC = () => {
             </label>
             <textarea
               id="message"
+              name="message"
+              maxLength={5000}
               rows={5}
               placeholder={t(
                 "Raccontaci la tua esperienza o suggerisci un miglioramento...",
@@ -192,7 +220,21 @@ const Feedback: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" size="lg" className="w-full">
+          <div>
+            <label htmlFor="feedback-email" className="meta-mono block mb-2">
+              {t("Email (se vuoi una risposta)", "Email (if you want a reply)")}
+            </label>
+            <input
+              id="feedback-email"
+              name="email"
+              type="email"
+              defaultValue={user?.email ?? ""}
+              autoComplete="email"
+              className={INPUT_CLASS}
+            />
+          </div>
+
+          <Button type="submit" size="lg" className="w-full" disabled={sending}>
             {t("Invia", "Send")}
             <Send size={15} aria-hidden />
           </Button>

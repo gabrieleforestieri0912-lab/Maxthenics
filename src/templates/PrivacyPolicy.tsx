@@ -17,44 +17,65 @@ const PrivacyPolicyPage: React.FC = () => {
       eyebrow={t("Legale", "Legal")}
       title={t("Informativa sulla Privacy", "Privacy Policy")}
       intro={t(
-        "La tua privacy è importante. Questa informativa spiega come Maxthenics raccoglie, utilizza, divulga e protegge le tue informazioni quando visiti il sito web e utilizzi i servizi.",
-        "Your privacy matters. This policy explains how Maxthenics collects, uses, discloses, and protects your information when you visit the website and use the services."
+        "Qui trovi quali dati tratta Maxthenics, perché, chi li riceve e come puoi farli cancellare.",
+        "This page explains what data Maxthenics handles, why, who receives it and how you can have it deleted."
       )}
-      lastUpdated={t("19 Aprile 2026", "April 19, 2026")}
+      lastUpdated={t("25 Dicembre 2026", "December 25, 2026")}
       sections={[
         {
-          heading: t("Raccolta delle Informazioni", "Information Collection"),
+          heading: t("Quali dati raccogliamo", "What data we collect"),
           body: t(
-            "Raccogliamo informazioni che ci fornisci volontariamente, come quando ti registri, effettui un acquisto o ci contatti. Possiamo anche raccogliere automaticamente informazioni tecniche sull'utilizzo del sito.",
-            "We collect information you voluntarily provide to us, such as when you sign up, make a purchase, or contact us. We may also automatically collect technical information about your use of the site."
+            "Account: nome, email e password (salvata solo in forma cifrata), oppure nome, email e foto se accedi con Google. Allenamento: quello che inserisci nel generatore, come età, peso, altezza, sesso, obiettivi e attrezzatura. Messaggi: le conversazioni con Sthenox e ciò che ci scrivi dalla pagina Contattaci.",
+            "Account: name, email and password (stored only in hashed form), or name, email and photo if you sign in with Google. Training: what you enter in the generator, such as age, weight, height, sex, goals and equipment. Messages: your conversations with Sthenox and what you write to us from the Contact page."
           ),
         },
         {
-          heading: t("Utilizzo delle Informazioni", "Use of Information"),
+          heading: t("Dati sulla salute", "Health data"),
           body: t(
-            "Le informazioni raccolte vengono utilizzate per fornire e migliorare i nostri servizi, personalizzare la tua esperienza, elaborare le transazioni e comunicare con te.",
-            "The information collected is used to provide and improve our services, personalize your experience, process transactions, and communicate with you."
+            "Infortuni, dolori e condizioni mediche sono facoltativi. Se li scrivi nel generatore o in chat, li usiamo solo per adattare la scheda o la risposta, con il tuo consenso, che dai inserendoli. Se preferisci non condividerli, lascia il campo vuoto.",
+            "Injuries, pain and medical conditions are optional. If you enter them in the generator or chat, we use them only to adapt the plan or answer, based on the consent you give by entering them. If you prefer not to share them, leave the field blank."
           ),
         },
         {
-          heading: t("Condivisione delle Informazioni", "Sharing of Information"),
+          heading: t("Perché li usiamo", "Why we use them"),
           body: t(
-            "Non vendiamo né affittiamo le tue informazioni personali a terzi. Le informazioni possono essere condivise con fornitori di servizi terzi che ci assistono nella gestione del sito e nell'erogazione dei servizi, sempre nel rispetto della presente informativa.",
-            "We do not sell or rent your personal information to third parties. Information may be shared with third-party service providers who assist us in managing the site and delivering services, always in compliance with this policy."
+            "Per farti accedere, generare le schede, rispondere in chat, mandarti le email necessarie (per esempio il cambio password), proteggere il servizio dagli abusi e capire in forma aggregata come viene usato il sito.",
+            "To let you sign in, generate plans, answer in chat, send you necessary emails (such as password resets), protect the service from abuse and understand in aggregate how the site is used."
           ),
         },
         {
-          heading: t("Sicurezza dei Dati", "Data Security"),
+          heading: t("Chi li riceve", "Who receives them"),
           body: t(
-            "Adottiamo misure di sicurezza adeguate per proteggere le tue informazioni personali da accessi non autorizzati, alterazioni, divulgazioni o distruzioni.",
-            "We take appropriate security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction."
+            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
+            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
           ),
         },
         {
-          heading: t("Modifiche all'Informativa", "Changes to This Policy"),
+          heading: t("Cookie e memoria del browser", "Cookies and browser storage"),
           body: t(
-            "Ci riserviamo il diritto di aggiornare questa informativa in qualsiasi momento. Ti invitiamo a rivederla periodicamente.",
-            "We reserve the right to update this policy at any time. We invite you to review it periodically."
+            "Usiamo solo cookie tecnici: uno tiene aperta la sessione per 7 giorni, uno riconosce la chat di chi non ha un account per 30 giorni. Nel browser salviamo anche lingua, tema, preferenze di allenamento, schede e lezioni completate. Non usiamo cookie pubblicitari.",
+            "We only use technical cookies: one keeps you signed in for 7 days, one recognises the chat of visitors without an account for 30 days. Your browser also stores language, theme, training preferences, plans and completed lessons. We use no advertising cookies."
+          ),
+        },
+        {
+          heading: t("Per quanto tempo", "How long we keep them"),
+          body: t(
+            "Teniamo i dati dell'account finché non chiedi di cancellarlo. Puoi eliminare le singole chat e le singole schede dalla tua area in qualsiasi momento.",
+            "We keep account data until you ask us to delete it. You can delete individual chats and plans from your account at any time."
+          ),
+        },
+        {
+          heading: t("I tuoi diritti", "Your rights"),
+          body: t(
+            "Puoi chiedere di vedere, correggere, scaricare o cancellare i tuoi dati, limitarne l'uso o ritirare il consenso scrivendoci dalla pagina Contattaci o all'email indicata a fondo pagina. Puoi anche rivolgerti al Garante per la protezione dei dati personali.",
+            "You can ask to see, correct, download or delete your data, restrict its use or withdraw consent by writing to us from the Contact page or to the email in the footer. You can also contact your data protection authority."
+          ),
+        },
+        {
+          heading: t("Modifiche", "Changes"),
+          body: t(
+            "Se cambia qualcosa di importante aggiorniamo questa pagina e la data qui sotto.",
+            "If something important changes, we update this page and the date below."
           ),
         },
       ]}

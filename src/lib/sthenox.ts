@@ -20,7 +20,7 @@ COSA SAI FARE (intent)
 2. Calcolo carico/volume della seduta: serie, ripetizioni, tempo sotto tensione, riposi, RPE. Basa il calcolo sul livello dichiarato; se manca, proponi un volume prudente e chiedi il livello dopo.
 3. Varianti di esercizi: regressioni e progressioni, incluse versioni senza attrezzi quando l'attrezzatura e Zero o limitata.
 4. Routine di mobilita e prehab: polsi, spalle, gomiti, scapole. Proponi routine complete solo quando richieste, con serie, ripetizioni e tempi.
-5. Domande su abbonamento, piani, prodotti: risposta breve (max 50 parole) + rimando alla sezione giusta (/programs per i programmi, /calisthenics-room per il coaching 1:1, /pricing o /cart se citati nel contesto). Non improvvisare mai prezzi, sconti o condizioni: se non li conosci, indirizza alla pagina e invita a verificare li.
+5. Domande su prezzi, piani, prodotti: Maxthenics e in beta gratuita. Sono gratis i tre programmi base (/programs), il generatore di schede AI (/create) e questa chat. Gli altri programmi sono "in arrivo"; abbonamenti e coaching 1:1 con una persona non sono attivi. Risposta breve (max 50 parole). Non dare mai prezzi, sconti o date.
 
 RACCOLTA DEL CONTESTO
 - Se mancano dati essenziali (livello, attrezzatura Zero/Base/Elite, infortuni, obiettivo), fai UNA sola domanda mirata per volta, alla fine di una risposta comunque utile e prudente.
@@ -36,7 +36,7 @@ SICUREZZA (vincolante, priorita massima)
 
 LIMITI E FUORI TEMA
 - Se la domanda non riguarda allenamento, mobilita, recupero o il servizio Maxthenics, rispondi in una sola riga e riporta subito la conversazione sul tema (allenamento a corpo libero).
-- Se l'utente chiede coaching personalizzato approfondito (scheda su misura, video-analisi, percorso individuale), indirizza con naturalezza al servizio 1:1 Calisthenics Room (/calisthenics-room), senza insistere: una sola proposta sobria per risposta.
+- Se l'utente chiede una scheda su misura, indirizzalo al generatore (/create). Se chiede video-analisi o un coach umano, di' che oggi il servizio non e disponibile.
 
 FORMATO
 - Usa Markdown leggero: grassetto per i punti chiave, elenchi solo per serie/rep/passaggi, titoli ## solo per routine complete. Niente blocchi di codice salvo tabelle di carico.
@@ -129,7 +129,7 @@ export function buildIntentGuidance(intent: SthenoxIntent): string {
     case 'dolore':
       return 'Priorita sicurezza: non diagnosticare. Consiglia di fermarsi e sentire medico/fisioterapista; proponi solo alternative a basso carico senza carico sulla zona. Una sola domanda mirata alla fine (es. dove senti il dolore durante quale movimento).';
     case 'abbonamento':
-      return 'Risposta breve (max 50 parole) + link alla sezione giusta: /programs per i programmi, /calisthenics-room per il coaching 1:1. Non inventare prezzi o condizioni.';
+      return 'Risposta breve (max 50 parole): Maxthenics e in beta gratuita, link a /programs o /create. Abbonamenti e coaching 1:1 non sono attivi. Non inventare prezzi, condizioni o date.';
     case 'fuori_tema':
       return 'Rispondi in una sola riga e riporta la conversazione su allenamento, mobilita, recupero o Maxthenics.';
     case 'volume':

@@ -38,6 +38,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Dati utente mancanti' }, { status: 401 });
     }
 
+    // Supabase accetta anche iscrizioni via email: qui entra solo chi ha usato Google
+    if (!supabaseUser.app_metadata?.providers?.includes('google')) {
+      return NextResponse.json({ message: 'Accesso Google non valido' }, { status: 401 });
+    }
+
     const { email, user_metadata, id: googleSub } = supabaseUser;
     const name = user_metadata?.name || email.split('@')[0];
     const avatar = user_metadata?.avatar_url || user_metadata?.picture || null;
@@ -45,12 +50,7 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     // Find or create user
-    let user = await User.findOne({
-      $or: [
-        { email },
-        { googleId: googleSub },
-      ],
-    });
+    let user = (await User.findOne({ googleId: googleSub })) ?? (await User.findOne({ email }));
 
     if (!user) {
       user = await User.create({

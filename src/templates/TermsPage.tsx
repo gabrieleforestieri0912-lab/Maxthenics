@@ -20,41 +20,48 @@ const TermsPage: React.FC = () => {
         "Benvenuto in Maxthenics. Questi termini regolano il tuo accesso e utilizzo dei nostri servizi. Utilizzando Maxthenics, accetti di essere vincolato da questi termini.",
         "Welcome to Maxthenics. These terms govern your access to and use of our services. By using Maxthenics, you agree to be bound by these terms."
       )}
-      lastUpdated={t("19 Aprile 2026", "April 19, 2026")}
+      lastUpdated={t("25 Dicembre 2026", "December 25, 2026")}
       sections={[
         {
-          heading: t("1. Accettazione dei Termini", "1. Acceptance of Terms"),
+          heading: t("1. Il servizio", "1. The service"),
           body: t(
-            "Accedendo o utilizzando Maxthenics, confermi di aver letto, compreso e accettato di essere vincolato da questi termini. Se non accetti, non utilizzare i nostri servizi.",
-            "By accessing or using Maxthenics, you confirm that you have read, understood, and agreed to be bound by these terms. If you do not agree, do not use our services."
+            "Maxthenics offre programmi di calisthenics, un generatore di schede con AI e un coach AI in chat. È in beta gratuita: può cambiare, avere errori o interrompersi. Durante la beta non ci sono acquisti né abbonamenti.",
+            "Maxthenics offers calisthenics programs, an AI plan generator and an AI chat coach. It is in free beta: it may change, contain errors or be interrupted. There are no purchases or subscriptions during the beta."
           ),
         },
         {
-          heading: t("2. Utilizzo dei Servizi", "2. Use of Services"),
+          heading: t("2. Salute e sicurezza", "2. Health and safety"),
           body: t(
-            "I nostri servizi sono destinati a persone che desiderano migliorare le proprie capacità di calistenica e fitness. È vietato utilizzare i servizi per scopi illegali o non autorizzati.",
-            "Our services are intended for people who want to improve their calisthenics and fitness skills. It is forbidden to use the services for illegal or unauthorized purposes."
+            "I contenuti sono informativi e non sono un parere medico. Prima di iniziare chiedi a un medico se hai patologie, infortuni, sei in gravidanza o non ti alleni da tempo. Fermati se senti dolore, vertigini o fastidi insoliti. Scegli esercizi adatti al tuo livello.",
+            "The content is informational and is not medical advice. Before starting, ask a doctor if you have medical conditions or injuries, are pregnant or haven't trained for a long time. Stop if you feel pain, dizziness or unusual discomfort. Choose exercises suited to your level."
           ),
         },
         {
-          heading: t("3. Proprietà Intellettuale", "3. Intellectual Property"),
+          heading: t("3. Contenuti generati dall'AI", "3. AI-generated content"),
           body: t(
-            "Tutti i contenuti, i design, i testi, la grafica e il software su Maxthenics sono di proprietà di Maxthenics e sono protetti dalle leggi sul copyright e sulla proprietà intellettuale.",
-            "All content, designs, texts, graphics, and software on Maxthenics are owned by Maxthenics and are protected by copyright and intellectual property laws."
+            "Le schede generate e le risposte di Sthenox sono prodotte in automatico e possono contenere errori. Nessuno le controlla prima che tu le legga. Usale con buon senso.",
+            "Generated plans and Sthenox's answers are produced automatically and may contain errors. Nobody reviews them before you read them. Use common sense."
           ),
         },
         {
-          heading: t("4. Modifiche ai Servizi", "4. Changes to Services"),
+          heading: t("4. Il tuo account", "4. Your account"),
           body: t(
-            "Ci riserviamo il diritto di modificare o interrompere i servizi in qualsiasi momento senza preavviso.",
-            "We reserve the right to modify or discontinue the services at any time without notice."
+            "Fornisci dati corretti e tieni riservata la password. Non usare il servizio per scopi illegali, per disturbare altri utenti o per aggirarne i limiti tecnici.",
+            "Provide accurate information and keep your password private. Do not use the service for illegal purposes, to disrupt other users or to bypass its technical limits."
           ),
         },
         {
-          heading: t("5. Legge Applicabile", "5. Governing Law"),
+          heading: t("5. Proprietà intellettuale", "5. Intellectual property"),
           body: t(
-            "Questi termini saranno regolati e interpretati in conformità con le leggi vigenti.",
-            "These terms shall be governed and construed in accordance with applicable laws."
+            "Testi, grafica e software di Maxthenics sono protetti dal diritto d'autore. Puoi usare le tue schede per allenarti, non rivenderle.",
+            "Maxthenics text, graphics and software are protected by copyright. You may use your plans to train, not resell them."
+          ),
+        },
+        {
+          heading: t("6. Modifiche e legge applicabile", "6. Changes and governing law"),
+          body: t(
+            "Possiamo aggiornare questi termini: la data qui sotto indica l'ultima versione. Si applica la legge italiana, fermi i diritti che la legge riconosce ai consumatori.",
+            "We may update these terms: the date below shows the latest version. Italian law applies, without prejudice to the rights the law grants consumers."
           ),
         },
       ]}

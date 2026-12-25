@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Maxthenics",
   },
   description:
-    "La piattaforma definitiva per il Calisthenics. Programmi personalizzati, tracking avanzato e coaching 1:1 per raggiungere le tue goals skills come Front Lever e Planche.",
+    "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. Maxthenics è in beta gratuita.",
   keywords: [
     "calisthenics",
     "front lever",

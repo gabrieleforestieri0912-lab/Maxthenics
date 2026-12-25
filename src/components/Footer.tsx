@@ -68,7 +68,6 @@ function Footer() {
     risorse: [
       { name: t("Guida Tecnica", "Technique Guide"), to: "/guide" },
       { name: t("Chat AI", "AI Chat"), to: "/chat" },
-      { name: "Calisthenics Room", to: "/calisthenics-room" },
       { name: "FAQ", to: "/#faq" },
       { name: t("Contattaci", "Contact Us"), to: "/feedback" },
     ],
@@ -101,8 +100,8 @@ function Footer() {
             </Link>
             <p className="text-zinc-500 text-xs sm:text-sm max-w-sm leading-relaxed font-medium">
               {t(
-                "La prima piattaforma neurale dedicata all'eccellenza nel Calisthenics. Progettata per atleti che non accettano limiti e puntano alla maestria del movimento.",
-                "The first neural platform dedicated to Calisthenics excellence. Built for athletes who accept no limits and aim for movement mastery."
+                "Programmi di calisthenics, generatore di schede con AI e coach in chat. In beta gratuita.",
+                "Calisthenics programs, an AI plan generator and a chat coach. In free beta."
               )}
             </p>
             <div className="flex items-center gap-3">

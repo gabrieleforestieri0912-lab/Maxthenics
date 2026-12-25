@@ -12,51 +12,51 @@ export const faqs: FAQItemData[] = [
   {
     question: "Cos'è Maxthenics?",
     answer:
-      "Una piattaforma d'élite per il Calisthenics che combina programmi scientifici, tracking automatico e un coach AI. Non è un semplice fitness app: è il tuo laboratorio di biomeccanica personale per sbloccare skills come Planche e Front Lever con un metodo testato sul campo.",
+      "Una piattaforma di calisthenics in beta gratuita: tre programmi base, un generatore di schede con AI e Sthenox, un coach AI in chat.",
     tag: "Piattaforma",
     questionEn: "What is Maxthenics?",
     answerEn:
-      "An elite Calisthenics platform combining scientific programs, automatic tracking and an AI coach. Not just a fitness app: your personal biomechanics lab to unlock skills like Planche and Front Lever with a field-tested method.",
+      "A calisthenics platform in free beta: three foundation programs, an AI plan generator and Sthenox, an AI chat coach.",
     tagEn: "Platform",
   },
   {
-    question: "Adatto ai principianti?",
+    question: "Quanto costa?",
     answer:
-      "Assolutamente sì. Abbiamo protocolli progressivi che partono da zero assoluto. Il sistema analizza il tuo livello e ti guida step-by-step fino alle varianti avanzate, senza saltare passaggi. Ogni atleta, dal primo giorno al professionista, trova il suo percorso.",
+      "Niente, durante la beta. I programmi avanzati sono segnati come \"in arrivo\" e non si possono ancora comprare. Non ti chiediamo una carta.",
+    tag: "Beta",
+    questionEn: "How much does it cost?",
+    answerEn:
+      "Nothing during the beta. Advanced programs are marked \"coming soon\" and can't be purchased yet. We don't ask for a card.",
+    tagEn: "Beta",
+  },
+  {
+    question: "È adatto ai principianti?",
+    answer:
+      "Sì. I tre programmi gratuiti sono pensati per chi inizia e ogni esercizio indica una versione più facile.",
     tag: "Livelli",
     questionEn: "Is it suitable for beginners?",
     answerEn:
-      "Absolutely yes. We have progressive protocols starting from absolute zero. The system analyzes your level and guides you step-by-step to advanced variations, skipping nothing. Every athlete, from day one to pro, finds their path.",
+      "Yes. The three free programs are made for beginners, and every exercise lists an easier version.",
     tagEn: "Levels",
   },
   {
     question: "Servono attrezzature?",
     answer:
-      "Dipende dal protocollo. I piani Zero si fanno solo a corpo libero, ovunque. I piani Base richiedono barra per trazioni e parallele. Il percorso Elite presuppone una palestra completa. All'acquisto trovi scritto chiaramente cosa serve per ogni programma.",
+      "Dipende. Per trazioni e dip servono una sbarra e delle parallele. Nel generatore indichi l'attrezzatura che hai e la scheda usa quella.",
     tag: "Attrezzatura",
     questionEn: "Do I need equipment?",
     answerEn:
-      "It depends on the protocol. Zero plans are bodyweight-only, anywhere. Base plans require a pull-up bar and parallels. The Elite path assumes a full gym. At purchase you clearly see what each program needs.",
+      "It depends. Pull-ups and dips need a bar and parallel bars. In the generator you list the equipment you have and the plan uses that.",
     tagEn: "Equipment",
   },
   {
-    question: "Come funziona Sthenox AI?",
+    question: "Come funziona Sthenox?",
     answer:
-      "Sthenox è il tuo coach AI integrato. Puoi chiedergli consigli sulla tecnica in tempo reale, calcolare il carico giusto per la seduta, ottenere varianti di esercizi o routine di mobilità personalizzate. Più lo usi, più impara il tuo corpo e affina le risposte.",
+      "È un'intelligenza artificiale: scrivi una domanda e risponde su tecnica, varianti, volume e mobilità. Può sbagliare, non vede come ti muovi e non sostituisce un medico o un allenatore.",
     tag: "AI",
-    questionEn: "How does Sthenox AI work?",
+    questionEn: "How does Sthenox work?",
     answerEn:
-      "Sthenox is your built-in AI coach. You can ask it for real-time technique advice, calculate the right load for the session, get exercise variations or personalized mobility routines. The more you use it, the more it learns your body and sharpens answers.",
+      "It's an AI: you type a question and it answers on technique, variations, volume and mobility. It can make mistakes, can't see how you move and doesn't replace a doctor or a trainer.",
     tagEn: "AI",
-  },
-  {
-    question: "Posso annullare l'abbonamento?",
-    answer:
-      "Sì, in qualsiasi momento dal tuo profilo, con un clic. Niente code, niente telefonate, niente costi nascosti. L'accesso rimane attivo fino alla fine del periodo già pagato.",
-    tag: "Fatturazione",
-    questionEn: "Can I cancel my subscription?",
-    answerEn:
-      "Yes, anytime from your profile, with one click. No queues, no phone calls, no hidden fees. Access stays active until the end of the paid period.",
-    tagEn: "Billing",
   },
 ];

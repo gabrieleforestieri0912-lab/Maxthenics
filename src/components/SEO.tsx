@@ -38,8 +38,8 @@ const SEO: React.FC<SEOProps> = ({
   const { locale } = useLanguage();
   const defaultTitle = "Maxthenics - Calisthenics Mastery";
   const defaultDescription = locale === "en"
-    ? "The definitive Calisthenics platform. Custom programs, advanced tracking and 1:1 coaching to reach your goal skills like Front Lever and Planche."
-    : "La piattaforma definitiva per il Calisthenics. Programmi personalizzati, tracking avanzato e coaching 1:1 per raggiungere le tue goals skills come Front Lever e Planche.";
+    ? "Free calisthenics programs, an AI plan generator and a chat coach. Maxthenics is in free beta."
+    : "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. Maxthenics è in beta gratuita.";
   const defaultImage = "/maxthenics.png";
   const defaultUrl = "https://maxthenics.com";
 
@@ -61,7 +61,6 @@ const SEO: React.FC<SEOProps> = ({
       <title>{pageTitle}</title>
       <meta name="description" content={pageDescription} />
       {keywords && <meta name="keywords" content={keywords} />}
-      <link rel="canonical" href={pageUrl} />
       <meta name="robots" content={robotsContent} />
       <meta name="author" content={author} />
 

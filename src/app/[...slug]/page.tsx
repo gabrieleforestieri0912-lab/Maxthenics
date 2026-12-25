@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AppShell from "../../components/AppShell";
 import CrawlableContent from "../../components/CrawlableContent";
 import StructuredData from "../../components/StructuredData";
+import { PAYMENTS_ENABLED } from "../../config/beta";
 import { getAllPrograms, resolveCatchAllRoute } from "../../lib/seo";
 
 interface PageProps {
@@ -17,6 +18,8 @@ const STATIC_SLUGS = [
   ["terms"],
   ["login"],
   ["register"],
+  ["forgot-password"],
+  ["reset-password"],
   ["cart"],
   ["create"],
   ["dashboard"],
@@ -50,6 +53,10 @@ export default async function CatchAll({ params }: PageProps) {
   // Backwards compatibility: /programs/:id → /program/:id
   if (slug[0] === "programs" && slug[1]) {
     redirect(`/program/${slug[1]}`);
+  }
+  // Beta gratuita: carrello, piani e coaching non sono aperti
+  if (!PAYMENTS_ENABLED && ["cart", "pricing", "calisthenics-room"].includes(slug[0])) {
+    redirect("/programs");
   }
   const route = resolveCatchAllRoute(slug);
   return (

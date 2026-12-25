@@ -78,8 +78,8 @@ const SthenoxSpotlight = () => {
                 </p>
                 <p>
                   {t(
-                    "Ricorda livello, attrezzatura e obiettivo, e adatta ogni consiglio al tuo piano. Se segnali dolore, ti ferma e ti rimanda a un professionista.",
-                    "It remembers your level, equipment and goal, and adapts every answer to your plan. If you report pain, it stops you and refers you to a professional."
+                    "Ricorda livello, attrezzatura e obiettivo, e ne tiene conto nelle risposte. Se segnali dolore, ti ferma e ti rimanda a un professionista.",
+                    "It remembers your level, equipment and goal, and takes them into account in its answers. If you report pain, it stops you and refers you to a professional."
                   )}
                 </p>
               </div>
@@ -119,9 +119,6 @@ const SthenoxSpotlight = () => {
                 <Button to="/chat" size="lg">
                   {t("Prova Sthenox", "Try Sthenox")}
                   <ArrowRight size={16} aria-hidden />
-                </Button>
-                <Button to="/calisthenics-room" variant="secondary" size="lg">
-                  {t("Coaching umano 1:1", "Human 1:1 coaching")}
                 </Button>
               </div>
             </div>

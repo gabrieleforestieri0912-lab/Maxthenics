@@ -1352,7 +1352,7 @@ const Create: React.FC = () => {
               </div>
               <p className="text-[10px] text-zinc-600 mt-2 flex items-center gap-1.5">
                 <Shield className="w-3 h-3" />
-                {t("I tuoi dati sono riservati e usati solo per personalizzare il programma.", "Your data is private and only used to personalize the program.")}
+                {t("Questi dati vengono inviati al fornitore AI che scrive la scheda. Lascia vuoto se preferisci non condividerli.", "This data is sent to the AI provider that writes the plan. Leave it blank if you prefer not to share it.")}
               </p>
             </div>
           </div>

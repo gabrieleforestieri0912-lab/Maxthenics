@@ -14,7 +14,6 @@ import {
   Dumbbell,
   Flame,
   HelpCircle,
-  ListVideo,
   Play,
   ShieldCheck,
   ShoppingCart,
@@ -31,6 +30,7 @@ import SEO from "../components/SEO";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useLanguage } from "../context/LanguageContext";
+import { PAYMENTS_ENABLED } from "../config/beta";
 import { getCurriculum } from "../data/curriculum";
 import { getProgramByIdList, localizeProgram } from "../data/programs";
 
@@ -39,9 +39,9 @@ const FAQ_ITEMS = [
     question: "Quanto dura l'accesso al programma?",
     questionEn: "How long do I keep access to the program?",
     answer:
-      "Una volta sbloccato o acquistato, l'accesso al programma è a vita. Potrai consultare le schede, i video e i materiali didattici in qualsiasi momento, ovunque ti trovi.",
+      "I programmi gratuiti restano nella tua libreria: li apri quando vuoi dal tuo account.",
     answerEn:
-      "Once unlocked or purchased, access is lifetime. You can review the plans, videos and learning materials anytime, anywhere.",
+      "Free programs stay in your library: open them anytime from your account.",
   },
   {
     question: "Ho bisogno di attrezzatura specifica?",
@@ -166,6 +166,7 @@ const ProgramDetails: React.FC = () => {
 
   const isInCart = cartItems.some((item: any) => item.id === programId.toString());
   const isFree = program.price === 0;
+  const owned = !!user?.purchases?.includes(program.id.toString());
 
   return (
     <div className="page-shell px-6 lg:px-8">
@@ -250,6 +251,26 @@ const ProgramDetails: React.FC = () => {
                     <ArrowRight className="w-4 h-4" aria-hidden />
                   </Button>
                 </div>
+              ) : owned ? (
+                <Button to={`/program/${program.id}/content`} size="lg">
+                  {t("Apri il programma", "Open the program")}
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Button>
+              ) : !PAYMENTS_ENABLED ? (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div className="flex flex-col mr-auto">
+                    <span className="text-3xl font-bold text-white tracking-tight">
+                      {t("In arrivo", "Coming soon")}
+                    </span>
+                    <span className="meta-mono mt-1.5">
+                      {t("Non incluso nella beta gratuita", "Not part of the free beta")}
+                    </span>
+                  </div>
+                  <Button to="/programs" size="lg">
+                    {t("Vedi i programmi gratuiti", "See the free programs")}
+                    <ArrowRight className="w-4 h-4" aria-hidden />
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <div className="flex flex-col mr-auto">
@@ -258,7 +279,7 @@ const ProgramDetails: React.FC = () => {
                       {program.price}
                     </span>
                     <span className="meta-mono mt-1.5">
-                      {t("Accesso illimitato a vita", "Lifetime unlimited access")}
+                      {t("Pagamento unico", "One-time payment")}
                     </span>
                   </div>
 
@@ -297,11 +318,6 @@ const ProgramDetails: React.FC = () => {
                         <ShoppingCart className="w-4 h-4" aria-hidden />
                       </Button>
                     )}
-
-                    <Button to={`/program/${program.id}/content`} variant="secondary" size="lg">
-                      {t("Accedi", "Open")}
-                      <Play className="w-4 h-4" aria-hidden />
-                    </Button>
                   </div>
                 </div>
               )}
@@ -354,8 +370,8 @@ const ProgramDetails: React.FC = () => {
               />
               <p className="body-copy mt-4 mb-8 text-[15px]">
                 {t(
-                  "Un'overview delle fasi di allenamento che affronterai. Il programma è diviso in mesocicli studiati per garantire il massimo adattamento fisiologico senza stalli o infortuni.",
-                  "An overview of the training phases you will go through. The program is split into mesocycles designed for maximum physiological adaptation without plateaus or injuries."
+                  "Un'overview delle fasi di allenamento che affronterai. Il programma è diviso in mesocicli pensati per farti progredire con gradualità.",
+                  "An overview of the training phases you will go through. The program is split into mesocycles designed to help you progress gradually."
                 )}
               </p>
 
@@ -382,8 +398,8 @@ const ProgramDetails: React.FC = () => {
               />
               <p className="body-copy mt-4 mb-8 text-[15px]">
                 {t(
-                  "Un vero percorso a lezioni: teoria, biomeccanica, tecnica, piani di allenamento, video degli esercizi e consigli bonus. Le prime 2 lezioni sono in anteprima gratuita.",
-                  "A real lesson-based journey: theory, biomechanics, technique, workout plans, exercise videos and bonus tips. The first 2 lessons are a free preview."
+                  "Un percorso a lezioni: teoria, biomeccanica, tecnica, piani di allenamento e consigli pratici.",
+                  "A lesson-based path: theory, biomechanics, technique, workout plans and practical tips."
                 )}
               </p>
               <Curriculum curriculum={curriculum} preview />
@@ -456,12 +472,12 @@ const ProgramDetails: React.FC = () => {
                 <ShieldCheck className="w-6 h-6 text-zinc-500 shrink-0" aria-hidden />
                 <div>
                   <h4 className="text-sm font-bold text-white">
-                    {t("Qualità Garantita", "Guaranteed Quality")}
+                    {t("Allenati in sicurezza", "Train safely")}
                   </h4>
                   <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
                     {t(
-                      "Sviluppato da atleti d'élite. Risultati tangibili con la massima sicurezza articolare.",
-                      "Developed by elite athletes. Tangible results with maximum joint safety."
+                      "Se senti dolore, fermati. In caso di infortuni o patologie, chiedi prima a un medico.",
+                      "If you feel pain, stop. If you have injuries or medical conditions, ask a doctor first."
                     )}
                   </p>
                 </div>
@@ -474,6 +490,11 @@ const ProgramDetails: React.FC = () => {
                 {isFree ? (
                   <Button size="md" onClick={handleUnlockFree} className="w-full">
                     {t("Inizia ora", "Start now")}
+                    <ArrowRight className="w-4 h-4" aria-hidden />
+                  </Button>
+                ) : owned ? null : !PAYMENTS_ENABLED ? (
+                  <Button size="md" to="/create" className="w-full">
+                    {t("Genera una scheda gratis", "Generate a free plan")}
                     <ArrowRight className="w-4 h-4" aria-hidden />
                   </Button>
                 ) : (
@@ -505,15 +526,17 @@ const ProgramDetails: React.FC = () => {
                     )}
                   </Button>
                 )}
-                <Button
-                  to={`/program/${program.id}/content`}
-                  variant="secondary"
-                  size="md"
-                  className="w-full"
-                >
-                  <ListVideo className="w-4 h-4" aria-hidden />
-                  {t("Vedi il programma", "View the program")}
-                </Button>
+                {(isFree || owned) && (
+                  <Button
+                    to={`/program/${program.id}/content`}
+                    variant="secondary"
+                    size="md"
+                    className="w-full"
+                  >
+                    <BookOpen className="w-4 h-4" aria-hidden />
+                    {t("Vedi il programma", "View the program")}
+                  </Button>
+                )}
               </div>
             </div>
           </aside>
@@ -522,7 +545,8 @@ const ProgramDetails: React.FC = () => {
         <div className="mt-20 flex items-center gap-3 border-t border-white/10 pt-8">
           <Target className="w-4 h-4 text-zinc-600" aria-hidden />
           <p className="meta-mono">
-            {program.localizedLevel} · {program.localizedDuration} · €{program.price}
+            {program.localizedLevel} · {program.localizedDuration}
+            {PAYMENTS_ENABLED && ` · €${program.price}`}
           </p>
         </div>
       </div>

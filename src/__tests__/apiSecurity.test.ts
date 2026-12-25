@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { env, user, chat, program, openai, sendEmail, stripe } = vi.hoisted(() => {
+const { env, user, chat, program, openai, sendEmail, stripe, getUser } = vi.hoisted(() => {
   const secret = 'x'.repeat(40);
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://db.test';
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon';
   return {
     env: { JWT_SECRET: secret, OPENAI_MODEL: 'test', CLIENT_URL: 'https://app.test', STRIPE_WEBHOOK_SECRET: 'whsec' },
     user: { findById: vi.fn(), findOne: vi.fn(), create: vi.fn(), findByIdAndUpdate: vi.fn(), linkGoogle: vi.fn() },
@@ -9,6 +11,7 @@ const { env, user, chat, program, openai, sendEmail, stripe } = vi.hoisted(() =>
     program: { create: vi.fn(), findByUser: vi.fn() },
     openai: { create: vi.fn() },
     sendEmail: vi.fn(),
+    getUser: vi.fn(),
     stripe: { constructEvent: vi.fn(), createSession: vi.fn() },
   };
 });
@@ -19,6 +22,7 @@ vi.mock('@/models/User', () => ({ default: user }));
 vi.mock('@/models/Chat', () => ({ default: chat }));
 vi.mock('@/models/Program', () => ({ default: program }));
 vi.mock('@/lib/resend', () => ({ sendEmail }));
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth: { getUser } }) }));
 vi.mock('@/lib/clients', () => ({
   getOpenAI: () => ({ chat: { completions: { create: openai.create } } }),
   getStripe: () => ({
@@ -41,6 +45,7 @@ import { POST as subscribe } from '@/app/api/stripe/create-subscription-session/
 import { POST as webhook } from '@/app/api/stripe/webhook/route';
 import { POST as forgot } from '@/app/api/auth/forgot-password/route';
 import { POST as reset } from '@/app/api/auth/reset-password/route';
+import { POST as googleLogin } from '@/app/api/auth/supabase-callback/route';
 import { getUserId } from '@/lib/auth';
 import { getClientId, getRateLimitHeaders, isRateLimited } from '@/lib/rateLimiter';
 
@@ -180,6 +185,30 @@ describe('contact form', () => {
     const statuses = [];
     for (let i = 0; i < 6; i++) statuses.push((await contact(req('/api/contact', { body: { message: 'x' } }))).status);
     expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+  });
+});
+
+describe('Google login', () => {
+  const token = (providers: string[]) =>
+    getUser.mockResolvedValue({
+      data: { user: { id: 'g1', email: 'a@b.it', app_metadata: { providers }, user_metadata: {} } },
+      error: null,
+    });
+
+  it('refuses Supabase accounts created without Google', async () => {
+    token(['email']);
+    const res = await googleLogin(req('/x', { body: { accessToken: 't' } }));
+    expect(res.status).toBe(401);
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('links Google to the existing account', async () => {
+    token(['google']);
+    const existing = { _id: USER_ID, id: USER_ID, email: 'a@b.it' };
+    user.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(existing);
+    expect((await googleLogin(req('/x', { body: { accessToken: 't' } }))).status).toBe(200);
+    expect(user.linkGoogle).toHaveBeenCalledWith(existing, 'g1', null);
+    expect(user.create).not.toHaveBeenCalled();
   });
 });
 

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "../context/LanguageContext";
+import { PAYMENTS_ENABLED } from "../config/beta";
 import { useTheme } from "../context/ThemeContext";
 
 interface NavLink {
@@ -75,7 +76,7 @@ function Navbar() {
 
   const navLinks: NavLink[] = [
     { name: t("Funzionalità", "Features"), to: "/#features" },
-    { name: t("Piani", "Plans"), to: "/pricing" },
+    ...(PAYMENTS_ENABLED ? [{ name: t("Piani", "Plans"), to: "/#pricing" }] : []),
     { name: t("Programmi", "Programs"), to: "/programs" },
     { name: t("Guida", "Guide"), to: "/guide" },
   ];
@@ -144,6 +145,7 @@ function Navbar() {
             ))}
 
             {/* Cart Icon */}
+            {PAYMENTS_ENABLED && (
             <Link
               to="/cart"
               className="relative p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all duration-300 ease-out"
@@ -157,6 +159,7 @@ function Navbar() {
                 </span>
               )}
             </Link>
+            )}
 
             {authLoading ? (
               <div aria-hidden="true" className="h-8 w-[84px] animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
@@ -230,6 +233,7 @@ function Navbar() {
                             {t("Crea Programma", "Create Program")}
                           </span>
                         </Link>
+                        {PAYMENTS_ENABLED && (
                         <Link
                           to="/calisthenics-room"
                           onClick={() => setUserMenuOpen(false)}
@@ -240,6 +244,7 @@ function Navbar() {
                             {t("Coaching Elite", "Elite Coaching")}
                           </span>
                         </Link>
+                        )}
                         <button
                           onClick={() => {
                             setUserMenuOpen(false);
@@ -267,6 +272,7 @@ function Navbar() {
 
           {/* Mobile Controls */}
           <div className="flex nav:hidden items-center gap-2 relative z-50">
+            {PAYMENTS_ENABLED && (
             <Link
               to="/cart"
               className="relative p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"
@@ -279,6 +285,7 @@ function Navbar() {
                 </span>
               )}
             </Link>
+            )}
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"

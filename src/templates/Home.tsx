@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import { PAYMENTS_ENABLED } from "../config/beta";
 
 const Home: React.FC = () => {
   const { t } = useLanguage();
@@ -22,8 +23,8 @@ const Home: React.FC = () => {
       <SEO
         title="Home"
         description={t(
-          "Maxthenics: La piattaforma leader per l'allenamento a corpo libero. Sblocca skills come Front Lever e Planche con programmi scientifici.",
-          "Maxthenics: The leading bodyweight training platform. Unlock skills like Front Lever and Planche with science-based programs."
+          "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. In beta gratuita.",
+          "Free calisthenics programs, an AI plan generator and a chat coach. In free beta."
         )}
       />
 
@@ -54,7 +55,7 @@ const Home: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 text-xs font-mono uppercase tracking-wider mb-6"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> {t("Calisthenics · Programmi su misura", "Calisthenics · Tailored programs")}
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> {t("Beta gratuita", "Free beta")}
           </motion.div>
 
           {/* Main H1 Title (Max 2 Lines, Balanced Size) */}
@@ -75,8 +76,8 @@ const Home: React.FC = () => {
             className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed mb-10"
           >
             {t(
-              "Programmi di calisthenics costruiti sui tuoi dati — livello, attrezzatura, tempo. Per sbloccare trazioni, dip, muscle-up, front lever e planche senza improvvisare.",
-              "Calisthenics programs built on your data — level, equipment, time. To unlock pull-ups, dips, muscle-ups, front lever and planche without guessing."
+              "Tre programmi base pronti, una scheda generata dall'AI su livello, attrezzatura e tempo, e un coach in chat per i dubbi. Tutto gratis durante la beta.",
+              "Three ready-made foundation programs, an AI plan built on your level, equipment and time, and a chat coach for your questions. All free during the beta."
             )}
           </motion.p>
 
@@ -92,9 +93,9 @@ const Home: React.FC = () => {
               <ArrowRight size={17} aria-hidden />
             </Button>
 
-            <Button to="/calisthenics-room" variant="secondary" size="lg">
-              {t("Coaching 1:1", "1:1 Coaching")}
-              <Crown size={17} className="text-zinc-500 dark:text-zinc-400" aria-hidden />
+            <Button to="/create" variant="secondary" size="lg">
+              {t("Genera la tua scheda", "Generate your plan")}
+              <Zap size={17} className="text-zinc-500 dark:text-zinc-400" aria-hidden />
             </Button>
           </motion.div>
 
@@ -107,10 +108,10 @@ const Home: React.FC = () => {
           >
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-300 dark:bg-white/10 rounded-lg overflow-hidden border border-zinc-200 dark:border-white/10 max-w-4xl mx-auto text-left">
               {[
-                { label: t("15 programmi", "15 programs"), sub: t("Workout, skill, forza e mobilità.", "Workout, skills, strength and mobility.") },
-                { label: t("7 stili", "7 styles"), sub: t("Street, Skill, Rings, Power, e altri.", "Street, Skill, Rings, Power, and more.") },
-                { label: t("15 dati", "15 data points"), sub: t("età, livello, attrezzatura, infortuni.", "age, level, equipment, injuries.") },
-                { label: t("Coach vero", "Real coach"), sub: t("risposta umana entro 24h nei piani Pro.", "human reply within 24h on Pro plans.") },
+                { label: t("3 programmi gratuiti", "3 free programs"), sub: t("Attivazione, core e movimenti base.", "Activation, core and basic movements.") },
+                { label: t("Scheda AI", "AI plan"), sub: t("Su livello, attrezzatura e giorni.", "From your level, equipment and days.") },
+                { label: t("7 stili", "7 styles"), sub: t("Street, Skill, Rings, Power e altri.", "Street, Skill, Rings, Power and more.") },
+                { label: "Sthenox", sub: t("Coach AI per tecnica e progressioni.", "AI coach for technique and progressions.") },
               ].map((item, i) => (
                 <div key={i} className="p-5 bg-zinc-50 dark:bg-zinc-950 text-left">
                   <p className="text-[15px] font-bold text-zinc-900 dark:text-white mb-1">{item.label}</p>
@@ -138,20 +139,20 @@ const Home: React.FC = () => {
           <div className="space-y-6 text-base text-zinc-600 dark:text-zinc-400 leading-relaxed text-left md:text-center max-w-3xl mx-auto">
             <p>
               {t(
-                "Maxthenics è un ecosistema di allenamento intelligente. Non un semplice generatore di schede, ma un sistema che analizza, adatta e ottimizza ogni variabile del tuo percorso: dalla biomeccanica dei movimenti alla gestione del carico neurologico, dalla periodizzazione alla tecnica pura.",
-                "Maxthenics is an intelligent training ecosystem. Not a simple workout generator, but a system that analyzes, adapts and optimizes every variable of your journey: from movement biomechanics to neurological load management, from periodization to pure technique."
+                "Maxthenics ti aiuta ad allenarti a corpo libero con un piano, invece che a caso. Scegli un programma già pronto oppure rispondi a poche domande e l'AI ne scrive uno per te.",
+                "Maxthenics helps you train with your bodyweight following a plan instead of guessing. Pick a ready-made program, or answer a few questions and the AI writes one for you."
               )}
             </p>
             <p>
               {t(
-                "Ogni programma viene costruito partendo da un principio fondamentale: non esistono due corpi uguali. Per questo il nostro algoritmo proprietario elabora i tuoi dati biometrici — età, peso, altezza, sesso, esperienza, infortuni pregressi e obiettivi specifici — per produrre un protocollo che si evolve con te, seduta dopo seduta.",
-                "Every program is built on a fundamental principle: no two bodies are alike. That's why our proprietary algorithm processes your biometric data — age, weight, height, gender, experience, past injuries and specific goals — to produce a protocol that evolves with you, session after session."
+                "Il generatore usa quello che gli dici: età, peso, altezza, esperienza, obiettivi, attrezzatura e infortuni. Più sei preciso, più la scheda ti somiglia.",
+                "The generator uses what you tell it: age, weight, height, experience, goals, equipment and injuries. The more precise you are, the better the plan fits you."
               )}
             </p>
             <p>
               {t(
-                "Il risultato è un percorso scientifico che trasforma l'istinto in strategia. Non più tentativi casuali, ma progressioni calibrate al millimetro per portarti dalla prima trazione alla Planche in tempo reale, senza infortuni e senza piattori.",
-                "The result is a scientific path that turns instinct into strategy. No more random attempts, but millimeter-calibrated progressions to take you from your first pull-up to the Planche, without injuries or plateaus."
+                "Siamo in beta: alcune parti mancano ancora e il tuo parere serve a decidere cosa costruire dopo.",
+                "We're in beta: some parts are still missing, and your feedback helps decide what we build next."
               )}
             </p>
           </div>
@@ -159,9 +160,9 @@ const Home: React.FC = () => {
             <p className="meta-mono mb-6">{t("Cosa ottieni", "What you get")}</p>
             <div className="grid sm:grid-cols-3 gap-4 text-left">
               {[
-                { title: t("Progressioni Frame-by-Frame", "Frame-by-Frame Progressions"), desc: t("Ogni skill scomposta in micro-step misurabili. Sai esattamente cosa fare oggi per arrivare domani.", "Every skill broken into measurable micro-steps. You know exactly what to do today to get there tomorrow.") },
-                { title: t("Schede Dinamiche", "Dynamic Plans"), desc: t("Il programma si aggiorna in base ai tuoi progressi reali. Niente più settimane sprecate su esercizi troppo facili o impossibili.", "The program updates based on your real progress. No more wasted weeks on exercises that are too easy or impossible.") },
-                { title: t("Supporto Coach AI 24/7", "24/7 AI Coach Support"), desc: t("Il nostro assistente virtuale risponde a ogni dubbio: tecnica, alimentazione, recupero. Sempre acceso, sempre disponibile.", "Our virtual assistant answers every question: technique, nutrition, recovery. Always on, always available.") },
+                { title: t("Progressioni passo dopo passo", "Step-by-step progressions"), desc: t("Ogni esercizio indica la variante più facile e quella più difficile, così sai da dove partire.", "Every exercise lists an easier and a harder variation, so you know where to start.") },
+                { title: t("Piani settimana per settimana", "Week-by-week plans"), desc: t("Quattro sedute a settimana con serie, ripetizioni, recuperi, riscaldamento e defaticamento.", "Four sessions a week with sets, reps, rest, warm-up and cool-down.") },
+                { title: t("Coach AI in chat", "AI coach in chat"), desc: t("Sthenox risponde ai dubbi su tecnica, varianti, volume e mobilità.", "Sthenox answers questions about technique, variations, volume and mobility.") },
               ].map((item) => (
                 <div key={item.title} className="group card card-hover relative overflow-hidden p-6">
                   <div className="card-lift" aria-hidden />
@@ -200,7 +201,7 @@ const Home: React.FC = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 className="eyebrow-pill mb-8"
               >
-                <Zap size={12} fill="currentColor" /> {t("Algoritmo Proprietario", "Proprietary Algorithm")}
+                <Zap size={12} fill="currentColor" /> {t("Generatore AI", "AI Generator")}
               </motion.div>
 
               <h2 className="page-title mb-8 text-4xl md:text-5xl">
@@ -210,30 +211,30 @@ const Home: React.FC = () => {
               <div className="space-y-6 text-base text-zinc-600 dark:text-zinc-400 leading-relaxed text-left md:text-center max-w-3xl mx-auto mb-12">
                 <p>
                   {t(
-                    "Ogni programma generato da Maxthenics è unico perché parte da te. Non esistono due utenti con lo stesso percorso: il nostro sistema incrocia oltre quindici variabili — dai dati antropometrici allo stile di allenamento preferito, dalle attrezzature disponibili agli infortuni pregressi — per costruire un protocollo che nessun altro ha.",
-                    "Every program generated by Maxthenics is unique because it starts with you. No two users share the same path: our system crosses more than fifteen variables — from anthropometric data to preferred training style, from available equipment to past injuries — to build a protocol no one else has."
+                    "Inserisci età, peso, altezza, esperienza e obiettivi. Scegli tra sette stili di allenamento e indica l'attrezzatura che hai davvero.",
+                    "Enter your age, weight, height, experience and goals. Choose from seven training styles and list the equipment you actually have."
                   )}
                 </p>
                 <p>
                   {t(
-                    "Inserisci età, peso, altezza, sesso, livello di esperienza e obiettivi. Scegli tra sette stili di training — Street Workout, Skill Work, Freestyle, Power, Rings, Hypertrophy, Endurance — e seleziona le attrezzature che hai realmente a disposizione: parallele, anelli, barra per trazioni, cintura pesi, elastici, swiss ball, parallele svedesi o panca. Il sistema analizza ogni combinazione e produce un programma strutturato in blocchi progressivi, con esercizi, serie, ripetizioni e tempi di recupero calcolati sulla tua soglia fisiologica.",
-                    "Enter age, weight, height, gender, experience level and goals. Choose from seven training styles — Street Workout, Skill Work, Freestyle, Power, Rings, Hypertrophy, Endurance — and select the equipment you actually have: parallels, rings, pull-up bar, weight belt, bands, swiss ball, Swedish parallels or bench. The system analyzes every combination and produces a program structured in progressive blocks, with exercises, sets, reps and rest times calculated on your physiological threshold."
+                    "L'AI scrive la scheda in pochi secondi. La ritrovi nella tua area, puoi scaricarla in PDF e chiedere a Sthenox di spiegarti ogni esercizio.",
+                    "The AI writes the plan in seconds. You'll find it in your account, can download it as a PDF and ask Sthenox to explain any exercise."
                   )}
                 </p>
                 <p>
                   {t(
-                    "Non è una scheda statica. Il programma vive con te: puoi aggiornare i tuoi progressi, ricevere varianti sugli esercizi e consultare il Coach AI per qualsiasi dubbio tecnico. Periodizzazione ondulata, sovraccarico progressivo e deload programmati sono gestiti automaticamente, così tu puoi concentrarti solo sul movimento.",
-                    "It is not a static plan. The program lives with you: you can update your progress, receive exercise variations and ask the AI Coach about any technical question. Undulating periodization, progressive overload and scheduled deloads are handled automatically, so you can focus only on movement."
+                    "È un punto di partenza generato in automatico, non il lavoro di un allenatore: se qualcosa ti fa male, fermati e senti un professionista.",
+                    "It's an automatically generated starting point, not a trainer's work: if something hurts, stop and see a professional."
                   )}
                 </p>
               </div>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-300 dark:bg-white/10 rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/10 mb-12 max-w-3xl mx-auto">
                 {[
-                  { val: "15+", label: t("Variabili analizzate", "Variables analyzed") },
+                  { val: "6", label: t("Obiettivi", "Goals") },
                   { val: "7", label: t("Stili di training", "Training styles") },
                   { val: "8", label: t("Attrezzature supportate", "Supported equipment") },
-                  { val: "24/7", label: t("Supporto Coach AI", "AI Coach support") },
+                  { val: "24/7", label: t("Coach AI in chat", "AI coach in chat") },
                 ].map((item) => (
                   <div key={item.label} className="p-5 bg-zinc-50 dark:bg-zinc-950">
                     <p className="text-2xl font-bold text-red-500">{item.val}</p>
@@ -267,6 +268,7 @@ const Home: React.FC = () => {
       <SthenoxSpotlight />
 
       {/* Calisthenics Room Section - Full Text */}
+      {PAYMENTS_ENABLED && (
       <section id="coaching" className="section-padding relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/5 rounded-full blur-[120px] pointer-events-none" />
 
@@ -332,9 +334,10 @@ const Home: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Pricing Section */}
-      <Pricing />
+      {PAYMENTS_ENABLED && <Pricing />}
 
       {/* FAQ Section */}
       <FAQ />

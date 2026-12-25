@@ -25,13 +25,16 @@ import Feedback from '../templates/Feedback';
 import Welcome from '../templates/Welcome';
 
 import Dashboard from '../templates/Dashboard';
+import ForgotPassword from '../templates/ForgotPassword';
+import ResetPassword from '../templates/ResetPassword';
 import Success from '../templates/Success';
 import NotFound from '../templates/NotFound';
+import { PAYMENTS_ENABLED } from '../config/beta';
 
 const AppContent: React.FC = () => {
   const location = useLocation();
   const isChatPage = location.pathname === '/chat';
-  const isAuthPage = ['/login', '/register', '/welcome'].includes(location.pathname);
+  const isAuthPage = ['/login', '/register', '/welcome', '/forgot-password', '/reset-password'].includes(location.pathname);
   const isCartPage = location.pathname === '/cart';
 
   return (
@@ -42,12 +45,14 @@ const AppContent: React.FC = () => {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/programs" element={<Programs />} />
           <Route path="/program/:id" element={<ProgramDetails />} />
           {/* Redirect /programs/:id → /program/:id for backwards compatibility */}
           <Route path="/programs/:id" element={<NavigateToProgramDetails />} />
           <Route path="/program/:id/content" element={<ProgramContent />} />
-          <Route path="/cart" element={<Cart />} />
+          <Route path="/cart" element={PAYMENTS_ENABLED ? <Cart /> : <Navigate to="/programs" replace />} />
           <Route path="/create" element={<Create />} />
           <Route path="/my-program" element={<MyProgram />} />
           <Route path="/my-workouts" element={<MyWorkouts />} />
@@ -56,7 +61,7 @@ const AppContent: React.FC = () => {
           <Route path="/chat" element={<Chat />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/guide" element={<Guide />} />
-          <Route path="/calisthenics-room" element={<CalisthenicsRoom />} />
+          <Route path="/calisthenics-room" element={PAYMENTS_ENABLED ? <CalisthenicsRoom /> : <Navigate to="/programs" replace />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/feedback" element={<Feedback />} />

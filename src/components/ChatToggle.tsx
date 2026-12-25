@@ -57,13 +57,7 @@ const getSectionMessages = (
   "programs": [
     t("Sblocca Planche & Front Lever", "Unlock Planche & Front Lever"),
     t("Trova il programma perfetto per te", "Find the perfect program for you"),
-    t("Protocolli basati sulla scienza", "Science-based protocols"),
-  ],
-  "pricing": [
-    t("Scegli il piano ideale per i tuoi obiettivi", "Choose the ideal plan for your goals"),
-  ],
-  "coaching": [
-    t("Coaching 1:1 d'Élite dedicato", "Dedicated 1:1 Elite coaching"),
+    t("Tre programmi sono gratuiti", "Three programs are free"),
   ],
   "about": [
     t("Maxthenics è più di una scheda", "Maxthenics is more than a plan"),
@@ -102,7 +96,7 @@ export default function ChatToggle() {
   // Page section awareness (drives proactive messages)
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ["how-it-works", "programs", "pricing", "coaching", "about"];
+      const sections = ["how-it-works", "programs", "about"];
       let found = "default";
 
       for (const sec of sections) {

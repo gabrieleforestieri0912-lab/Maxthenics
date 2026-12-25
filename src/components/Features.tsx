@@ -2,12 +2,12 @@
 
 import { motion } from "framer-motion";
 import {
-  Zap,
-  BarChart3,
-  ShieldCheck,
-  Users,
-  Dumbbell,
   Activity,
+  Download,
+  Dumbbell,
+  MessageSquare,
+  ShieldCheck,
+  Zap,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -17,57 +17,57 @@ const Features = () => {
   const FEATURES = [
     {
       num: "01",
-      title: t("Analisi reale delle serie", "Real set analysis"),
+      title: t("Tre programmi gratuiti", "Three free programs"),
       desc: t(
-        "Registri serie, ripetizioni e recupero. Il sistema ti dice quando spingere e quando fermarti, in base a quello che hai fatto davvero.",
-        "Log sets, reps and rest. The system tells you when to push and when to stop, based on what you actually did."
-      ),
-      icon: <Zap size={18} className="text-red-600" />,
-    },
-    {
-      num: "02",
-      title: t("Carico che si adatta", "Adaptive load"),
-      desc: t(
-        "Se arrivi stanco, la seduta si alleggerisce. Se stai bene, alza il volume. Niente settimane buttate.",
-        "If you arrive tired, the session lightens up. If you feel good, volume goes up. No wasted weeks."
-      ),
-      icon: <Activity size={18} className="text-red-600" />,
-    },
-    {
-      num: "03",
-      title: t("Skill misurate", "Measured skills"),
-      desc: t(
-        "Planche, Front Lever, Handstand: tieni traccia di gradi, secondi e profondità. Vedi se stai davvero migliorando.",
-        "Planche, Front Lever, Handstand: track degrees, seconds and depth. See whether you're really improving."
-      ),
-      icon: <BarChart3 size={18} className="text-red-600" />,
-    },
-    {
-      num: "04",
-      title: t("Costruito sul tuo corpo", "Built on your body"),
-      desc: t(
-        "Altezza, peso, leve e infortuni passati: le progressioni tengono conto di come sei fatto, non di un atleta medio.",
-        "Height, weight, levers and past injuries: progressions account for how you're built, not an average athlete."
-      ),
-      icon: <ShieldCheck size={18} className="text-red-600" />,
-    },
-    {
-      num: "05",
-      title: t("Video che spiegano", "Videos that explain"),
-      desc: t(
-        "Ogni skill è divisa in passaggi con video e spiegazioni pratiche. Sai cosa fare, in che ordine, e perché.",
-        "Every skill is broken into steps with videos and practical explanations. You know what to do, in which order, and why."
+        "Attivazione, core e movimenti base. Settimana per settimana, con serie, ripetizioni e recuperi.",
+        "Activation, core and basic movements. Week by week, with sets, reps and rest."
       ),
       icon: <Dumbbell size={18} className="text-red-600" />,
     },
     {
-      num: "06",
-      title: t("Atleti veri, non numeri", "Real athletes, not numbers"),
+      num: "02",
+      title: t("Scheda generata dall'AI", "AI-generated plan"),
       desc: t(
-        "Un gruppo ristretto dove confrontare video, chiedere feedback e partecipare a challenge mensili.",
-        "A small group to compare videos, ask for feedback and join monthly challenges."
+        "Dici livello, obiettivo, attrezzatura, giorni e infortuni. L'AI scrive la scheda.",
+        "Tell it your level, goal, equipment, days and injuries. The AI writes the plan."
       ),
-      icon: <Users size={18} className="text-red-600" />,
+      icon: <Zap size={18} className="text-red-600" />,
+    },
+    {
+      num: "03",
+      title: t("Coach AI in chat", "AI coach in chat"),
+      desc: t(
+        "Sthenox risponde su tecnica, varianti, volume e mobilità, in italiano o in inglese.",
+        "Sthenox answers on technique, variations, volume and mobility, in Italian or English."
+      ),
+      icon: <MessageSquare size={18} className="text-red-600" />,
+    },
+    {
+      num: "04",
+      title: t("Esercizi spiegati", "Exercises explained"),
+      desc: t(
+        "Per ogni esercizio: muscoli coinvolti, una versione più facile e una più difficile.",
+        "For every exercise: muscles involved, an easier version and a harder one."
+      ),
+      icon: <Activity size={18} className="text-red-600" />,
+    },
+    {
+      num: "05",
+      title: t("Riscaldamento incluso", "Warm-up included"),
+      desc: t(
+        "Ogni programma ha il suo riscaldamento e il suo defaticamento.",
+        "Every program has its own warm-up and cool-down."
+      ),
+      icon: <ShieldCheck size={18} className="text-red-600" />,
+    },
+    {
+      num: "06",
+      title: t("Scheda da portare via", "Take your plan with you"),
+      desc: t(
+        "Scarichi la scheda generata in PDF e la usi anche senza connessione.",
+        "Download your generated plan as a PDF and use it offline."
+      ),
+      icon: <Download size={18} className="text-red-600" />,
     },
   ];
 

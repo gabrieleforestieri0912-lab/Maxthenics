@@ -10,11 +10,8 @@ import {
   Layout,
   Flame,
   Dumbbell,
-  Crown,
   ArrowRight,
-  CheckCircle2,
-  BarChart3,
-  Users
+  CheckCircle2
 } from 'lucide-react';
 import { useLanguage } from "../context/LanguageContext";
 
@@ -32,8 +29,6 @@ interface Step {
   shortDesc: string;
   fullDesc: string;
   icon: React.ReactNode;
-  color: string;
-  glowColor: string;
   badge: string;
   features: FeatureItem[];
 }
@@ -46,176 +41,168 @@ const HowItWorks: React.FC = () => {
     {
       id: "profile",
       number: "01",
-      title: t("Crea il tuo Profilo", "Create your Profile"),
-      subtitle: t("La base della tua evoluzione", "The base of your evolution"),
+      title: t("Crea il tuo profilo", "Create your profile"),
+      subtitle: t("Quattro domande", "Four questions"),
       shortDesc: t(
-        "Inserisci dati biometrici, livello attuale e obiettivi per calibrare il tuo percorso.",
-        "Enter biometric data, current level and goals to calibrate your path."
+        "Obiettivo, livello, attrezzatura e giorni a disposizione.",
+        "Goal, level, equipment and available days."
       ),
       fullDesc: t(
-        "Il primo passo per la maestria del tuo corpo. Analizziamo le tue leve biologiche per adattare il programma alle tue caratteristiche antropometriche.",
-        "The first step to mastering your body. We analyze your biological levers to adapt the program to your anthropometric traits."
+        "Bastano un paio di minuti. Le risposte precompilano il generatore e aiutano Sthenox a darti consigli adatti a te.",
+        "It takes a couple of minutes. Your answers prefill the generator and help Sthenox give advice that fits you."
       ),
       icon: <UserPlus size={32} className="text-red-500" />,
-      color: "from-red-500/20 to-orange-500/20",
-      glowColor: "rgba(239, 68, 68, 0.15)",
-      badge: t("Analisi Biometrica", "Biometric Analysis"),
+      badge: t("Profilo", "Profile"),
       features: [
         {
-          title: t("Analisi Biometrica", "Biometric Analysis"),
+          title: t("Obiettivo", "Goal"),
           desc: t(
-            "Altezza, peso e leve corporee per ottimizzare i momenti di forza.",
-            "Height, weight and body levers to optimize strength moments."
+            "Forza, massa, resistenza, skill, dimagrimento o mobilità.",
+            "Strength, mass, endurance, skills, fat loss or mobility."
           ),
-          icon: <Layout className="text-red-500 shrink-0" size={16} />
+          icon: <Target className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Valutazione Livello", "Level Assessment"),
+          title: t("Livello", "Level"),
           desc: t(
-            "Test d'ingresso dinamico per calibrare perfettamente il punto di partenza.",
-            "Dynamic entry test to perfectly calibrate your starting point."
+            "Parti da quante trazioni e dip fai oggi.",
+            "Start from how many pull-ups and dips you can do today."
           ),
           icon: <ShieldCheck className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Obiettivi Personalizzati", "Custom Goals"),
+          title: t("Attrezzatura e dolori", "Equipment and pains"),
           desc: t(
-            "Forza pura, ipertrofia o skill d'élite come Planche e Front Lever.",
-            "Pure strength, hypertrophy or elite skills like Planche and Front Lever."
+            "Dici cosa hai a disposizione e cosa ti dà fastidio.",
+            "Say what you have available and what bothers you."
           ),
-          icon: <Target className="text-red-500 shrink-0" size={16} />
+          icon: <Layout className="text-red-500 shrink-0" size={16} />
         }
       ]
     },
     {
       id: "protocols",
       number: "02",
-      title: t("Scegli il Protocollo", "Choose the Protocol"),
-      subtitle: t("Programmazione basata sull'evidenza", "Evidence-based programming"),
+      title: t("Scegli il programma", "Choose your program"),
+      subtitle: t("Pronto o su misura", "Ready-made or tailored"),
       shortDesc: t(
-        "Seleziona programmi scientifici basati su multifrequenza e carico progressivo.",
-        "Select scientific programs based on multi-frequency and progressive overload."
+        "Uno dei tre programmi gratuiti, oppure una scheda generata dall'AI.",
+        "One of the three free programs, or an AI-generated plan."
       ),
       fullDesc: t(
-        "I nostri programmi sono algoritmi di allenamento avanzati testati su atleti d'élite per garantire progressioni costanti senza stalli.",
-        "Our programs are advanced training algorithms tested on elite athletes to guarantee constant progression without stalls."
+        "I programmi gratuiti coprono le basi. Se vuoi qualcosa di più vicino alla tua situazione, il generatore scrive una scheda a partire dai tuoi dati.",
+        "The free programs cover the basics. If you want something closer to your situation, the generator writes a plan from your data."
       ),
       icon: <Target size={32} className="text-red-500" />,
-      color: "from-orange-500/20 to-red-500/20",
-      glowColor: "rgba(249, 115, 22, 0.15)",
-      badge: t("Scienza & Metodo", "Science & Method"),
+      badge: t("Programma", "Program"),
       features: [
         {
-          title: t("Mastery Class", "Mastery Class"),
+          title: t("Programmi pronti", "Ready-made programs"),
           desc: t(
-            "Progressioni millimetriche per Front Lever, Planche, OAP e Handstand.",
-            "Millimeter progressions for Front Lever, Planche, OAP and Handstand."
-          ),
-          icon: <Crown className="text-red-500 shrink-0" size={16} />
-        },
-        {
-          title: t("Workout Ibridi", "Hybrid Workouts"),
-          desc: t(
-            "Unisci il potenziamento muscolare alla coordinazione del Calisthenics.",
-            "Combine muscle building with Calisthenics coordination."
+            "Attivazione, core e movimenti fondamentali.",
+            "Activation, core and fundamental movements."
           ),
           icon: <Dumbbell className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Periodizzazione", "Periodization"),
+          title: t("Scheda AI", "AI plan"),
           desc: t(
-            "Gestione automatica di carichi, cicli di forza e deload programmati.",
-            "Automatic management of loads, strength cycles and scheduled deloads."
+            "Generata in pochi secondi su sette stili diversi.",
+            "Generated in seconds across seven different styles."
           ),
           icon: <Zap className="text-red-500 shrink-0" size={16} />
+        },
+        {
+          title: t("Da portare con te", "Take it with you"),
+          desc: t(
+            "La scheda generata si scarica in PDF.",
+            "Your generated plan downloads as a PDF."
+          ),
+          icon: <ArrowRight className="text-red-500 shrink-0" size={16} />
         }
       ]
     },
     {
       id: "ai-coach",
       number: "03",
-      title: t("Allenati con l'AI", "Train with AI"),
-      subtitle: t("Un Coach d'Elite sempre con te", "An Elite Coach always with you"),
+      title: t("Allenati", "Train"),
+      subtitle: t("Con un coach AI per i dubbi", "With an AI coach for questions"),
       shortDesc: t(
-        "Usa la Chat AI Sthenox per correzioni tecniche e risposte istantanee.",
-        "Use the Sthenox AI Chat for technique corrections and instant answers."
+        "Segui le sedute e chiedi a Sthenox quando qualcosa non è chiaro.",
+        "Follow the sessions and ask Sthenox when something isn't clear."
       ),
       fullDesc: t(
-        "Sthenox è un'intelligenza artificiale addestrata su biomeccanica e fisiologia del Calisthenics, pronta a guidare ogni singola serie.",
-        "Sthenox is an artificial intelligence trained on Calisthenics biomechanics and physiology, ready to guide every single set."
+        "Sthenox è un'intelligenza artificiale che risponde per iscritto su tecnica, varianti, volume e mobilità. Non vede come ti muovi e non sostituisce un allenatore o un medico.",
+        "Sthenox is an AI that answers in writing on technique, variations, volume and mobility. It can't see how you move and doesn't replace a trainer or a doctor."
       ),
       icon: <Zap size={32} className="text-red-500" />,
-      color: "from-red-500/20 to-orange-500/20",
-      glowColor: "rgba(239, 68, 68, 0.15)",
-      badge: t("AI Sthenox Powered", "AI Sthenox Powered"),
+      badge: t("Sthenox AI", "Sthenox AI"),
       features: [
         {
-          title: t("Correzione Tecnica", "Technique Correction"),
+          title: t("Tecnica", "Technique"),
           desc: t(
-            "Feedback immediati su postura, impugnatura e traiettoria di movimento.",
-            "Instant feedback on posture, grip and movement trajectory."
+            "Come si esegue un esercizio e quali errori evitare.",
+            "How to perform an exercise and which mistakes to avoid."
           ),
           icon: <Sparkles className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Auto-regolazione", "Auto-regulation"),
+          title: t("Volume", "Volume"),
           desc: t(
-            "Analisi dello sforzo percepito e adattamento del volume in tempo reale.",
-            "Perceived effort analysis and real-time volume adjustment."
+            "Serie, ripetizioni e recuperi in base al livello che dichiari.",
+            "Sets, reps and rest based on the level you state."
           ),
           icon: <Flame className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Supporto Nutrizionale", "Nutrition Support"),
+          title: t("Alternative", "Alternatives"),
           desc: t(
-            "Consigli macro e micro specifici per accelerare il recupero neurale.",
-            "Specific macro and micro advice to speed up neural recovery."
+            "Una variante quando manca l'attrezzo o l'esercizio è troppo duro.",
+            "A variation when you lack equipment or the exercise is too hard."
           ),
           icon: <CheckCircle2 className="text-red-500 shrink-0" size={16} />
         }
       ]
     },
     {
-      id: "mastery",
+      id: "progress",
       number: "04",
-      title: t("Domina le Skill", "Master the Skills"),
-      subtitle: t("Oltre i limiti umani", "Beyond human limits"),
+      title: t("Vai avanti", "Move forward"),
+      subtitle: t("Un passo alla volta", "One step at a time"),
       shortDesc: t(
-        "Traccia i tuoi progressi millimetrici e sblocca le skill più avanzate.",
-        "Track your millimeter progress and unlock the most advanced skills."
+        "Segna le lezioni fatte e passa alla variante successiva quando sei pronto.",
+        "Tick off lessons and move to the next variation when you're ready."
       ),
       fullDesc: t(
-        "Sbloccare una skill richiede metodo e costanza. Ti forniamo gli strumenti analitici per trasformare la forza bruta in maestria tecnica.",
-        "Unlocking a skill takes method and consistency. We give you the analytical tools to turn brute strength into technical mastery."
+        "Ogni programma ha un percorso di lezioni da completare. I segni restano salvati sul dispositivo che stai usando.",
+        "Every program has a path of lessons to complete. Your ticks are saved on the device you're using."
       ),
       icon: <Trophy size={32} className="text-red-500" />,
-      color: "from-orange-500/20 to-red-500/20",
-      glowColor: "rgba(249, 115, 22, 0.15)",
-      badge: t("Mastery & Growth", "Mastery & Growth"),
+      badge: t("Progressi", "Progress"),
       features: [
         {
-          title: t("Tracking Avanzato", "Advanced Tracking"),
+          title: t("Lezioni completate", "Completed lessons"),
           desc: t(
-            "Grafici di tenuta, carichi e massimali per ogni singolo esercizio.",
-            "Hold, load and max charts for every single exercise."
+            "Vedi a che punto sei del percorso.",
+            "See how far along the path you are."
           ),
-          icon: <BarChart3 className="text-red-500 shrink-0" size={16} />
+          icon: <CheckCircle2 className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Certificazioni Virtuali", "Virtual Certifications"),
+          title: t("Varianti più dure", "Harder variations"),
           desc: t(
-            "Sblocca traguardi e badge man mano che superi i tuoi record.",
-            "Unlock milestones and badges as you beat your records."
+            "Ogni esercizio indica il passo successivo.",
+            "Every exercise shows the next step."
           ),
-          icon: <Trophy className="text-red-500 shrink-0" size={16} />
+          icon: <Dumbbell className="text-red-500 shrink-0" size={16} />
         },
         {
-          title: t("Community Elite", "Elite Community"),
+          title: t("Il tuo parere", "Your feedback"),
           desc: t(
-            "Confrontati e cresci insieme agli altri atleti della Mastery Academy.",
-            "Compare and grow with the other athletes of the Mastery Academy."
+            "Siamo in beta: dicci cosa manca dalla pagina Contattaci.",
+            "We're in beta: tell us what's missing from the Contact page."
           ),
-          icon: <Users className="text-red-500 shrink-0" size={16} />
+          icon: <Sparkles className="text-red-500 shrink-0" size={16} />
         }
       ]
     }
@@ -340,7 +327,7 @@ const HowItWorks: React.FC = () => {
                 </ul>
 
                 <p className="pt-4 mt-auto border-t border-zinc-200 dark:border-white/10 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                  <CheckCircle2 size={13} className="text-red-600" /> {t("Incluso nel protocollo", "Included in the protocol")}
+                  <CheckCircle2 size={13} className="text-red-600" /> {t("Incluso nella beta", "Included in the beta")}
                 </p>
               </motion.div>
             </AnimatePresence>

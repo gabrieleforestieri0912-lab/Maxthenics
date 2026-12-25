@@ -22,6 +22,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import SEO from "../components/SEO";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { PAYMENTS_ENABLED } from "../config/beta";
 import { isOnboarded } from "../lib/onboarding";
 import { safeJsonParse } from "../lib/safeJson";
 import type { SavedProgram } from "@/types/program";
@@ -84,9 +85,9 @@ const Dashboard: React.FC = () => {
   const shown = programs?.slice(0, 3) ?? [];
 
   const stats = [
-    { label: t("Programmi acquistati", "Purchased programs"), value: user.purchases?.length ?? 0, icon: ShoppingBag },
+    { label: t("Programmi sbloccati", "Unlocked programs"), value: user.purchases?.length ?? 0, icon: ShoppingBag },
     { label: t("Programmi AI", "AI programs"), value: programs?.length ?? "–", icon: Sparkles },
-    { label: t("Piano", "Plan"), value: tier.label, icon: TierIcon },
+    { label: t("Piano", "Plan"), value: PAYMENTS_ENABLED ? tier.label : "Beta", icon: TierIcon },
   ];
 
   return (
@@ -204,7 +205,9 @@ const Dashboard: React.FC = () => {
               <ul className="space-y-1">
                 {[
                   { label: t("Preferenze di allenamento", "Training preferences"), icon: SlidersHorizontal, path: "/welcome?next=/dashboard" },
-                  { label: t("Cronologia acquisti", "Purchase history"), icon: History, path: "/purchase-history" },
+                  ...(PAYMENTS_ENABLED
+                    ? [{ label: t("Cronologia acquisti", "Purchase history"), icon: History, path: "/purchase-history" }]
+                    : []),
                 ].map((item) => (
                   <li key={item.path}>
                     <Link to={item.path} className="flex items-center justify-between p-3 rounded-lg hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-smooth group">

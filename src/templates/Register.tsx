@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getSupabaseBrowser } from "../lib/supabase-browser";
@@ -94,8 +94,8 @@ const Register: React.FC = () => {
     <AuthShell
       seoTitle={t("Registrazione", "Sign up")}
       seoDescription={t(
-        "Crea il tuo account Maxthenics e inizia il tuo percorso nel calisthenics con programmi personalizzati e coaching 1:1.",
-        "Create your Maxthenics account and start your calisthenics journey with personalized programs and 1:1 coaching."
+        "Crea il tuo account Maxthenics e inizia il tuo percorso nel calisthenics con programmi gratuiti e una scheda su misura.",
+        "Create your Maxthenics account and start your calisthenics journey with free programs and a tailored plan."
       )}
       seoKeywords={t(
         "registrazione calisthenics, account fitness, iscrizione programma allenamento",
@@ -103,8 +103,8 @@ const Register: React.FC = () => {
       )}
       titleLead={t("Unisciti a", "Join")}
       description={t(
-        "Crea il tuo account e inizia la tua trasformazione oggi.",
-        "Create your account and start your transformation today."
+        "Crea il tuo account e inizia ad allenarti. È gratis.",
+        "Create your account and start training. It's free."
       )}
       footerLead={t("Hai già un account?", "Already have an account?")}
       footerActionLabel={t("Accedi", "Sign in")}
@@ -163,6 +163,21 @@ const Register: React.FC = () => {
           />
         </Field>
 
+        <label className="flex items-start gap-2.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <input type="checkbox" required className="mt-0.5 accent-red-600" />
+          <span>
+            {t("Ho letto l'", "I have read the ")}
+            <Link to="/privacy" className="text-red-500 font-bold hover:text-red-400 transition-smooth">
+              {t("informativa sulla privacy", "privacy policy")}
+            </Link>
+            {t(" e accetto i ", " and accept the ")}
+            <Link to="/terms" className="text-red-500 font-bold hover:text-red-400 transition-smooth">
+              {t("termini di servizio", "terms of service")}
+            </Link>
+            .
+          </span>
+        </label>
+
         <button type="submit" className="btn-primary w-full py-3">
           {t("Crea Account", "Create Account")}
         </button>
@@ -175,6 +190,9 @@ const Register: React.FC = () => {
         onClick={handleGoogleRegister}
         label={t("Registrati con Google", "Sign up with Google")}
       />
+      <p className="mt-3 text-center text-xs text-zinc-500">
+        {t("Con Google accetti gli stessi termini e la stessa informativa.", "With Google you accept the same terms and policy.")}
+      </p>
     </AuthShell>
   );
 };
