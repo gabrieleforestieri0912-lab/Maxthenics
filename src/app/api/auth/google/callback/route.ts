@@ -84,18 +84,13 @@ export async function GET(request: NextRequest) {
       user = await User.create({
         name: userData.name || 'User',
         email: userData.email,
-        password: `google_${userData.id}_${Date.now()}`, // Random password never used
         avatar: userData.picture,
         provider: 'google',
         googleId: userData.id,
       });
     } else {
       // Update existing user with Google data if needed
-      await User.findByIdAndUpdate(user._id, {
-        googleId: userData.id,
-        avatar: userData.picture,
-        provider: 'google',
-      });
+      await User.linkGoogle(user, userData.id, userData.picture);
     }
 
     // Create signed JWT token

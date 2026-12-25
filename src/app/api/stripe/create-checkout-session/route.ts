@@ -5,97 +5,59 @@ import User from '@/models/User';
 import { getEnv } from '@/lib/env';
 import { getStripe } from '@/lib/clients';
 import { getUserId } from '@/lib/auth';
-import { getProgramByIdList } from '@/data/programs';
+import { PAYMENTS_ENABLED } from '@/config/beta';
+import { getProgramByIdList, type ProgramDataItem } from '@/data/programs';
 
 const CLIENT_URL = getEnv().CLIENT_URL;
 
 export async function POST(request: Request) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ message: 'I pagamenti non sono ancora attivi' }, { status: 503 });
+  }
   // Mai fidarsi di un userId dal body: lega cliente Stripe e acquisti all'account
   const userId = getUserId(request);
+  if (!userId) {
+    return NextResponse.json({ message: 'Accedi per acquistare' }, { status: 401 });
+  }
   try {
     await dbConnect();
 
-    const { cartItems, tier } = await request.json() as {
-      cartItems?: Array<{ id?: string; title?: string; price?: number; image?: string; quantity?: number; level?: string; description?: string }>;
-      tier?: string;
-    };
+    const { cartItems } = await request.json() as { cartItems?: Array<{ id?: string }> };
 
-    if (!cartItems || cartItems.length === 0) {
-      return NextResponse.json(
-        { message: 'Carrello vuoto' },
-        { status: 400 }
-      );
+    // Dal client arriva solo l'id: titolo e prezzo vengono dal catalogo
+    const programs = [...new Set((cartItems ?? []).map((item) => String(item?.id)))].map((id) => getProgramByIdList(id));
+    if (programs.length === 0 || !programs.every((p): p is ProgramDataItem => !!p && p.price > 0)) {
+      return NextResponse.json({ message: 'Carrello non valido' }, { status: 400 });
     }
 
-    // Validate cart items shape
-    for (const item of cartItems) {
-      if (
-        !item ||
-        typeof item.id !== 'string' ||
-        item.id.trim() === '' ||
-        typeof item.title !== 'string' ||
-        item.title.trim() === '' ||
-        typeof item.price !== 'number' ||
-        !Number.isFinite(item.price) ||
-        item.price <= 0
-      ) {
-        return NextResponse.json(
-          { message: 'Articolo carrello non valido' },
-          { status: 400 }
-        );
-      }
-      // Never trust client prices for catalog programs: verify against the catalog.
-      const catalogProgram = getProgramByIdList(item.id);
-      if (catalogProgram && catalogProgram.price !== item.price) {
-        return NextResponse.json(
-          { message: 'Prezzo articolo non valido' },
-          { status: 400 }
-        );
-      }
-    }
-
-    const lineItems = cartItems.map((item) => {
-      let imageUrl: string | null = null;
-      if (item.image) {
-        if (item.image.startsWith('http')) {
-          imageUrl = item.image;
-        } else {
-          const imagePath = item.image.startsWith('/') ? item.image : `/${item.image}`;
-          imageUrl = `${CLIENT_URL}${imagePath}`;
-        }
-      }
-
-      return {
-        price_data: {
-          currency: 'eur',
-          product_data: {
-            name: item.title || 'Programma',
-            description: item.level || item.description || 'Maxthenics Program',
-            images: imageUrl ? [imageUrl] : [],
-          },
-          unit_amount: Math.round((item.price || 0) * 100), // Convert to cents
+    const lineItems = programs.map((program) => ({
+      price_data: {
+        currency: 'eur',
+        product_data: {
+          name: program.title,
+          description: program.level,
+          images: [new URL(program.image, CLIENT_URL).toString()],
         },
-        quantity: Math.max(1, Math.floor(item.quantity || 1)),
-      };
-    });
+        unit_amount: Math.round(program.price * 100),
+      },
+      quantity: 1,
+    }));
 
     let customerId: string | null = null;
-    if (userId) {
-      const user = await User.findById(userId);
-      if (user?.stripeCustomerId) {
-        customerId = user.stripeCustomerId;
-      } else if (user?.email) {
-        try {
-          const customer = await getStripe().customers.create({
-            email: user.email,
-            metadata: { userId: user._id.toString() },
-          });
-          customerId = customer.id;
-          await User.findByIdAndUpdate(userId, { stripeCustomerId: customer.id });
-        } catch (customerError) {
-          console.error('Stripe customer creation error:', customerError instanceof Error ? customerError.message : 'Unknown error');
-          // Continue without customer ID
-        }
+    const user = await User.findById(userId);
+    if (user?.stripeCustomerId) {
+      customerId = user.stripeCustomerId;
+    } else if (user?.email) {
+      try {
+        const customer = await getStripe().customers.create({
+          email: user.email,
+          metadata: { userId },
+        });
+        customerId = customer.id;
+        await User.findByIdAndUpdate(userId, { stripeCustomerId: customer.id });
+      } catch (customerError) {
+        console.error('Stripe customer creation error:', customerError instanceof Error ? customerError.message : 'Unknown error');
+        // Continue without customer ID
       }
     }
 
@@ -115,9 +77,8 @@ export async function POST(request: Request) {
       success_url: successUrl,
       cancel_url: cancelUrl,
       metadata: {
-        userId: userId || 'guest',
-        tier: tier || 'free',
-        items: JSON.stringify(cartItems.map(i => ({ id: i.id, title: i.title }))),
+        userId,
+        items: JSON.stringify(programs.map((p) => ({ id: String(p.id) }))),
       },
     };
 

@@ -9,12 +9,7 @@ export async function GET(request: NextRequest) {
     await dbConnect();
 
     const userId = getUserId(request);
-    let guestId = getGuestId(request);
-
-    // URL param overrides cookie for guest sessions
-    const { searchParams } = new URL(request.url);
-    const urlGuestId = searchParams.get('guestId');
-    if (urlGuestId) guestId = urlGuestId;
+    const guestId = getGuestId(request);
 
     if (!userId && !guestId) {
       return NextResponse.json([]);

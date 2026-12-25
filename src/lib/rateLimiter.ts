@@ -3,6 +3,8 @@
  * For production, consider using Redis or a distributed rate limiting solution
  */
 
+import { getUserId } from './auth';
+
 interface RateLimitStore {
   [key: string]: number[]; // Array of timestamps
 }
@@ -15,8 +17,9 @@ const CLEANUP_INTERVAL = 60 * 1000; // Cleanup every minute
  */
 export const RATE_LIMIT_CONFIG = {
   // Authentication endpoints - strict limits
-  'auth/login': { maxRequests: 5, windowMs: 15 * 60 * 1000 }, // 5 attempts per 15 min
-  'auth/register': { maxRequests: 3, windowMs: 60 * 60 * 1000 }, // 3 per hour
+  'auth/login': { maxRequests: 10, windowMs: 15 * 60 * 1000 }, // 10 attempts per 15 min
+  'auth/register': { maxRequests: 10, windowMs: 60 * 60 * 1000 }, // 10 per hour
+  'auth/reset': { maxRequests: 5, windowMs: 60 * 60 * 1000 }, // 5 per hour
   'auth/google': { maxRequests: 10, windowMs: 60 * 60 * 1000 }, // 10 per hour
 
   // AI endpoint - expensive operation
@@ -24,9 +27,9 @@ export const RATE_LIMIT_CONFIG = {
 
   // Chat endpoint - moderate limits
   'chat': { maxRequests: 30, windowMs: 60 * 1000 }, // 30 per minute
+  'chat/guest': { maxRequests: 20, windowMs: 60 * 60 * 1000 }, // 20 per hour
 
-  // Stripe webhook - should come from Stripe only, very strict
-  'stripe/webhook': { maxRequests: 5, windowMs: 60 * 1000 }, // 5 per minute
+  contact: { maxRequests: 5, windowMs: 60 * 60 * 1000 }, // 5 per hour
 
   // Default for other endpoints
   default: { maxRequests: 60, windowMs: 60 * 1000 }, // 60 per minute
@@ -36,12 +39,9 @@ export const RATE_LIMIT_CONFIG = {
  * Get client identifier from request
  */
 export function getClientId(request: Request): string {
-  // Try to get from auth token cookie first (for logged-in users)
-  const cookieHeader = request.headers.get('cookie') || '';
-  const tokenMatch = cookieHeader.match(/token=([^;]+)/);
-  if (tokenMatch) {
-    return `token_${tokenMatch[1].slice(-20)}`;
-  }
+  // Only a verified session counts: a made-up cookie must not open a new bucket
+  const userId = getUserId(request);
+  if (userId) return `user_${userId}`;
 
   // Fallback to IP address (use X-Forwarded-For if behind proxy)
   const forwardedFor = request.headers.get('x-forwarded-for');
@@ -96,24 +96,23 @@ export function isRateLimited(key: string, configKey: string): { allowed: boolea
  * Create rate limit headers response
  */
 export function getRateLimitHeaders(key: string, configKey: string): Record<string, string> {
-  const result = isRateLimited(key, configKey);
   const config = RATE_LIMIT_CONFIG[configKey as keyof typeof RATE_LIMIT_CONFIG] || RATE_LIMIT_CONFIG.default;
+  const now = Date.now();
+  const hits = (store[key] ?? []).filter((timestamp) => timestamp > now - config.windowMs);
 
   return {
     'X-RateLimit-Limit': config.maxRequests.toString(),
-    'X-RateLimit-Remaining': result.remaining.toString(),
-    'X-RateLimit-Reset': new Date(result.resetTime).toISOString(),
+    'X-RateLimit-Remaining': Math.max(0, config.maxRequests - hits.length).toString(),
+    'X-RateLimit-Reset': new Date((hits[0] ?? now) + config.windowMs).toISOString(),
   };
 }
 
-// Cleanup old entries periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const key of Object.keys(store)) {
-    const windowMs = RATE_LIMIT_CONFIG[key as keyof typeof RATE_LIMIT_CONFIG]?.windowMs
-      || RATE_LIMIT_CONFIG.default.windowMs;
+// Cleanup old entries periodically. Store keys do not carry their route, so keep the longest window.
+const MAX_WINDOW_MS = Math.max(...Object.values(RATE_LIMIT_CONFIG).map((c) => c.windowMs));
 
-    const windowStart = now - windowMs;
+setInterval(() => {
+  const windowStart = Date.now() - MAX_WINDOW_MS;
+  for (const key of Object.keys(store)) {
     store[key] = store[key].filter(timestamp => timestamp > windowStart);
 
     // Clean up empty arrays to prevent memory leaks

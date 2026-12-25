@@ -13,19 +13,22 @@ export async function sendEmail({
   to,
   subject,
   html,
-  from = 'Maxthenics <noreply@maxthenics.com>',
+  from = process.env.EMAIL_FROM || 'Maxthenics <noreply@maxthenics.com>',
 }: {
   to: string | string[];
   subject: string;
   html: string;
   from?: string;
 }) {
-  return getResend().emails.send({
+  // Resend non lancia eccezioni: gli errori arrivano nel campo `error`
+  const { data, error } = await getResend().emails.send({
     from,
     to: Array.isArray(to) ? to : [to],
     subject,
     html,
   });
+  if (error) throw new Error(`Resend: ${error.message}`);
+  return data;
 }
 
 export default getResend;

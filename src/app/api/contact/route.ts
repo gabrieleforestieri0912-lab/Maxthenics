@@ -1,8 +1,17 @@
 import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/resend';
+import { escHtml } from '@/lib/exportProgram';
+import { getClientId, isRateLimited } from '@/lib/rateLimiter';
 
 export async function POST(request: Request) {
   try {
+    if (!isRateLimited(`contact_${getClientId(request)}`, 'contact').allowed) {
+      return NextResponse.json(
+        { error: 'Troppi messaggi. Riprova più tardi.' },
+        { status: 429 }
+      );
+    }
+
     const { name, email, subject, message } = await request.json();
 
     if (!message || !String(message).trim()) {
@@ -12,10 +21,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const nomePulito = name ? String(name).trim() : '';
-    const emailPulita = email ? String(email).trim().toLowerCase() : '';
-    const subjectPulito = subject ? String(subject).trim() : 'Feedback';
-    const messaggioPulito = String(message).trim();
+    const nomePulito = name ? String(name).trim().slice(0, 100) : '';
+    const emailPulita = email ? String(email).trim().toLowerCase().slice(0, 200) : '';
+    const subjectPulito = subject ? String(subject).trim().slice(0, 150) : 'Feedback';
+    const messaggioPulito = String(message).trim().slice(0, 5000);
 
     if (emailPulita) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,19 +42,18 @@ export async function POST(request: Request) {
         subject: `${subjectPulito}${nomePulito ? ` da ${nomePulito}` : ''}`,
         html: `
           <h2>Nuovo messaggio da Maxthenics</h2>
-          <p><strong>Nome:</strong> ${nomePulito || 'Anonimo'}</p>
-          <p><strong>Email:</strong> ${emailPulita || 'non fornita'}</p>
-          <p><strong>Oggetto:</strong> ${subjectPulito}</p>
+          <p><strong>Nome:</strong> ${escHtml(nomePulito) || 'Anonimo'}</p>
+          <p><strong>Email:</strong> ${escHtml(emailPulita) || 'non fornita'}</p>
+          <p><strong>Oggetto:</strong> ${escHtml(subjectPulito)}</p>
           <p><strong>Messaggio:</strong></p>
-          <p>${messaggioPulito}</p>
+          <p style="white-space:pre-wrap">${escHtml(messaggioPulito)}</p>
         `,
-        from: 'Maxthenics <noreply@maxthenics.com>',
       });
     } catch (emailError) {
       console.error('Email send error:', emailError);
       return NextResponse.json(
-        { error: 'Errore invio email.' },
-        { status: 500 }
+        { error: 'Invio non riuscito. Riprova più tardi.' },
+        { status: 502 }
       );
     }
 

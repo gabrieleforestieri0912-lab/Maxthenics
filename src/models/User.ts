@@ -114,11 +114,22 @@ async function findByIdAndUpdate(id: string, data: Record<string, unknown>): Pro
   if (error) throw new Error(`Failed to update user: ${error.message}`)
 }
 
+/** Collega Google a un account esistente. La password scelta prima non prova di chi è l'email: va azzerata. */
+async function linkGoogle(user: IUser, googleId: string, avatar?: string | null): Promise<void> {
+  await findByIdAndUpdate(user.id, {
+    googleId,
+    avatar,
+    provider: 'google',
+    ...(user.googleId ? {} : { password: null }),
+  })
+}
+
 const User = {
   findById,
   findOne,
   create,
   findByIdAndUpdate,
+  linkGoogle,
 }
 
 export default User

@@ -4,7 +4,7 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { getEnv } from '@/lib/env';
 import type { NextRequest } from 'next/server';
-import { programData, getAllProgramsList } from '@/data/programs';
+import { programData, getAllProgramsList, getProgramByIdList } from '@/data/programs';
 const JWT_SECRET = getEnv().JWT_SECRET;
 
 function getUserIdFromToken(request: NextRequest): string | null {
@@ -100,16 +100,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'ID Programma mancante' }, { status: 400 });
     }
 
+    // Da qui si sbloccano solo i programmi gratuiti: quelli a pagamento passano dal webhook Stripe
+    const program = getProgramByIdList(programId);
+    if (!program || program.price !== 0 || String(program.id) !== String(programId)) {
+      return NextResponse.json({ error: 'Programma non disponibile' }, { status: 403 });
+    }
+
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json({ error: 'Utente non trovato' }, { status: 404 });
     }
 
-    if (user.purchases.includes(programId)) {
+    if (user.purchases.includes(String(program.id))) {
       return NextResponse.json({ message: 'Programma già sbloccato' });
     }
 
-    const purchases = [...(user.purchases || []), programId];
+    const purchases = [...(user.purchases || []), String(program.id)];
     await User.findByIdAndUpdate(userId, { purchases });
 
     return NextResponse.json({ success: true, message: 'Programma sbloccato con successo' });

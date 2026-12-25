@@ -53,11 +53,18 @@ const GenerateProgramSchema = z.object({
     goals: z.string().max(1000).optional(),
     injuries: z.string().max(1000).optional(),
   }),
-  userId: z.string().optional(),
 });
 
 export async function POST(request: Request) {
   try {
+    const userId = getUserId(request);
+    if (!userId) {
+      return NextResponse.json(
+        { message: 'Accedi per generare un programma' },
+        { status: 401 }
+      );
+    }
+
     const clientId = getClientId(request);
     const rateLimitKey = `aiprogram_${clientId}`;
     const rateLimit = isRateLimited(rateLimitKey, 'ai/generate-program');
@@ -90,7 +97,6 @@ export async function POST(request: Request) {
     }
 
     const { preferences } = validation.data;
-    const userId = getUserId(request);
 
     const trainingTypeGuide = preferences?.trainingType
       ? TRAINING_TYPE_GUIDES[preferences.trainingType] || ''
@@ -190,10 +196,11 @@ Genera almeno 4-6 esercizi per giorno con dettagli precisi su serie, ripetizioni
       }
 
       const program = await Program.create({
-        ...programData,
-        userId: userId || undefined,
-        price: programData.level === 'Advanced' ? 49.99 : programData.level === 'Intermediate' ? 29.99 : 19.99,
-        createdAt: new Date(),
+        title: programData.title,
+        description: programData.description,
+        level: programData.level || preferences.level || 'Intermediate',
+        exercises: programData.exercises,
+        userId,
       });
 
       const apiResponse = NextResponse.json(program);

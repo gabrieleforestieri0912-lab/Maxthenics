@@ -5,7 +5,7 @@ import dbConnect from '@/lib/db';
 import Chat from '@/models/Chat';
 import User from '@/models/User';
 import Program from '@/models/Program';
-import { getUserId } from '@/lib/auth';
+import { getGuestId, getUserId } from '@/lib/auth';
 import { getEnv } from '@/lib/env';
 import { getOpenAI } from '@/lib/clients';
 import {
@@ -107,7 +107,7 @@ async function saveOrCreateChat(
 
   const savedChat = await Chat.create({
     userId: userId && userId.match(UUID_REGEX) ? userId : null,
-    guestId: !userId ? guestId || `guest_${Date.now()}` : null,
+    guestId: !userId ? guestId : null,
     title,
     messages: finalMessages,
   });
@@ -162,8 +162,11 @@ async function checkGuestMessageLimit(
   if (!guestId) return true;
 
   await dbConnect();
-  const chatCount = (await Chat.find({ guestId })).length;
-  return chatCount < GUEST_MESSAGE_LIMIT;
+  // Il messaggio di benvenuto automatico non conta
+  const sent = (await Chat.find({ guestId }))
+    .flatMap((c) => c.messages)
+    .filter((m) => m.role === 'user' && !m.content.startsWith('[SYSTEM_COMMAND')).length;
+  return sent < GUEST_MESSAGE_LIMIT;
 }
 
 function rateLimitedResponse(rateLimitKey: string, message: string, status: number) {
@@ -172,6 +175,16 @@ function rateLimitedResponse(rateLimitKey: string, message: string, status: numb
     response.headers.set(key, value);
   });
   return response;
+}
+
+function setGuestCookie(response: NextResponse, guestId: string) {
+  response.cookies.set('chat_session', guestId, {
+    httpOnly: true,
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
 }
 
 function withTimeout(): { signal: AbortSignal; cancel: () => void } {
@@ -185,9 +198,10 @@ function withTimeout(): { signal: AbortSignal; cancel: () => void } {
 
 export async function POST(request: NextRequest) {
   try {
+    const userId = getUserId(request);
     const clientId = getClientId(request);
     const rateLimitKey = `chat_${clientId}`;
-    const rateLimit = isRateLimited(rateLimitKey, 'chat');
+    const rateLimit = isRateLimited(rateLimitKey, userId ? 'chat' : 'chat/guest');
 
     if (!rateLimit.allowed) {
       return rateLimitedResponse(
@@ -200,7 +214,6 @@ export async function POST(request: NextRequest) {
     let body: {
       messages?: unknown;
       chatId?: string;
-      guestId?: string;
       stream?: boolean;
       profile?: SthenoxProfile;
     };
@@ -221,8 +234,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const userId = getUserId(request);
-    const guestId = body.guestId || (!userId ? `guest_${Date.now()}` : null);
+    // L'id ospite nasce sul server e viaggia solo nel cookie httpOnly
+    const guestId = userId ? null : getGuestId(request) || crypto.randomUUID();
 
     // Server-side guest message limit
     if (!userId) {
@@ -267,6 +280,8 @@ export async function POST(request: NextRequest) {
         response.headers.set(key, value);
       });
 
+      if (guestId) setGuestCookie(response, guestId);
+
       const { signal, cancel } = withTimeout();
 
       (async () => {
@@ -296,7 +311,6 @@ export async function POST(request: NextRequest) {
               token: '',
               done: true,
               chatId: savedChat._id.toString(),
-              guestId: savedChat.guestId || guestId,
             });
           }
         } catch (error) {
@@ -358,20 +372,11 @@ export async function POST(request: NextRequest) {
     const responseData = {
       message: { role: 'assistant', content: aiContent },
       chatId: savedChat._id.toString(),
-      guestId: savedChat.guestId || guestId,
     };
 
     const jsonResponse = NextResponse.json(responseData);
 
-    if (!userId && savedChat.guestId) {
-      jsonResponse.cookies.set('chat_session', savedChat.guestId, {
-        httpOnly: false,
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30,
-        sameSite: 'lax' as const,
-        secure: process.env.NODE_ENV === 'production',
-      });
-    }
+    if (guestId) setGuestCookie(jsonResponse, guestId);
 
     jsonResponse.headers.set('X-Frame-Options', 'DENY');
     jsonResponse.headers.set('X-Content-Type-Options', 'nosniff');

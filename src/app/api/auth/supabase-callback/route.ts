@@ -56,18 +56,13 @@ export async function POST(request: NextRequest) {
       user = await User.create({
         name,
         email,
-        password: `google_${googleSub}_${Date.now()}`,
         avatar,
         provider: 'google',
         googleId: googleSub,
       });
     } else {
       // Update existing user with Google data
-      await User.findByIdAndUpdate(user._id, {
-        googleId: googleSub,
-        avatar,
-        provider: 'google',
-      });
+      await User.linkGoogle(user, googleSub, avatar);
     }
 
     // Create JWT token

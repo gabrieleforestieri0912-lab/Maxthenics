@@ -22,7 +22,7 @@ export function getUserId(request: NextRequest | Request): string | null {
 
   // Fallback to token cookie
   const cookieHeader = request.headers.get('cookie') || '';
-  const tokenMatch = cookieHeader.match(/token=([^;]+)/);
+  const tokenMatch = cookieHeader.match(/(?:^|;\s*)token=([^;]+)/);
   if (tokenMatch) {
     try {
       const decoded = jwt.verify(tokenMatch[1], getEnv().JWT_SECRET) as { userId?: string };
@@ -39,18 +39,8 @@ export function getUserId(request: NextRequest | Request): string | null {
 
 export function getGuestId(request: NextRequest | Request): string | null {
   const cookieHeader = request.headers.get('cookie') || '';
-  const match = cookieHeader.match(/chat_session=([^;]+)/);
-  if (match) return match[1];
-
-  // Try URL param for history endpoint
-  if (request instanceof Request) {
-    try {
-      const url = new URL(request.url);
-      return url.searchParams.get('guestId');
-    } catch { /* ... */ }
-  }
-
-  return null;
+  const match = cookieHeader.match(/(?:^|;\s*)chat_session=([^;]+)/);
+  return match ? match[1] : null;
 }
 
 export function getUserIdOrGuestId(request: NextRequest | Request): { userId: string | null; guestId: string | null } {

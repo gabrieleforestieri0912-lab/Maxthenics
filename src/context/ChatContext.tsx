@@ -53,7 +53,6 @@ interface ChatContextType {
   setIsChatOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setMessages: React.Dispatch<React.SetStateAction<IMessage[]>>;
   setActiveChatId: React.Dispatch<React.SetStateAction<string | null>>;
-  guestId: string | null;
   lastError: string | null;
   lastFailedInput: string | null;
   isOffline: boolean;
@@ -78,7 +77,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [history, setHistory] = useState<ChatHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [guestId, setGuestId] = useState<string | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastFailedInput, setLastFailedInput] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(
@@ -90,32 +88,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const messagesRef = useRef<IMessage[]>([]);
   const isLoadingRef = useRef(false);
   const activeChatIdRef = useRef<string | null>(null);
-  const guestIdRef = useRef<string | null>(null);
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { isLoadingRef.current = isLoading; }, [isLoading]);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
-  useEffect(() => { guestIdRef.current = guestId; }, [guestId]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedGuestId = localStorage.getItem("chat_guest_id");
-      if (storedGuestId) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setGuestId(storedGuestId);
-      } else {
-        const cookies = document.cookie.split("; ");
-        const sessionCookie = cookies.find((c) => c.startsWith("chat_session="));
-        if (sessionCookie) {
-          const cookieValue = sessionCookie.split("=")[1];
-          if (cookieValue) {
-            localStorage.setItem("chat_guest_id", cookieValue);
-            setGuestId(cookieValue);
-          }
-        }
-      }
-    }
-  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -190,10 +166,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const refreshHistory = useCallback(async () => {
     try {
       const token = localStorage.getItem("token");
-      const url = new URL("/api/chat/history", window.location.origin);
-      if (guestId) url.searchParams.append("guestId", guestId);
-
-      const response = await fetch(url.toString(), {
+      const response = await fetch("/api/chat/history", {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
@@ -206,12 +179,12 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error("Failed to refresh chat history:", error);
     }
-  }, [guestId]);
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshHistory();
-  }, [refreshHistory]);
+  }, [refreshHistory, user?.email]);
 
   const loadChat = useCallback(async (chatId: string) => {
     setIsLoading(true);
@@ -249,7 +222,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const sendMessage = useCallback(async (content: string, isInitial: boolean = false): Promise<boolean> => {
     const currentMessages = messagesRef.current;
     const currentActiveChatId = activeChatIdRef.current;
-    const currentGuestId = guestIdRef.current;
 
     if ((!content.trim() && !isInitial) || isLoadingRef.current) return false;
 
@@ -294,7 +266,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             ? [{ role: 'user', content: "[SYSTEM_COMMAND: Genera un messaggio di benvenuto breve, tecnico e motivante per l'utente, presentandoti come Sthenox]" }]
             : updatedMessages,
           chatId: currentActiveChatId,
-          guestId: currentGuestId,
           profile: profileRef.current,
           stream: true,
         }),
@@ -365,10 +336,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
               if (data.done) {
                 savedChatId = data.chatId;
 
-                if (data.guestId && !user) {
-                  localStorage.setItem("chat_guest_id", data.guestId);
-                  setGuestId(data.guestId);
-                }
 
                 setMessages((prev) =>
                   prev.map((m) =>
@@ -401,10 +368,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setMessages((prev) => [...prev, aiMsg]);
         setActiveChatId(data.chatId);
 
-        if (!user && data.guestId) {
-          localStorage.setItem("chat_guest_id", data.guestId);
-          setGuestId(data.guestId);
-        }
 
         refreshHistory();
       }
@@ -441,12 +404,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
       abortControllerRef.current = null;
     }
     return true;
-  }, [user, refreshHistory]);
+  }, [refreshHistory]);
 
   const editMessage = useCallback(async (index: number, newContent: string) => {
     const currentMessages = messagesRef.current;
     const currentActiveChatId = activeChatIdRef.current;
-    const currentGuestId = guestIdRef.current;
 
     const msgsToKeep = currentMessages.slice(0, index + 1).map((m, i) =>
       i === index ? { ...m, content: newContent, isNew: false } : m
@@ -470,7 +432,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         body: JSON.stringify({
           messages: msgsToKeep.map(({ id: _id, isNew: _isNew, isStreaming: _isStreaming, createdAt: _createdAt, ..._rest }) => _rest),
           chatId: currentActiveChatId,
-          guestId: currentGuestId,
           profile: profileRef.current,
           stream: true,
         }),
@@ -558,7 +519,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const regenerate = useCallback(async () => {
     const currentMessages = messagesRef.current;
     const currentActiveChatId = activeChatIdRef.current;
-    const currentGuestId = guestIdRef.current;
 
     let lastUserIdx = -1;
     for (let i = currentMessages.length - 1; i >= 0; i--) {
@@ -590,7 +550,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         body: JSON.stringify({
           messages: msgsToKeep.map(({ id: _id, isNew: _isNew, isStreaming: _isStreaming, createdAt: _createdAt, ..._rest }) => _rest),
           chatId: currentActiveChatId,
-          guestId: currentGuestId,
           profile: profileRef.current,
           stream: true,
         }),
@@ -640,10 +599,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             }
             if (data.done) {
               if (data.chatId) setActiveChatId(data.chatId);
-              if (data.guestId && !user) {
-                localStorage.setItem("chat_guest_id", data.guestId);
-                setGuestId(data.guestId);
-              }
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === streamingMsgId
@@ -677,7 +632,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
       setIsStreaming(false);
       abortControllerRef.current = null;
     }
-  }, [user, refreshHistory]);
+  }, [refreshHistory]);
 
   const exportChat = useCallback((format: "text" | "markdown"): string => {
     const msgs = messagesRef.current;
@@ -757,7 +712,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setIsChatOpen,
         setMessages,
         setActiveChatId,
-        guestId,
         lastError,
         lastFailedInput,
         isOffline,
