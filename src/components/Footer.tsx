@@ -111,7 +111,7 @@ function Footer() {
                 { icon: <YoutubeIcon size={16} />, href: "https://www.youtube.com/@maxthenics" },
                 {
                   icon: <Mail size={16} />,
-                  href: "mailto:gabriele.forestieri0912@gmail.com",
+                  href: "/feedback",
                 },
               ].map((social, i) => (
                 <a

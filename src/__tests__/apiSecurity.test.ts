@@ -53,6 +53,7 @@ import { DELETE as cancelPlan } from '@/app/api/stripe/subscription/route';
 import { GET as getPlan } from '@/app/api/programs/[id]/plan/route';
 import { roomPlans, roomPurchase } from '@/data/room';
 import { roomAccessUntil } from '@/lib/access';
+import { serverKey } from '@/lib/supabase';
 import { POST as forgot } from '@/app/api/auth/forgot-password/route';
 import { POST as reset } from '@/app/api/auth/reset-password/route';
 import { POST as googleLogin } from '@/app/api/auth/supabase-callback/route';
@@ -183,8 +184,34 @@ describe('paid program content', () => {
     expect(await open('303', session)).toBe(200);
   });
 
+  it('closes an ended plan even if the webhook never arrived, but not when Stripe is down', async () => {
+    user.findById.mockResolvedValue({ id: USER_ID, purchases: [], subscriptionTier: 'base', subscriptionStatus: 'active', stripeCustomerId: 'cus_1' });
+    stripe.listSubs.mockRejectedValue(new Error('down'));
+    expect(await open('303', session)).toBe(200);
+    stripe.listSubs.mockResolvedValue({ data: [{ metadata: { userId: USER_ID, tier: 'base' } }] });
+    expect(await open('303', session)).toBe(200);
+    stripe.listSubs.mockResolvedValue({ data: [] });
+    expect(await open('303', session)).toBe(403);
+    expect(user.findByIdAndUpdate).toHaveBeenLastCalledWith(USER_ID, expect.objectContaining({ subscriptionStatus: 'inactive' }));
+  });
+
   it('keeps free programs open to everyone', async () => {
     expect(await open('101')).toBe(200);
+  });
+});
+
+describe('database key', () => {
+  const token = (payload: object) => `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s`;
+  const url = 'https://mine.supabase.co';
+
+  it('uses the old service key only when it belongs to this project', () => {
+    const mine = token({ ref: 'mine', role: 'service_role' });
+    expect(serverKey(url, undefined, mine)).toBe(mine);
+    expect(serverKey(url, 'sb_secret_x', mine)).toBe('sb_secret_x');
+    expect(serverKey(url, undefined, token({ ref: 'other', role: 'service_role' }))).toBeNull();
+    expect(serverKey(url, undefined, token({ ref: 'mine', role: 'anon' }))).toBeNull();
+    expect(serverKey(url, undefined, 'garbage')).toBeNull();
+    expect(serverKey(url)).toBeNull();
   });
 });
 

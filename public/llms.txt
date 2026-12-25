@@ -6,39 +6,39 @@ Sono gratuiti tre programmi base, la chat con il coach AI Sthenox e tre schede A
 
 ## Key pages
 
-- [Home](https://maxthenics.com/): panoramica della piattaforma, filosofia, programmi e FAQ.
-- [Programmi Calisthenics](https://maxthenics.com/programs): catalogo completo dell'Accademia Maxthenics.
-- [Guida Calisthenics](https://maxthenics.com/guide): guida educativa su tecniche, intensità (RIR), periodizzazione, ipertrofia, recupero e alimentazione.
-- [Calisthenics Room](https://maxthenics.com/calisthenics-room): coaching con una videochiamata 1:1 a settimana, una di gruppo e un programma scritto per te. 79 € per 1 mese, 297 € per 6 mesi, 547 € per 1 anno, senza rinnovo automatico.
-- [Privacy Policy](https://maxthenics.com/privacy): informativa sul trattamento dei dati personali.
-- [Termini e Condizioni](https://maxthenics.com/terms): condizioni di utilizzo della piattaforma.
+- [Home](https://maxthenics.vercel.app/): panoramica della piattaforma, filosofia, programmi e FAQ.
+- [Programmi Calisthenics](https://maxthenics.vercel.app/programs): catalogo completo dell'Accademia Maxthenics.
+- [Guida Calisthenics](https://maxthenics.vercel.app/guide): guida educativa su tecniche, intensità (RIR), periodizzazione, ipertrofia, recupero e alimentazione.
+- [Calisthenics Room](https://maxthenics.vercel.app/calisthenics-room): coaching con una videochiamata 1:1 a settimana, una di gruppo e un programma scritto per te. 79 € per 1 mese, 297 € per 6 mesi, 547 € per 1 anno, senza rinnovo automatico.
+- [Privacy Policy](https://maxthenics.vercel.app/privacy): informativa sul trattamento dei dati personali.
+- [Termini e Condizioni](https://maxthenics.vercel.app/terms): condizioni di utilizzo della piattaforma.
 
 ## Programmi gratuiti (Workout Zero)
 
-- [Attivazione Metabolica & Neurale](https://maxthenics.com/program/101): protocollo di attivazione metabolica e neurale; ottimizzazione delle catene cinetiche ad alta tensione. Principiante, 4 settimane, gratuito.
-- [Stabilità Strutturale del Core](https://maxthenics.com/program/102): analisi biomeccanica della stabilità del core e integrazione dei muscoli profondi. Principiante, 3 settimane, gratuito.
-- [Biomeccanica Fondamentale](https://maxthenics.com/program/103): scomposizione tecnica di Trazioni, Piegamenti e Dip con focus sulla longevità articolare. Principiante, 6 settimane, gratuito.
+- [Attivazione Metabolica & Neurale](https://maxthenics.vercel.app/program/101): protocollo di attivazione metabolica e neurale; ottimizzazione delle catene cinetiche ad alta tensione. Principiante, 4 settimane, gratuito.
+- [Stabilità Strutturale del Core](https://maxthenics.vercel.app/program/102): analisi biomeccanica della stabilità del core e integrazione dei muscoli profondi. Principiante, 3 settimane, gratuito.
+- [Biomeccanica Fondamentale](https://maxthenics.vercel.app/program/103): scomposizione tecnica di Trazioni, Piegamenti e Dip con focus sulla longevità articolare. Principiante, 6 settimane, gratuito.
 
 ## Programmi Front Lever
 
-- [Retrazione & Depressione Scapolare](https://maxthenics.com/program/201): forza specifica dei retrattori scapolari, base bioenergetica del Front Lever. Intermedio, 8 settimane, 49 €.
-- [Dinamiche Straddle Lever](https://maxthenics.com/program/202): transizione verso la leva completa con eccentriche, isometrie e RPE. Avanzato, 10 settimane, 79 €.
-- [Meccanica di Trazione Elite](https://maxthenics.com/program/203): Full Front Lever e reclutamento delle unità motorie. Elite, 12 settimane, 129 €.
+- [Retrazione & Depressione Scapolare](https://maxthenics.vercel.app/program/201): forza specifica dei retrattori scapolari, base bioenergetica del Front Lever. Intermedio, 8 settimane, 49 €.
+- [Dinamiche Straddle Lever](https://maxthenics.vercel.app/program/202): transizione verso la leva completa con eccentriche, isometrie e RPE. Avanzato, 10 settimane, 79 €.
+- [Meccanica di Trazione Elite](https://maxthenics.vercel.app/program/203): Full Front Lever e reclutamento delle unità motorie. Elite, 12 settimane, 129 €.
 
 ## Programmi Planche
 
-- [Protrazione & Resilienza Polsi](https://maxthenics.com/program/301): condizionamento dei serrati anteriori e resilienza tendinea dei polsi. Intermedio, 8 settimane, 59 €.
-- [Periodizzazione Ipertrofica Push](https://maxthenics.com/program/302): dalla Tuck alla Straddle con periodizzazione ondulata. Avanzato, 10 settimane, 89 €.
-- [Bio-Ottimizzazione Full Planche](https://maxthenics.com/program/303): Full Planche tramite scomposizione dei momenti di forza. Elite, 14 settimane, 149 €.
+- [Protrazione & Resilienza Polsi](https://maxthenics.vercel.app/program/301): condizionamento dei serrati anteriori e resilienza tendinea dei polsi. Intermedio, 8 settimane, 59 €.
+- [Periodizzazione Ipertrofica Push](https://maxthenics.vercel.app/program/302): dalla Tuck alla Straddle con periodizzazione ondulata. Avanzato, 10 settimane, 89 €.
+- [Bio-Ottimizzazione Full Planche](https://maxthenics.vercel.app/program/303): Full Planche tramite scomposizione dei momenti di forza. Elite, 14 settimane, 149 €.
 
 ## Programmi Skills
 
-- [Handstand Mastery](https://maxthenics.com/program/401): handstand libero, HSPU, mobilità spalle e polsi. Intermedio, 8 settimane, 79 €.
-- [Back Lever & German Hang](https://maxthenics.com/program/402): catena posteriore dal German Hang al Full Back Lever. Avanzato, 10 settimane, 89 €.
-- [Human Flag & Maltese](https://maxthenics.com/program/403): forza laterale per la Human Flag e lavoro di base verso la Maltese. Elite, 12 settimane, 169 €.
-- [Dragon Flag](https://maxthenics.com/program/404): core stability eccentrica controllata, scala completa della Dragon Flag. Intermedio, 6 settimane, 49 €.
-- [Prehab & Longevità](https://maxthenics.com/program/405): protocolli articolari per spalle, gomiti, polsi, ginocchia e schiena. Principiante, 12 settimane, 39 €.
-- [Ipertrofia Calisthenics](https://maxthenics.com/program/406): massa muscolare a corpo libero, split 5 giorni, 40+ esercizi. Principiante, 12 settimane, 59 €.
+- [Handstand Mastery](https://maxthenics.vercel.app/program/401): handstand libero, HSPU, mobilità spalle e polsi. Intermedio, 8 settimane, 79 €.
+- [Back Lever & German Hang](https://maxthenics.vercel.app/program/402): catena posteriore dal German Hang al Full Back Lever. Avanzato, 10 settimane, 89 €.
+- [Human Flag & Maltese](https://maxthenics.vercel.app/program/403): forza laterale per la Human Flag e lavoro di base verso la Maltese. Elite, 12 settimane, 169 €.
+- [Dragon Flag](https://maxthenics.vercel.app/program/404): core stability eccentrica controllata, scala completa della Dragon Flag. Intermedio, 6 settimane, 49 €.
+- [Prehab & Longevità](https://maxthenics.vercel.app/program/405): protocolli articolari per spalle, gomiti, polsi, ginocchia e schiena. Principiante, 12 settimane, 39 €.
+- [Ipertrofia Calisthenics](https://maxthenics.vercel.app/program/406): massa muscolare a corpo libero, split 5 giorni, 40+ esercizi. Principiante, 12 settimane, 59 €.
 
 ## FAQ
 

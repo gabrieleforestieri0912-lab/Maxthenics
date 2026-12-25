@@ -5,7 +5,7 @@ import StructuredData from "../components/StructuredData";
 import { Metadata } from 'next';
 import Script from 'next/script';
 import React from 'react';
-import { organizationJsonLd, websiteJsonLd } from '../lib/seo';
+import { organizationJsonLd, SITE_URL, websiteJsonLd } from '../lib/seo';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Archivo, Inter } from "next/font/google";
@@ -25,7 +25,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://maxthenics.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Maxthenics - Calisthenics Mastery",
     template: "%s | Maxthenics",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "it_IT",
-    url: "https://maxthenics.com",
+    url: SITE_URL,
     siteName: "Maxthenics",
     title: "Maxthenics - Calisthenics Mastery",
     description:

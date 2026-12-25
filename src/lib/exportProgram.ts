@@ -236,7 +236,7 @@ export function openPrintView(program: ProgramForExport): void {
     <tbody>${exRows}</tbody>
   </table>
   <div class="footer">
-    Generato da Maxthenics \u00b7 maxthenics.com \u00b7 ${new Date().getFullYear()}
+    Generato da Maxthenics \u00b7 maxthenics.vercel.app \u00b7 ${new Date().getFullYear()}
   </div>
 </body>
 </html>`;
@@ -331,7 +331,7 @@ export function openWeeksPrintView(program: Program, weeks: WeekPlan[]): void {
     <p style="font-size:9pt;color:#666;">${escHtml(program.level)} \u00b7 ${weeks.length} settimane \u00b7 ${escHtml(program.focus)}</p>
   </div>
   ${weeksHtml}
-  <div class="footer">Generato da Maxthenics \u00b7 maxthenics.com \u00b7 ${new Date().getFullYear()}</div>
+  <div class="footer">Generato da Maxthenics \u00b7 maxthenics.vercel.app \u00b7 ${new Date().getFullYear()}</div>
 </body>
 </html>`;
 

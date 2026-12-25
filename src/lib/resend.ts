@@ -15,7 +15,8 @@ export async function sendEmail({
   to,
   subject,
   html,
-  from = process.env.EMAIL_FROM || 'Maxthenics <noreply@maxthenics.com>',
+  // shortcut: senza dominio verificato Resend consegna solo al titolare dell'account; poi impostare EMAIL_FROM
+  from = process.env.EMAIL_FROM || 'Maxthenics <onboarding@resend.dev>',
 }: {
   to: string | string[];
   subject: string;

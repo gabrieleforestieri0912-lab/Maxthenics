@@ -3,7 +3,8 @@ import { PAYMENTS_ENABLED } from "@/config/beta";
 import { faqs } from "@/data/faq";
 import { programData, type ProgramDataItem } from "@/data/programs";
 
-export const SITE_URL = "https://maxthenics.com";
+// Indirizzo pubblico del sito. Quando maxthenics.com sarà registrato e collegato a Vercel basta cambiarlo qui e in public/llms.txt
+export const SITE_URL = "https://maxthenics.vercel.app";
 export const SITE_NAME = "Maxthenics";
 export const SITE_TITLE = "Maxthenics - Calisthenics Mastery";
 export const DEFAULT_IMAGE = `${SITE_URL}/maxthenics.png`;

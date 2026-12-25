@@ -25,6 +25,6 @@ describe('program assets', () => {
   });
 
   it('site URL is the production domain', () => {
-    expect(SITE_URL).toBe('https://maxthenics.com');
+    expect(SITE_URL).toBe('https://maxthenics.vercel.app');
   });
 });

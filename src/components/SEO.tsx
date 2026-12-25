@@ -3,6 +3,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../context/LanguageContext';
+import { SITE_URL } from '../lib/seo';
 
 interface SEOProps {
   title?: string;
@@ -41,7 +42,7 @@ const SEO: React.FC<SEOProps> = ({
     ? "Week-by-week calisthenics programs, an AI plan generator and a chat coach. Three programs are free."
     : "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.";
   const defaultImage = "/maxthenics.png";
-  const defaultUrl = "https://maxthenics.com";
+  const defaultUrl = SITE_URL;
 
   const pageTitle = title ? `${title} | Maxthenics` : defaultTitle;
   const pageDescription = description || defaultDescription;

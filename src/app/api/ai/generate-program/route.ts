@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Program from '@/models/Program';
 import User from '@/models/User';
+import { refreshPlan } from '@/lib/fulfillment';
 import { aiPlansPerMonth } from '@/config/plans';
 import { getEnv } from '@/lib/env';
 import { getUserId } from '@/lib/auth';
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
     // shortcut: conta le schede salvate, cancellandole il conteggio riparte; serve un contatore a parte se qualcuno ne abusa
     const user = await User.findById(userId);
     if (!user) return NextResponse.json({ message: 'Accedi per generare un programma' }, { status: 401 });
-    const limit = aiPlansPerMonth(user);
+    const limit = aiPlansPerMonth(await refreshPlan(user));
     const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const used = (await Program.findByUser(userId)).filter((p) => new Date(p.createdAt).getTime() > since).length;
     if (used >= limit) {

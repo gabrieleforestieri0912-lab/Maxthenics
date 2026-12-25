@@ -3,19 +3,35 @@ import User from '@/models/User';
 import { getStripe } from '@/lib/clients';
 import { OWNER_EMAIL, sendEmail } from '@/lib/resend';
 import { escHtml } from '@/lib/exportProgram';
+import { hasActivePlan } from '@/lib/access';
 import { roomPlans, roomPurchase } from '@/data/room';
 
 const idOf = (ref: string | { id: string } | null | undefined) => (typeof ref === 'string' ? ref : ref?.id);
 
 /** Rilegge da Stripe se il cliente ha un abbonamento attivo: l'ordine degli eventi e i doppioni non contano. */
-export async function syncSubscription(userId: string, customer: string): Promise<void> {
+export async function syncSubscription(userId: string, customer: string) {
   const { data } = await getStripe().subscriptions.list({ customer, status: 'active', limit: 10 });
   const current = data.find((s) => s.metadata?.userId === userId && s.metadata?.tier);
-  await User.findByIdAndUpdate(userId, {
-    stripeCustomerId: customer,
+  const plan = {
     subscriptionStatus: current ? 'active' : 'inactive',
     subscriptionTier: current?.metadata.tier ?? 'free',
-  });
+  };
+  await User.findByIdAndUpdate(userId, { stripeCustomerId: customer, ...plan });
+  return plan;
+}
+
+/** Un piano che risulta attivo si ricontrolla su Stripe: se il webhook non arriva, un abbonamento finito resterebbe aperto. */
+export async function refreshPlan<
+  T extends { id: string; stripeCustomerId?: string | null; subscriptionStatus?: string; subscriptionTier?: string },
+>(user: T): Promise<T> {
+  if (!hasActivePlan(user) || !user.stripeCustomerId) return user;
+  try {
+    return { ...user, ...(await syncSubscription(user.id, user.stripeCustomerId)) };
+  } catch (error) {
+    // Stripe non risponde: chi ha pagato non deve restare fuori
+    console.error('Plan refresh error:', error instanceof Error ? error.message : 'Unknown error');
+    return user;
+  }
 }
 
 /**

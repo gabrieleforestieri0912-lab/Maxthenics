@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getAllPrograms } from '@/lib/seo';
+import { getAllPrograms, SITE_URL } from '@/lib/seo';
 
 type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
@@ -55,7 +55,7 @@ const allUrls = [...staticPages, ...generateProgramPages()];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return allUrls.map((page) => ({
-    url: `https://maxthenics.com${page.url}`,
+    url: `${SITE_URL}${page.url}`,
     lastModified: page.lastmod,
     changeFrequency: page.changefreq,
     priority: page.priority,

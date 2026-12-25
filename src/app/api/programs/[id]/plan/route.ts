@@ -3,6 +3,7 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { getUserId } from '@/lib/auth';
 import { hasProgramAccess } from '@/lib/access';
+import { refreshPlan } from '@/lib/fulfillment';
 import { getProgramByIdList } from '@/data/programs';
 import { getProgramPlan } from '@/data/programPlans';
 import { getLessonBodies } from '@/data/programLessons';
@@ -19,7 +20,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       const userId = getUserId(request);
       if (!userId) return NextResponse.json({ message: 'Accedi per aprire il programma' }, { status: 401 });
       await dbConnect();
-      if (!hasProgramAccess(await User.findById(userId), program)) {
+      const user = await User.findById(userId);
+      if (!user || !hasProgramAccess(await refreshPlan(user), program)) {
         return NextResponse.json({ message: 'Programma non acquistato' }, { status: 403 });
       }
     }
