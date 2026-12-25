@@ -33,6 +33,12 @@ const staticPages: SitemapEntry[] = [
     priority: 0.8,
     lastmod: LAST_MOD,
   },
+  {
+    url: '/calisthenics-room',
+    changefreq: 'monthly',
+    priority: 0.6,
+    lastmod: LAST_MOD,
+  },
 ];
 
 // Dynamic program pages generated from programData (all categories)

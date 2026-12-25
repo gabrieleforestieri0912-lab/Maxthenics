@@ -1,5 +1,7 @@
 import { Resend } from 'resend';
 
+export const OWNER_EMAIL = process.env.CONTACT_EMAIL || 'gabriele.forestieri0912@gmail.com';
+
 let resend: Resend | null = null;
 
 function getResend(): Resend {

@@ -1,85 +1,113 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, LayoutDashboard } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { AlertCircle, ArrowRight, CheckCircle2, LayoutDashboard, Loader2 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useLanguage } from "../context/LanguageContext";
 import Button from "../components/Button";
 import SEO from "../components/SEO";
 
+type Result = { state: "loading" | "pending" | "error" } | { state: "paid"; kind: "plan" | "room" | "programs" };
+
 const Success: React.FC = () => {
   const { t } = useLanguage();
   const { clearCart } = useCart();
+  const { fetchCurrentUser } = useAuth();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
+  const [result, setResult] = useState<Result>({ state: sessionId ? "loading" : "error" });
 
   useEffect(() => {
-    // Clear the cart when reaching the success page
-    clearCart();
-  }, [clearCart]);
+    if (!sessionId) return;
+    let active = true;
+    fetch("/api/stripe/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const { paid, kind } = await response.json();
+        if (!active) return;
+        if (!paid) return setResult({ state: "pending" });
+        if (kind === "programs") clearCart();
+        await fetchCurrentUser();
+        if (active) setResult({ state: "paid", kind });
+      })
+      .catch(() => active && setResult({ state: "error" }));
+    return () => {
+      active = false;
+    };
+    // Una sola verifica per sessione: clearCart e fetchCurrentUser cambiano a ogni render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId]);
+
+  const paid = {
+    plan: {
+      title: t("Il tuo piano è attivo", "Your plan is active"),
+      body: t("Tutti i programmi sono aperti. Puoi disdire quando vuoi dalla dashboard.", "Every program is open. You can cancel anytime from your dashboard."),
+      to: "/programs",
+      cta: t("Vai ai programmi", "Go to the programs"),
+    },
+    room: {
+      title: t("Sei nella Calisthenics Room", "You're in the Calisthenics Room"),
+      body: t("Ti scriviamo per email per fissare la prima videochiamata.", "We'll email you to book the first video call."),
+      to: "/calisthenics-room",
+      cta: t("Entra nella Room", "Open the Room"),
+    },
+    programs: {
+      title: t("Acquisto completato", "Purchase complete"),
+      body: t("I programmi sono aperti e restano nel tuo account.", "Your programs are open and stay in your account."),
+      to: "/purchase-history",
+      cta: t("Apri i tuoi programmi", "Open your programs"),
+    },
+  };
+
+  const view =
+    result.state === "paid"
+      ? { icon: CheckCircle2, tone: "text-emerald-500", ...paid[result.kind] }
+      : result.state === "loading"
+        ? {
+            icon: Loader2,
+            tone: "text-red-500 animate-spin",
+            title: t("Verifichiamo il pagamento", "Checking your payment"),
+            body: t("Ci vogliono pochi secondi.", "It takes a few seconds."),
+          }
+        : {
+            icon: AlertCircle,
+            tone: "text-amber-500",
+            title: result.state === "pending" ? t("Pagamento non ancora confermato", "Payment not confirmed yet") : t("Non riusciamo a verificare il pagamento", "We can't verify the payment"),
+            body: t(
+              "Se hai pagato non pagare di nuovo: ricarica questa pagina tra un minuto con lo stesso account. Se non cambia, scrivici.",
+              "If you paid, don't pay again: reload this page in a minute with the same account. If nothing changes, write to us."
+            ),
+            to: "/feedback",
+            cta: t("Scrivici", "Write to us"),
+          };
+  const Icon = view.icon;
 
   return (
-    <div className="page-shell relative overflow-hidden flex items-center justify-center px-6">
-      <SEO
-        title={t("Pagamento Completato", "Payment Complete")}
-        description={t(
-          "Grazie per il tuo acquisto su Maxthenics. Il tuo percorso verso la maestria del calisthenics inizia ora.",
-          "Thank you for your Maxthenics purchase. Your journey to calisthenics mastery starts now."
+    <div className="page-shell flex items-center justify-center px-6">
+      <SEO title={t("Esito del pagamento", "Payment result")} description={t("Esito del pagamento su Maxthenics.", "Your Maxthenics payment result.")} />
+      <div className="card p-8 md:p-12 text-center w-full max-w-lg" aria-live="polite">
+        <Icon className={`w-10 h-10 mx-auto mb-6 ${view.tone}`} aria-hidden />
+        <h1 className="page-title text-3xl md:text-4xl">{view.title}</h1>
+        <p className="body-copy mt-4">{view.body}</p>
+        {"to" in view && view.to && (
+          <div className="mt-8 flex flex-col gap-3">
+            <Button to={view.to} size="lg" className="w-full">
+              {view.cta}
+              <ArrowRight className="w-4 h-4" aria-hidden />
+            </Button>
+            <Button to="/dashboard" variant="secondary" size="lg" className="w-full">
+              <LayoutDashboard className="w-4 h-4" aria-hidden />
+              {t("Vai alla dashboard", "Go to the dashboard")}
+            </Button>
+          </div>
         )}
-      />
-
-      <div
-        className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden
-      />
-      <div
-        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-orange-600/5 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden
-      />
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="card bg-white dark:bg-zinc-900/60 backdrop-blur-xl p-8 md:p-12 text-center relative z-10 w-full max-w-lg"
-      >
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.15, type: "spring", stiffness: 200 }}
-          className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6"
-        >
-          <CheckCircle2 className="w-8 h-8 text-emerald-500" aria-hidden />
-        </motion.div>
-
-        <p className="eyebrow">{t("Pagamento ricevuto", "Payment received")}</p>
-
-        <h1 className="page-title mt-3 text-3xl md:text-4xl">
-          {t("Ordine", "Order")} <span className="text-emerald-500">{t("completato", "complete")}</span>
-        </h1>
-
-        <p className="body-copy mt-4">
-          {t(
-            "Grazie per aver scelto Maxthenics. I tuoi nuovi protocolli sono ora sbloccati e pronti per essere dominati.",
-            "Thank you for choosing Maxthenics. Your new protocols are now unlocked and ready to be mastered."
-          )}
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3">
-          <Button to="/my-program" size="lg" className="w-full">
-            {t("Vai ai miei programmi", "Go to my programs")}
-            <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
-          <Button to="/dashboard" variant="secondary" size="lg" className="w-full">
-            <LayoutDashboard className="w-4 h-4" aria-hidden />
-            {t("Torna alla dashboard", "Back to dashboard")}
-          </Button>
-        </div>
-
-        {sessionId && <p className="meta-mono mt-8">Session {sessionId.substring(0, 20)}...</p>}
-      </motion.div>
+      </div>
     </div>
   );
 };

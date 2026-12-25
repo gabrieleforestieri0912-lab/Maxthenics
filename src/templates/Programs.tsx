@@ -13,6 +13,7 @@ import PageHeader from "../components/PageHeader";
 import SectionHeading from "../components/SectionHeading";
 import SEO from "../components/SEO";
 import { PAYMENTS_ENABLED } from "../config/beta";
+import { hasProgramAccess } from "../lib/access";
 
 interface ProgramGroup {
   key: keyof typeof programData;
@@ -69,7 +70,8 @@ const ProgramCard: React.FC<{
   program: ProgramDataItem;
   onToggle: (program: ProgramDataItem) => void;
   isInCart: boolean;
-}> = ({ program, onToggle, isInCart }) => {
+  owned: boolean;
+}> = ({ program, onToggle, isInCart, owned }) => {
   const navigate = useNavigate();
   const { locale, t } = useLanguage();
   const display = localizeProgram(program, locale);
@@ -92,7 +94,7 @@ const ProgramCard: React.FC<{
       viewport={{ once: true }}
       transition={{ duration: 0.35 }}
       onMouseMove={handleMouseMove}
-      className="group relative flex flex-col h-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/30 cursor-pointer card-hover"
+      className="group relative flex flex-col h-full overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-900/30 cursor-pointer card-hover"
     >
       <motion.div
         aria-hidden
@@ -137,7 +139,7 @@ const ProgramCard: React.FC<{
 
       <div className="relative z-20 flex flex-col grow p-5">
         <h3
-          className="text-base font-bold tracking-tight text-white group-hover:text-red-500 transition-colors duration-300 ease-out cursor-pointer"
+          className="text-base font-bold tracking-tight text-zinc-900 dark:text-white group-hover:text-red-500 transition-colors duration-300 ease-out cursor-pointer"
           onClick={() => navigate(`/program/${program.id}`)}
         >
           {display.localizedTitle}
@@ -145,23 +147,23 @@ const ProgramCard: React.FC<{
 
         <p className="prose-block text-sm mt-2 mb-6 line-clamp-2">{display.localizedDescription}</p>
 
-        <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+        <div className="mt-auto pt-4 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="meta-mono">{comingSoon ? t("Durata", "Duration") : t("Prezzo", "Price")}</span>
-            <span className="text-2xl font-bold text-white tracking-tight">
+            <span className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
               {comingSoon ? display.localizedDuration : isFree ? t("Gratis", "Free") : `€${program.price}`}
             </span>
           </div>
 
-          {isFree || comingSoon ? (
+          {isFree || comingSoon || owned ? (
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/program/${program.id}`);
+                navigate(owned && !isFree ? `/program/${program.id}/content` : `/program/${program.id}`);
               }}
               className="btn-secondary-sm"
             >
-              {t("Scopri", "Explore")}
+              {owned && !isFree ? t("Apri", "Open") : t("Scopri", "Explore")}
               <Zap size={14} aria-hidden />
             </button>
           ) : (
@@ -179,7 +181,7 @@ const ProgramCard: React.FC<{
               className={`btn-base w-11 h-11 rounded-xl text-sm ${
                 isInCart
                   ? "bg-emerald-600 text-white"
-                  : "btn-secondary text-white"
+                  : "btn-secondary"
               }`}
             >
               {isInCart ? (
@@ -197,7 +199,7 @@ const ProgramCard: React.FC<{
 
 function Programs() {
   const { addToCart, removeFromCart, cartItems } = useCart();
-  const { addNotification } = useAuth();
+  const { addNotification, user } = useAuth();
   const { t } = useLanguage();
 
   const handleAddToCart = (program: ProgramDataItem) => {
@@ -240,8 +242,8 @@ function Programs() {
           eyebrow={t("Programmi di Allenamento", "Training Programs")}
           title={t("Scegli il tuo percorso.", "Choose your path.")}
           description={t(
-            "I tre programmi base sono gratuiti e aperti ora. Gli altri sono in preparazione.",
-            "The three foundation programs are free and open now. The others are in the works."
+            "I tre programmi base sono gratuiti. Gli altri si comprano una volta sola o si aprono tutti con un piano mensile.",
+            "The three foundation programs are free. Buy the others once, or open them all with a monthly plan."
           )}
         />
 
@@ -275,6 +277,7 @@ function Programs() {
                       <ProgramCard
                         program={program}
                         isInCart={cartItems.some((i) => i.id === program.id.toString())}
+                        owned={hasProgramAccess(user, program)}
                         onToggle={handleAddToCart}
                       />
                     </div>

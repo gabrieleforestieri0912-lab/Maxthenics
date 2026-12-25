@@ -139,6 +139,7 @@ const guideSections: GuideSection[] = [
     accent: "cyan",
     subsections: [
       { id: "formula-forza", title: { it: "Formula della forza", en: "Strength formula" }, accent: "cyan" },
+      { id: "imparare-skill", title: { it: "Imparare le skill", en: "Learning skills" }, accent: "cyan" },
       { id: "percorsi-ipertrofia", title: { it: "Ipertrofia", en: "Hypertrophy" }, accent: "rose" },
     ],
   },
@@ -230,6 +231,19 @@ function ProseCard({ children }: { children: React.ReactNode }) {
   return <div className="card p-7 md:p-9">{children}</div>;
 }
 
+/** Elenco "termine: spiegazione". */
+function Points({ items }: { items: [string, string][] }) {
+  return (
+    <ul className="prose-list">
+      {items.map(([term, text]) => (
+        <li key={term}>
+          <strong className="text-zinc-800 dark:text-zinc-200">{term}</strong>: {text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Highlight({
   accent = "red",
   children,
@@ -260,7 +274,7 @@ function MacroCard({
   return (
     <div className={`card card-hover p-7 ${a.hoverBorder}`}>
       <div className={`mb-5 ${a.icon}`}>{icon}</div>
-      <h4 className="text-base font-bold tracking-tight text-white mb-3">{title}</h4>
+      <h4 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-3">{title}</h4>
       <p className="prose-block">{children}</p>
     </div>
   );
@@ -440,8 +454,8 @@ const Guide: React.FC = () => {
               </h1>
               <p className="body-copy mt-5 text-lg">
                 {t(
-                  "Benvenuto nella guida definitiva. Qui imparerai come trasformare la gravità nel tuo miglior alleato, costruendo una forza che non avresti mai pensato di possedere.",
-                  "Welcome to the definitive guide. Here you will learn how to turn gravity into your best ally, building strength you never thought you had."
+                  "Come si costruisce un allenamento a corpo libero che funziona: quanto spingere, quanto fare, come progredire e quando fermarsi.",
+                  "How to build bodyweight training that works: how hard to push, how much to do, how to progress and when to stop."
                 )}
               </p>
             </motion.header>
@@ -456,8 +470,8 @@ const Guide: React.FC = () => {
                 </ConceptCard>
                 <ConceptCard icon={<Target size={20} />} title={t("I Pilastri della Forza", "The Pillars of Strength")}>
                   {t(
-                    "Si basa su movimenti multi-articolari fondamentali: Trazioni, Piegamenti, Dip e Squat.",
-                    "It is based on fundamental multi-joint movements: Pull-ups, Push-ups, Dips and Squats."
+                    "Si parte da quattro movimenti: trazioni, piegamenti, dip e squat. Le skill, come Front Lever e Planche, si costruiscono sopra quella base.",
+                    "It starts from four movements: pull-ups, push-ups, dips and squats. Skills such as the Front Lever and Planche are built on that base."
                   )}
                 </ConceptCard>
               </div>
@@ -467,20 +481,20 @@ const Guide: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <ConceptCard icon={<Activity size={20} />} title={t("Fitness", "Fitness")}>
                   {t(
-                    "Il fitness è un effetto positivo sul corpo causato dall'allenamento.",
-                    "Fitness is a positive effect on the body caused by training."
+                    "L'effetto positivo dell'allenamento: più forza, più muscolo, tecnica migliore. Si costruisce piano e si perde piano.",
+                    "The positive effect of training: more strength, more muscle, better technique. It builds slowly and fades slowly."
                   )}
                 </ConceptCard>
                 <ConceptCard icon={<Info size={20} />} title={t("Affaticamento", "Fatigue")}>
                   {t(
-                    "L'affaticamento è un effetto negativo sul corpo.",
-                    "Fatigue is a negative effect on the body."
+                    "L'effetto negativo dello stesso allenamento. Sale in fretta e scende in fretta, se lasci il tempo di recuperare.",
+                    "The negative effect of the same training. It rises quickly and drops quickly, if you allow time to recover."
                   )}
                 </ConceptCard>
                 <ConceptCard icon={<Award size={20} />} title={t("Performance", "Performance")}>
                   {t(
-                    "La performance è il modo in cui un'attività sportiva viene svolta.",
-                    "Performance is the way a sports activity is performed."
+                    "Quello che riesci a fare oggi: il fitness meno la fatica. Se cala, spesso non sei più debole, sei solo stanco.",
+                    "What you can do today: fitness minus fatigue. When it drops you are often not weaker, just tired."
                   )}
                 </ConceptCard>
               </div>
@@ -489,10 +503,42 @@ const Guide: React.FC = () => {
                 <p className="meta-mono mb-3">{t("Regola d'Oro", "Golden Rule")}</p>
                 <Highlight>
                   {t(
-                    "\"Allenati nel modo più specifico possibile, il più intensamente possibile e il più frequentemente possibile.\"",
-                    "\"Train as specifically as possible, as intensely as possible and as frequently as possible.\""
+                    "\"Allenati nel modo più specifico possibile, il più intensamente possibile e il più frequentemente possibile, pur essendo in grado di recuperare.\"",
+                    "\"Train as specifically as possible, as intensely as possible and as frequently as possible, while still being able to recover.\""
                   )}
                 </Highlight>
+              </div>
+
+              <div className="mt-4">
+                <ProseCard>
+                  <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">{t("I tipi di fatica", "Types of fatigue")}</h3>
+                  <Points
+                    items={[
+                      [t("Periferica", "Peripheral"), t("è nel muscolo. La senti come bruciore o cedimento e passa in ore o pochi giorni.", "it sits in the muscle. You feel it as burning or failure, and it fades in hours or a few days.")],
+                      [t("Centrale", "Central"), t("riguarda il sistema nervoso. I muscoli stanno bene ma non riesci a spingere come al solito.", "it involves the nervous system. Your muscles feel fine but you can't push as usual.")],
+                      [t("Acuta", "Acute"), t("è quella della singola seduta.", "the fatigue of a single session.")],
+                      [t("Cumulativa", "Cumulative"), t("si somma settimana dopo settimana ed è il motivo per cui serve lo scarico.", "it adds up week after week, and it's the reason you need deloads.")],
+                    ]}
+                  />
+
+                  <h3 className="prose-subheading">{t("Come tenerla sotto controllo", "How to keep it under control")}</h3>
+                  <ul className="prose-list">
+                    <li>{t("Aumenta poco alla volta: una variabile per settimana, non tutte insieme.", "Increase gradually: one variable per week, not all at once.")}</li>
+                    <li>{t("Tieni 1 o 2 giorni di riposo a settimana e lascia 48-72 ore prima di ricaricare forte lo stesso muscolo.", "Keep 1 or 2 rest days a week and leave 48-72 hours before loading the same muscle hard again.")}</li>
+                    <li>{t("Dormi 7-9 ore e bevi durante la giornata.", "Sleep 7-9 hours and drink through the day.")}</li>
+                    <li>{t("Mangia 60-90 minuti prima di allenarti e fai un pasto completo nelle ore dopo.", "Eat 60-90 minutes before training and have a full meal in the hours after.")}</li>
+                    <li>{t("Dedica 5-10 minuti al riscaldamento e altrettanti al defaticamento.", "Spend 5-10 minutes warming up and as many cooling down.")}</li>
+                  </ul>
+
+                  <h3 className="prose-subheading">{t("Le tre fasi di un movimento", "The three phases of a movement")}</h3>
+                  <Points
+                    items={[
+                      [t("Concentrica", "Concentric"), t("il muscolo si accorcia, come quando sali in una trazione.", "the muscle shortens, as when you pull up.")],
+                      [t("Eccentrica", "Eccentric"), t("il muscolo si allunga sotto carico, come quando scendi. Qui sei più forte, per questo le negative aiutano a sbloccare una variante nuova.", "the muscle lengthens under load, as when you lower down. You are stronger here, which is why negatives help unlock a new variation.")],
+                      [t("Isometrica", "Isometric"), t("il muscolo lavora senza muoversi, come in Front Lever o Planche.", "the muscle works without moving, as in the Front Lever or Planche.")],
+                    ]}
+                  />
+                </ProseCard>
               </div>
             </GuideBlock>
 
@@ -574,6 +620,41 @@ const Guide: React.FC = () => {
                   <li>{t("Usi il sovraccarico progressivo nel tempo.", "You use progressive overload over time.")}</li>
                   <li>{t("Non sacrifichi la tecnica per completare ripetizioni extra.", "You never sacrifice technique to complete extra reps.")}</li>
                 </ul>
+
+                <h3 className="prose-subheading">{t("Volume", "Volume")}</h3>
+                <p className="prose-block mb-4">
+                  {t(
+                    "Il volume è il lavoro totale: di solito si contano le serie impegnative a settimana per ogni gruppo muscolare. Quattro soglie aiutano a orientarsi. Cambiano da persona a persona, quindi si trovano provando.",
+                    "Volume is total work: usually you count the hard sets per week for each muscle group. Four thresholds help you find your way. They vary from person to person, so you find them by testing."
+                  )}
+                </p>
+                <Points
+                  items={[
+                    [t("MV, volume di mantenimento", "MV, maintenance volume"), t("il minimo per non perdere quello che hai.", "the minimum to keep what you have.")],
+                    [t("MEV, volume minimo efficace", "MEV, minimum effective volume"), t("il minimo per migliorare. Si parte da qui.", "the minimum to improve. Start here.")],
+                    [t("MAV, volume adattivo", "MAV, maximum adaptive volume"), t("la zona in cui migliori di più.", "the range where you improve the most.")],
+                    [t("MRV, volume massimo recuperabile", "MRV, maximum recoverable volume"), t("oltre questo punto accumuli solo fatica.", "beyond this point you only build up fatigue.")],
+                  ]}
+                />
+                <p className="prose-block mb-4">
+                  {t(
+                    "Il volume spazzatura sono le serie in più che stancano senza dare uno stimolo: troppo lontane dal cedimento, o fatte quando la tecnica è già andata. Meglio poche serie buone.",
+                    "Junk volume is the extra sets that tire you without giving a stimulus: too far from failure, or done once technique is gone. A few good sets are better."
+                  )}
+                </p>
+
+                <h4 className="prose-subheading">{t("In che ordine progredire", "What order to progress in")}</h4>
+                <ul className="prose-list">
+                  <li>{t("Prima aggiungi ripetizioni, o secondi se è una tenuta.", "First add reps, or seconds if it's a hold.")}</li>
+                  <li>{t("Poi accorcia i recuperi, se ti alleni per massa o resistenza.", "Then shorten rest, if you train for mass or endurance.")}</li>
+                  <li>{t("Quando arrivi in cima all'intervallo con tecnica pulita, passa a una variante più difficile e riparti dal basso.", "When you reach the top of the range with clean technique, move to a harder variation and start again from the bottom.")}</li>
+                </ul>
+                <p className="prose-block">
+                  {t(
+                    "Uno schema semplice: tre settimane in cui il volume sale e una di scarico, poi riparti dal minimo efficace. Segna ogni seduta: senza numeri non sai se stai progredendo.",
+                    "A simple scheme: three weeks of rising volume and one deload week, then restart from the minimum effective volume. Log every session: without numbers you can't tell whether you're progressing."
+                  )}
+                </p>
               </ProseCard>
             </GuideBlock>
 
@@ -619,27 +700,77 @@ const Guide: React.FC = () => {
                   <li>{t("Aumento della difficoltà dell'esercizio (progressioni)", "Harder exercises (progressions)")}</li>
                   <li>{t("Manipolazione delle leve", "Lever manipulation")}</li>
                   <li>{t("Aumento della densità e aggiunta di zavorre", "More density and added weight")}</li>
+                  <li>{t("Ritmo più lento, soprattutto in discesa", "Slower tempo, especially on the way down")}</li>
                 </ul>
 
                 <h4 className="prose-subheading">{t("Unità motorie e reclutamento", "Motor units and recruitment")}</h4>
                 <p className="prose-block">
                   {t(
-                    "Le unità motorie sono composte da un motoneurone e dalle fibre che innerva. Il reclutamento segue il principio delle dimensioni di Henneman: dalle unità più piccole a quelle più grandi in base alla richiesta di forza.",
-                    "Motor units are made of a motor neuron and the fibers it innervates. Recruitment follows Henneman's size principle: from the smallest to the largest units based on force demand."
+                    "Le unità motorie sono composte da un motoneurone e dalle fibre che innerva. Il reclutamento segue il principio delle dimensioni di Henneman: dalle unità più piccole a quelle più grandi in base alla richiesta di forza. Le più grandi entrano in gioco solo con varianti difficili o vicino al cedimento.",
+                    "Motor units are made of a motor neuron and the fibers it innervates. Recruitment follows Henneman's size principle: from the smallest to the largest units based on force demand. The largest ones only come into play with hard variations or close to failure."
                   )}
                 </p>
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="percorsi-ipertrofia" eyebrow={t("05 — Ipertrofia", "05 — Hypertrophy")} title={t("Percorsi dell'ipertrofia", "Hypertrophy pathways")} accent="rose">
+            <GuideBlock id="imparare-skill" eyebrow={t("05 — Skill", "05 — Skills")} title={t("Imparare le skill", "Learning skills")} accent="cyan">
+              <ProseCard>
+                <p className="prose-block mb-4">
+                  {t(
+                    "Una skill è in parte forza e in parte pratica, come suonare uno strumento. Si passa da tre fasi.",
+                    "A skill is part strength and part practice, like playing an instrument. You go through three phases."
+                  )}
+                </p>
+                <Points
+                  items={[
+                    [t("Cognitiva", "Cognitive"), t("pensi a ogni dettaglio e sbagli spesso. Servono poche ripetizioni, lente e facili.", "you think about every detail and often get it wrong. You need few reps, slow and easy.")],
+                    [t("Associativa", "Associative"), t("gli errori calano e inizi a sentire la posizione. Qui aumenti la frequenza.", "mistakes drop and you start to feel the position. This is where you raise frequency.")],
+                    [t("Autonoma", "Autonomous"), t("il gesto viene da solo e puoi lavorare su tempo di tenuta e varianti.", "the movement comes by itself and you can work on hold time and variations.")],
+                  ]}
+                />
+
+                <h3 className="prose-subheading">{t("Come allenarle", "How to train them")}</h3>
+                <ul className="prose-list">
+                  <li>{t("Mettile all'inizio della seduta, da riposato.", "Put them at the start of the session, when you're fresh.")}</li>
+                  <li>{t("Allenale spesso, anche 3-4 volte a settimana, fermandoti con 2-3 ripetizioni o qualche secondo di margine.", "Train them often, even 3-4 times a week, stopping with 2-3 reps or a few seconds to spare.")}</li>
+                  <li>{t("Riposa a lungo tra le serie, 2-3 minuti: conta la qualità.", "Rest long between sets, 2-3 minutes: quality is what counts.")}</li>
+                </ul>
+
+                <h3 className="prose-subheading">{t("Isometrie", "Isometrics")}</h3>
+                <p className="prose-block">
+                  {t(
+                    "Front Lever e Planche sono tenute. La forza che costruisci vale soprattutto per l'angolo che alleni, quindi scegli una variante in cui la posizione è corretta. Accumula 10-30 secondi di tenuta pulita per serie, anche spezzati in più riprese, e affianca trazioni e spinte nello stesso schema.",
+                    "The Front Lever and Planche are holds. The strength you build applies mostly to the angle you train, so choose a variation where your position is correct. Accumulate 10-30 seconds of clean hold per set, even split into several attempts, and pair them with pulls and pushes in the same pattern."
+                  )}
+                </p>
+
+                <h3 className="prose-subheading">Grease the Groove</h3>
+                <p className="prose-block">
+                  {t(
+                    "Più serie brevi sparse nella giornata, a circa metà del tuo massimo e mai a cedimento. Funziona bene per le trazioni o la verticale, su un esercizio alla volta. Se i gomiti o i polsi iniziano a dare fastidio, riduci subito.",
+                    "Several short sets spread over the day, at about half your maximum and never to failure. It works well for pull-ups or handstands, one exercise at a time. If your elbows or wrists start to bother you, cut back right away."
+                  )}
+                </p>
+
+                <h3 className="prose-subheading">{t("Le due trappole della forma", "The two form traps")}</h3>
+                <Points
+                  items={[
+                    [t("Cercare la forma perfetta", "Chasing perfect form"), t("resti per mesi sulla stessa variante perché non è mai abbastanza pulita. Se la posizione è corretta per quasi tutta la serie, puoi avanzare.", "you stay on the same variation for months because it's never clean enough. If the position is right for almost the whole set, you can move on.")],
+                    [t("Accettare una forma scadente", "Accepting poor form"), t("passi a varianti troppo dure compensando con slancio o schiena. Alleni l'errore e carichi le articolazioni.", "you move to variations that are too hard and compensate with momentum or your back. You train the mistake and load your joints.")],
+                  ]}
+                />
+              </ProseCard>
+            </GuideBlock>
+
+            <GuideBlock id="percorsi-ipertrofia" eyebrow={t("06 — Ipertrofia", "06 — Hypertrophy")} title={t("Percorsi dell'ipertrofia", "Hypertrophy pathways")} accent="rose">
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
                   {t("Tensione meccanica", "Mechanical tension")}
                 </h3>
                 <p className="prose-block mb-4">
                   {t(
-                    "La tensione meccanica è la forza che le fibre muscolari sperimentano quando si contraggono contro una resistenza. Avvia processi che portano all'ipertrofia: attivazione dei meccanocettori, micro-traumi e aumento della sintesi proteica.",
-                    "Mechanical tension is the force muscle fibers experience when contracting against resistance. It triggers processes leading to hypertrophy: mechanoreceptor activation, micro-trauma and increased protein synthesis."
+                    "La tensione meccanica è la forza che le fibre muscolari sperimentano quando si contraggono contro una resistenza. È lo stimolo principale per la crescita: le fibre la percepiscono e aumentano la sintesi proteica. Per averne abbastanza servono serie portate vicino al cedimento.",
+                    "Mechanical tension is the force muscle fibers experience when contracting against resistance. It is the main driver of growth: fibers sense it and raise protein synthesis. To get enough of it you need sets taken close to failure."
                   )}
                 </p>
                 <h4 className="prose-subheading">{t("Fattori chiave", "Key factors")}</h4>
@@ -653,8 +784,8 @@ const Guide: React.FC = () => {
                 <h3 className="prose-subheading">{t("Danno muscolare eccentrico", "Eccentric muscle damage")}</h3>
                 <p className="prose-block mb-4">
                   {t(
-                    "La fase eccentrica genera micro-lacerazioni che innescano una risposta infiammatoria, attivano cellule satellite e aumentano la sintesi proteica, portando alla supercompensazione e all'ipertrofia.",
-                    "The eccentric phase creates micro-tears that trigger an inflammatory response, activate satellite cells and increase protein synthesis, leading to supercompensation and hypertrophy."
+                    "La discesa controllata stimola molto il muscolo e può lasciare indolenzimento, soprattutto con esercizi nuovi. Il danno però non è un obiettivo: se i dolori durano giorni recuperi peggio e ti alleni meno.",
+                    "Controlled lowering is a strong stimulus and can leave you sore, especially with new exercises. Damage is not a goal though: if soreness lasts for days you recover worse and train less."
                   )}
                 </p>
                 <p className="prose-block">
@@ -667,8 +798,8 @@ const Guide: React.FC = () => {
                 <h3 className="prose-subheading">{t("Accumulazione metabolica", "Metabolic accumulation")}</h3>
                 <p className="prose-block mb-4">
                   {t(
-                    "L'accumulo di metaboliti (es. lattato) contribuisce alla crescita tramite maggiore reclutamento, rilascio ormonale e aumento della sintesi proteica. Si ottiene con serie ad alte ripetizioni, brevi recuperi, superset e circuiti.",
-                    "Metabolite buildup (e.g. lactate) drives growth through greater recruitment, hormonal release and more protein synthesis. You get it with high-rep sets, short rests, supersets and circuits."
+                    "È il bruciore delle serie lunghe con recuperi brevi (30-60 secondi). Aiuta perché, con la fatica, entrano in gioco più fibre. Il picco di ormoni dopo l'allenamento invece conta pochissimo: non scegliere gli esercizi per quello.",
+                    "It's the burn of long sets with short rests (30-60 seconds). It helps because more fibers come into play as you tire. The hormone spike after training matters very little though: don't pick exercises for that."
                   )}
                 </p>
                 <p className="prose-block">
@@ -682,7 +813,7 @@ const Guide: React.FC = () => {
 
             <GuideBlock
               id="programmazione-allenamento"
-              eyebrow={t("06 — Programmazione", "06 — Programming")}
+              eyebrow={t("07 — Programmazione", "07 — Programming")}
               title={t("Programmazione dell'allenamento", "Training programming")}
               accent="violet"
             >
@@ -703,7 +834,7 @@ const Guide: React.FC = () => {
                     <strong className="text-zinc-800 dark:text-zinc-200">Push / Pull / Legs (PPL)</strong> {t("— adatto a 3–6 sessioni/settimana; buono per gestire volume e recupero.", "— good for 3–6 sessions/week; great for managing volume and recovery.")}
                   </li>
                   <li>
-                    <strong className="text-zinc-800 dark:text-zinc-200">Full Body</strong> {t("— ideale per principianti o 2–3 sessioni/settimana; alta frequenza, basso volume per sessione.", "— ideal for beginners or 2–3 sessions/week; high frequency, low volume per session.")}
+                    <strong className="text-zinc-800 dark:text-zinc-200">Full Body</strong> {t("— ideale per principianti o 2–3 sessioni/settimana; ogni muscolo lavora più volte a settimana con poche serie per seduta.", "— ideal for beginners or 2–3 sessions/week; high frequency, low volume per session.")}
                   </li>
                   <li>
                     <strong className="text-zinc-800 dark:text-zinc-200">Upper / Lower</strong> {t("— pratica per 4 sessioni/settimana; equilibrata per forza e volume.", "— practical for 4 sessions/week; balanced for strength and volume.")}
@@ -762,21 +893,21 @@ const Guide: React.FC = () => {
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="strategie-recupero" eyebrow={t("07 — Recupero", "07 — Recovery")} title={t("Strategie di recupero", "Recovery strategies")} accent="amber">
+            <GuideBlock id="strategie-recupero" eyebrow={t("08 — Recupero", "08 — Recovery")} title={t("Strategie di recupero", "Recovery strategies")} accent="amber">
               <ProseCard>
                 <h3 className="text-base font-bold tracking-tight text-zinc-900 dark:text-white mb-4">{t("Recupero", "Recovery")}</h3>
                 <p className="prose-block mb-4">
                   {t(
-                    "Il ritorno dei sistemi fisiologici ai valori base, con conseguente ripristino delle prestazioni atletiche o almeno a livelli sufficienti per continuare gli allenamenti. Il recupero aiuta il tuo corpo a raggiungere uno stato di riposo.",
-                    "The return of physiological systems to baseline, restoring athletic performance at least to levels that let you keep training. Recovery helps your body reach a resting state."
+                    "Recuperare vuol dire tornare almeno al livello di prima, così la seduta successiva può aggiungere qualcosa. Se ti alleni prima, sommi solo fatica.",
+                    "Recovering means getting back at least to your previous level, so the next session can add something. If you train before that, you only pile up fatigue."
                   )}
                 </p>
 
                 <h4 className="prose-subheading">{t("Gerarchia di recupero primaria", "Primary recovery hierarchy")}</h4>
                 <p className="prose-block">
                   {t(
-                    "Si riferisce ai fattori fondamentali e prioritari che influenzano la capacità del corpo di riprendersi efficacemente dagli stimoli dell'allenamento. Senza questi elementi di base, qualsiasi altra strategia di recupero avrà un impatto limitato.",
-                    "These are the fundamental, priority factors affecting the body's ability to recover effectively from training stimuli. Without these basics, any other recovery strategy has limited impact."
+                    "Contano in quest'ordine: sonno, alimentazione, stress. Finché questi tre non sono a posto, massaggi, bagni freddi e integratori cambiano poco.",
+                    "They matter in this order: sleep, food, stress. Until these three are in place, massages, cold baths and supplements change little."
                   )}
                 </p>
 
@@ -810,14 +941,16 @@ const Guide: React.FC = () => {
                   <li>{t("Riposo completo: 2-3 giorni di stop totale se necessario.", "Full rest: 2-3 days of total stop if needed.")}</li>
                   <li>{t("Settimana di scarico: ridurre volume/intensità per 5-7 giorni.", "Deload week: reduce volume/intensity for 5-7 days.")}</li>
                   <li>{t("Priorità al recupero: sonno, alimentazione e idratazione.", "Recovery first: sleep, nutrition and hydration.")}</li>
+                  <li>{t("Recupero attivo: camminata, mobilità leggera, respirazione.", "Active recovery: walking, light mobility, breathing.")}</li>
+                  <li>{t("Un dolore articolare che non passa, o acuto, va fatto vedere a un medico o a un fisioterapista: non si risolve con lo scarico.", "Joint pain that is sharp or doesn't go away needs a doctor or physiotherapist: a deload won't fix it.")}</li>
                 </ul>
               </ProseCard>
             </GuideBlock>
 
-            <GuideBlock id="macronutrienti" eyebrow={t("08 — Alimentazione", "08 — Nutrition")} title={t("Alimentazione", "Nutrition")} accent="emerald">
+            <GuideBlock id="macronutrienti" eyebrow={t("09 — Alimentazione", "09 — Nutrition")} title={t("Alimentazione", "Nutrition")} accent="emerald">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <MacroCard icon={<Beef size={22} />} title={t("Proteine", "Protein")}>
-                  {t("Essenziali per la costruzione muscolare. Target: 2g per kg di peso.", "Essential for muscle building. Target: 2g per kg of weight.")}
+                  {t("Essenziali per la costruzione muscolare. Tra 1,6 e 2,2 g per kg di peso al giorno.", "Essential for muscle building. Between 1.6 and 2.2 g per kg of body weight a day.")}
                 </MacroCard>
                 <MacroCard icon={<Apple size={22} />} title={t("Carboidrati", "Carbs")}>
                   {t("La fonte primaria di energia.", "The primary energy source.")}
@@ -916,7 +1049,7 @@ const Guide: React.FC = () => {
               </div>
             </GuideBlock>
 
-            <GuideBlock id="deload" eyebrow={t("09 — Recupero", "09 — Recovery")} title={t("L'importanza dello scarico", "Why deloading matters")} accent="orange">
+            <GuideBlock id="deload" eyebrow={t("10 — Recupero", "10 — Recovery")} title={t("L'importanza dello scarico", "Why deloading matters")} accent="orange">
               <ProseCard>
                 <p className="prose-block mb-4">
                   {t(
@@ -953,7 +1086,7 @@ const Guide: React.FC = () => {
                     <strong className="text-zinc-800 dark:text-zinc-200">{t("Aumento dei tempi di recupero", "Longer rests")}</strong>{t(": pause più lunghe tra le serie.", ": longer breaks between sets.")}
                   </li>
                   <li>
-                    <strong className="text-zinc-800 dark:text-zinc-200">{t("Frequenza ridotta", "Lower frequency")}</strong>{t(": allenarsi meno volte nella settimana di scarico.", ": train fewer times in the deload week.")}
+                    <strong className="text-zinc-800 dark:text-zinc-200">{t("Frequenza ridotta", "Lower frequency")}</strong>{t(": bastano due sedute nella settimana di scarico.", ": two sessions are enough in the deload week.")}
                   </li>
                 </ul>
 

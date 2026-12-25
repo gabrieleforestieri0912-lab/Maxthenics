@@ -12,22 +12,32 @@ export const faqs: FAQItemData[] = [
   {
     question: "Cos'è Maxthenics?",
     answer:
-      "Una piattaforma di calisthenics in beta gratuita: tre programmi base, un generatore di schede con AI e Sthenox, un coach AI in chat.",
+      "Una piattaforma di calisthenics: 15 programmi settimana per settimana, un generatore di schede con AI, Sthenox (un coach AI in chat) e la Calisthenics Room, il coaching 1:1 con una persona.",
     tag: "Piattaforma",
     questionEn: "What is Maxthenics?",
     answerEn:
-      "A calisthenics platform in free beta: three foundation programs, an AI plan generator and Sthenox, an AI chat coach.",
+      "A calisthenics platform: 15 week-by-week programs, an AI plan generator, Sthenox (an AI chat coach) and the Calisthenics Room, 1:1 coaching with a person.",
     tagEn: "Platform",
   },
   {
     question: "Quanto costa?",
     answer:
-      "Niente, durante la beta. I programmi avanzati sono segnati come \"in arrivo\" e non si possono ancora comprare. Non ti chiediamo una carta.",
-    tag: "Beta",
+      "Tre programmi, la chat e tre schede AI ogni 30 giorni sono gratuiti. Gli altri programmi si comprano una volta, da 39 a 169 euro, oppure si aprono tutti con un piano da 7,99 euro al mese. La Room parte da 79 euro.",
+    tag: "Prezzi",
     questionEn: "How much does it cost?",
     answerEn:
-      "Nothing during the beta. Advanced programs are marked \"coming soon\" and can't be purchased yet. We don't ask for a card.",
-    tagEn: "Beta",
+      "Three programs, the chat and three AI plans every 30 days are free. The other programs are a one-time purchase, from 39 to 169 euros, or you can open them all with a plan from 7.99 euros a month. The Room starts at 79 euros.",
+    tagEn: "Prices",
+  },
+  {
+    question: "Come disdico un piano?",
+    answer:
+      "Dalla dashboard, con il pulsante \"Disdici il piano\". Resta attivo fino alla fine del mese già pagato e poi non si rinnova. I programmi comprati singolarmente restano tuoi.",
+    tag: "Piani",
+    questionEn: "How do I cancel a plan?",
+    answerEn:
+      "From your dashboard, with the \"Cancel plan\" button. It stays active until the end of the month you already paid for, then it doesn't renew. Programs you bought individually stay yours.",
+    tagEn: "Plans",
   },
   {
     question: "È adatto ai principianti?",

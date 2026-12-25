@@ -25,8 +25,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("Quali dati raccogliamo", "What data we collect"),
           body: t(
-            "Account: nome, email e password (salvata solo in forma cifrata), oppure nome, email e foto se accedi con Google. Allenamento: quello che inserisci nel generatore, come età, peso, altezza, sesso, obiettivi e attrezzatura. Messaggi: le conversazioni con Sthenox e ciò che ci scrivi dalla pagina Contattaci.",
-            "Account: name, email and password (stored only in hashed form), or name, email and photo if you sign in with Google. Training: what you enter in the generator, such as age, weight, height, sex, goals and equipment. Messages: your conversations with Sthenox and what you write to us from the Contact page."
+            "Account: nome, email e password (salvata solo in forma cifrata), oppure nome, email e foto se accedi con Google. Allenamento: quello che inserisci nel generatore, come età, peso, altezza, sesso, obiettivi e attrezzatura. Messaggi: le conversazioni con Sthenox e ciò che ci scrivi dalla pagina Contattaci. Acquisti: cosa hai comprato e lo stato del tuo piano.",
+            "Account: name, email and password (stored only in hashed form), or name, email and photo if you sign in with Google. Training: what you enter in the generator, such as age, weight, height, sex, goals and equipment. Messages: your conversations with Sthenox and what you write to us from the Contact page. Purchases: what you bought and your plan status."
           ),
         },
         {
@@ -46,8 +46,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("Chi li riceve", "Who receives them"),
           body: t(
-            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
-            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
+            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), Stripe (pagamenti: i dati della carta li vede solo Stripe), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
+            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), Stripe (payments: only Stripe sees your card details), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
           ),
         },
         {

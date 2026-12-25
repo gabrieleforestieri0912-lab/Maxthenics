@@ -30,10 +30,8 @@ describe('seo helpers', () => {
     expect(route.crawlable?.h1).toBeTruthy();
   });
 
-  it('does not advertise paid programs as purchasable during the beta', () => {
-    const paid = resolveCatchAllRoute(['program', '303']);
-    expect(JSON.stringify(paid)).not.toMatch(/InStock|149/);
-    expect(JSON.stringify(resolveCatchAllRoute(['program', '101']))).toContain('InStock');
+  it('publishes the catalogue price of paid programs', () => {
+    expect(JSON.stringify(resolveCatchAllRoute(['program', '303']))).toMatch(/"price":149.*InStock/);
   });
 
   it('unknown program ids fall back to noindex (soft 404)', () => {

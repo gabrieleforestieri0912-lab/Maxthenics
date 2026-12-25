@@ -4,7 +4,9 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { getEnv } from '@/lib/env';
 import type { NextRequest } from 'next/server';
-import { programData, getAllProgramsList, getProgramByIdList } from '@/data/programs';
+import { getProgramByIdList } from '@/data/programs';
+import { roomPlans } from '@/data/room';
+
 const JWT_SECRET = getEnv().JWT_SECRET;
 
 function getUserIdFromToken(request: NextRequest): string | null {
@@ -36,44 +38,19 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Utente non trovato' }, { status: 404 });
     }
 
-    const allPrograms = getAllProgramsList(programData);
-
-    const purchases = user.purchases.map((programId: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-      const idStr = programId.toString();
-      const staticProgram = allPrograms.find(p => p.id.toString() === idStr);
-
+    const purchases = user.purchases.map((entry) => {
+      const [id, until] = String(entry).split('@');
+      const room = roomPlans.find((plan) => plan.id === id);
+      if (room) return { id: entry, title: room.title, titleEn: room.titleEn, price: room.price, until };
+      const program = getProgramByIdList(id);
       return {
-        id: idStr,
-        _id: idStr,
-        orderNumber: `ORD-${idStr.slice(-6).toUpperCase()}`,
-        date: user.createdAt,
-        total: staticProgram?.price || 0,
-        status: 'Completato',
-        items: [
-          {
-            title: staticProgram?.title || 'Programma Sconosciuto',
-            price: staticProgram?.price || 0,
-          }
-        ]
+        id: entry,
+        title: program?.title ?? 'Programma non più in catalogo',
+        titleEn: program?.titleEn ?? program?.title ?? 'Program no longer available',
+        price: program?.price ?? 0,
+        ...(program ? { programId: program.id } : {}),
       };
     });
-
-    if (user.subscriptionStatus === 'active' && user.subscriptionTier === 'elite') {
-      purchases.push({
-        id: 'elite-subscription',
-        _id: 'elite-subscription',
-        orderNumber: 'SUBS-ELITE',
-        date: user.createdAt,
-        total: 0,
-        status: 'Completato',
-        items: [
-          {
-            title: 'Calisthenics Room - Elite Coaching',
-            price: 0,
-          }
-        ]
-      });
-    }
 
     return NextResponse.json(purchases);
   } catch (error) {

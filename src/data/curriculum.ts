@@ -1,8 +1,7 @@
-// ─── Lesson-based curriculum model (PRIME PULL style) ───
-// Every training program exposes a structured curriculum:
-// theory → anatomy & biomechanics → technique → plan → workout plans →
-// exercise videos → secret tips. Bilingual (IT/EN), generated per program
-// from its skill focus so all 15 programs share the same structure.
+// Indice delle lezioni di ogni programma: titoli e descrizioni, visibili a tutti.
+// Il testo delle lezioni sta in programLessons.ts e arriva solo a chi ha accesso.
+import { exerciseDatabase } from './exercises';
+import { tr } from './exerciseI18n';
 
 export type LessonKind =
   | 'intro'
@@ -11,7 +10,7 @@ export type LessonKind =
   | 'technique'
   | 'plan'
   | 'workout'
-  | 'video'
+  | 'exercise'
   | 'tips';
 
 export interface Lesson {
@@ -21,7 +20,6 @@ export interface Lesson {
   titleEn: string;
   description: string;
   descriptionEn: string;
-  minutes: number;
   /** Watchable without owning the program (used by the sales-page preview). */
   freePreview?: boolean;
   /** Deep link into the member-area exercise library (when known). */
@@ -36,7 +34,7 @@ export interface CurriculumSection {
 }
 
 export interface CurriculumHighlight {
-  icon: 'workouts' | 'videos' | 'theory';
+  icon: 'workouts' | 'exercises' | 'theory';
   text: string;
   textEn: string;
 }
@@ -46,10 +44,9 @@ export interface ProgramCurriculum {
   sections: CurriculumSection[];
   highlights: CurriculumHighlight[];
   totalLessons: number;
-  totalMinutes: number;
 }
 
-// ─── Program length (weeks) — mirrors programWorkoutPlans in ProgramContent ───
+// Durata e sedute: programPlans.test.ts controlla che coincidano con le schede
 export const PROGRAM_WEEKS: Record<number, number> = {
   101: 4, 102: 3, 103: 6,
   201: 8, 202: 10, 203: 12,
@@ -57,173 +54,103 @@ export const PROGRAM_WEEKS: Record<number, number> = {
   401: 8, 402: 10, 403: 12, 404: 6, 405: 12, 406: 12,
 };
 
+export const sessionsPerWeek = (programId: number) => (programId === 406 ? 5 : 4);
+
 // ─── Skill focus per program (drives lesson titles) ───
 interface SkillMeta {
   skill1: string; skill1En: string;
   skill2: string; skill2En: string;
-  videos: { name: string; nameEn: string; exerciseId?: string }[];
+  exerciseIds: string[];
 }
 
 const SKILL_META: Record<number, SkillMeta> = {
   101: {
     skill1: 'Piegamenti', skill1En: 'Push-ups',
     skill2: 'Trazioni', skill2En: 'Pull-ups',
-    videos: [
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-      { name: 'Squat a corpo libero', nameEn: 'Bodyweight squats', exerciseId: 'bw-002' },
-      { name: 'Plank', nameEn: 'Plank', exerciseId: 'bw-003' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['sk-050', 'bw-002', 'bw-003', 'sk-018'],
   },
   102: {
     skill1: 'Hollow Body', skill1En: 'Hollow Body',
     skill2: 'Plank avanzato', skill2En: 'Advanced Plank',
-    videos: [
-      { name: 'Plank', nameEn: 'Plank', exerciseId: 'bw-003' },
-      { name: 'Hollow Body Rock', nameEn: 'Hollow Body Rock' },
-      { name: 'Arch Body Rock', nameEn: 'Arch Body Rock' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['bw-003', 'bw-034', 'bw-035', 'sk-026'],
   },
   103: {
     skill1: 'Trazioni', skill1En: 'Pull-ups',
     skill2: 'Dip alle parallele', skill2En: 'Parallel-bar Dips',
-    videos: [
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-      { name: 'Dip alle parallele', nameEn: 'Parallel-bar Dips' },
-      { name: 'Squat a corpo libero', nameEn: 'Bodyweight squats', exerciseId: 'bw-002' },
-    ],
+    exerciseIds: ['bw-004', 'bw-001', 'bw-027', 'sk-018'],
   },
   201: {
     skill1: 'Front Lever', skill1En: 'Front Lever',
     skill2: 'Trazioni zavorrate', skill2En: 'Weighted Pull-ups',
-    videos: [
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-      { name: 'Tuck Front Lever', nameEn: 'Tuck Front Lever', exerciseId: 'bw-008' },
-      { name: 'Front Lever', nameEn: 'Front Lever', exerciseId: 'bw-009' },
-      { name: 'Retrazione scapolare', nameEn: 'Scapular retraction' },
-    ],
+    exerciseIds: ['bw-008', 'bw-008-adv', 'sk-011', 'bw-004'],
   },
   202: {
     skill1: 'Straddle Front Lever', skill1En: 'Straddle Front Lever',
     skill2: 'Muscle-Up', skill2En: 'Muscle-Up',
-    videos: [
-      { name: 'Front Lever', nameEn: 'Front Lever', exerciseId: 'bw-009' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-      { name: 'Muscle-Up', nameEn: 'Muscle-Up', exerciseId: 'bw-014' },
-      { name: 'One-leg Front Lever', nameEn: 'One-leg Front Lever' },
-    ],
+    exerciseIds: ['bw-009', 'bw-008-one-leg', 'sk-013', 'bw-014'],
   },
   203: {
     skill1: 'Full Front Lever', skill1En: 'Full Front Lever',
     skill2: 'Muscle-Up', skill2En: 'Muscle-Up',
-    videos: [
-      { name: 'Full Front Lever', nameEn: 'Full Front Lever', exerciseId: 'bw-009-full' },
-      { name: 'Muscle-Up', nameEn: 'Muscle-Up', exerciseId: 'bw-014' },
-      { name: 'Trazioni zavorrate', nameEn: 'Weighted pull-ups', exerciseId: 'bw-004' },
-      { name: 'Front Lever Pull-up', nameEn: 'Front Lever Pull-ups' },
-    ],
+    exerciseIds: ['bw-009-full', 'bw-030', 'sk-015', 'bw-014'],
   },
   301: {
     skill1: 'Tuck Planche', skill1En: 'Tuck Planche',
     skill2: 'Planche Lean', skill2En: 'Planche Lean',
-    videos: [
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-      { name: 'Tuck Planche', nameEn: 'Tuck Planche', exerciseId: 'bw-010' },
-      { name: 'Planche Lean', nameEn: 'Planche Lean' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['sk-001', 'sk-002', 'bw-010', 'sk-017'],
   },
   302: {
     skill1: 'Straddle Planche', skill1En: 'Straddle Planche',
     skill2: 'Planche Push-up', skill2En: 'Planche Push-ups',
-    videos: [
-      { name: 'Straddle Planche', nameEn: 'Straddle Planche', exerciseId: 'bw-011' },
-      { name: 'Tuck Planche', nameEn: 'Tuck Planche', exerciseId: 'bw-010' },
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-      { name: 'Pike Push-up', nameEn: 'Pike Push-ups' },
-    ],
+    exerciseIds: ['sk-004', 'sk-006', 'bw-011', 'sk-005'],
   },
   303: {
     skill1: 'Full Planche', skill1En: 'Full Planche',
     skill2: 'Planche Push-up', skill2En: 'Planche Push-ups',
-    videos: [
-      { name: 'Straddle Planche', nameEn: 'Straddle Planche', exerciseId: 'bw-011' },
-      { name: 'Tuck Planche', nameEn: 'Tuck Planche', exerciseId: 'bw-010' },
-      { name: 'Muscle-Up', nameEn: 'Muscle-Up', exerciseId: 'bw-014' },
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-    ],
+    exerciseIds: ['sk-008', 'bw-011', 'sk-010', 'bw-024'],
   },
   401: {
     skill1: 'Handstand libera', skill1En: 'Freestanding Handstand',
     skill2: 'Handstand Push-up', skill2En: 'Handstand Push-ups',
-    videos: [
-      { name: 'Handstand al muro', nameEn: 'Wall handstand', exerciseId: 'bw-012' },
-      { name: 'Handstand Push-up', nameEn: 'Handstand Push-ups', exerciseId: 'bw-024' },
-      { name: 'Wall Walk', nameEn: 'Wall Walk' },
-      { name: 'Handstand Walk', nameEn: 'Handstand Walk' },
-    ],
+    exerciseIds: ['sk-037', 'sk-039', 'bw-012', 'bw-024'],
   },
   402: {
     skill1: 'Back Lever', skill1En: 'Back Lever',
     skill2: 'German Hang', skill2En: 'German Hang',
-    videos: [
-      { name: 'German Hang', nameEn: 'German Hang' },
-      { name: 'Tuck Back Lever', nameEn: 'Tuck Back Lever' },
-      { name: 'Back Lever', nameEn: 'Back Lever', exerciseId: 'bw-020' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['bw-020-german', 'bw-020-tuck', 'sk-022', 'bw-020'],
   },
   403: {
     skill1: 'Human Flag', skill1En: 'Human Flag',
     skill2: 'Maltese', skill2En: 'Maltese',
-    videos: [
-      { name: 'Tuck Human Flag', nameEn: 'Tuck Human Flag' },
-      { name: 'Human Flag', nameEn: 'Human Flag', exerciseId: 'bw-019' },
-      { name: 'Straddle Planche', nameEn: 'Straddle Planche', exerciseId: 'bw-011' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['bw-019', 'sk-023', 'sk-019', 'sk-046'],
   },
   404: {
     skill1: 'Dragon Flag', skill1En: 'Dragon Flag',
     skill2: 'Front Lever', skill2En: 'Front Lever',
-    videos: [
-      { name: 'Tuck Dragon Flag', nameEn: 'Tuck Dragon Flag' },
-      { name: 'Dragon Flag', nameEn: 'Dragon Flag', exerciseId: 'bw-018' },
-      { name: 'Front Lever', nameEn: 'Front Lever', exerciseId: 'bw-009' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-    ],
+    exerciseIds: ['bw-018-tuck', 'sk-025', 'sk-024', 'bw-018'],
   },
   405: {
     skill1: 'Prehab spalle', skill1En: 'Shoulder prehab',
     skill2: 'Prehab gomiti e polsi', skill2En: 'Elbow & wrist prehab',
-    videos: [
-      { name: 'Shoulder Shield Flow', nameEn: 'Shoulder Shield Flow' },
-      { name: 'Elbow Rehab Flow', nameEn: 'Elbow Rehab Flow' },
-      { name: 'Wrist & Ankle Mobility', nameEn: 'Wrist & Ankle Mobility' },
-      { name: 'Full-body Prehab Flow', nameEn: 'Full-body Prehab Flow' },
-    ],
+    exerciseIds: ['sk-020', 'sk-034', 'sk-035', 'bw-026'],
   },
   406: {
     skill1: 'Ipertrofia Push', skill1En: 'Push hypertrophy',
     skill2: 'Ipertrofia Pull', skill2En: 'Pull hypertrophy',
-    videos: [
-      { name: 'Piegamenti', nameEn: 'Push-ups', exerciseId: 'bw-001' },
-      { name: 'Trazioni', nameEn: 'Pull-ups', exerciseId: 'bw-004' },
-      { name: 'Squat a corpo libero', nameEn: 'Bodyweight squats', exerciseId: 'bw-002' },
-      { name: 'Dip alle parallele', nameEn: 'Parallel-bar Dips' },
-    ],
+    exerciseIds: ['bw-027', 'bw-004', 'sk-029', 'bw-024'],
   },
 };
 
 const DEFAULT_META: SkillMeta = SKILL_META[101]!;
 
+export const getSkillNames = (programId: number) => SKILL_META[programId] ?? DEFAULT_META;
+
 // ─── Curriculum builder ───
 export function getCurriculum(programId: number): ProgramCurriculum {
-  const meta = SKILL_META[programId] ?? DEFAULT_META;
+  const meta = getSkillNames(programId);
   const weeks = PROGRAM_WEEKS[programId] ?? 8;
-  const routines = weeks * 4; // 4 training days per week
+  const sessions = sessionsPerWeek(programId);
+  const routines = weeks * sessions;
   const { skill1, skill1En, skill2, skill2En } = meta;
 
   const sections: CurriculumSection[] = [
@@ -237,14 +164,14 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           title: 'Benvenuto nel programma', titleEn: 'Welcome to the program',
           description: 'Panoramica del percorso, obiettivi e come ottenere il massimo da ogni settimana.',
           descriptionEn: 'Program overview, goals and how to get the most out of every week.',
-          minutes: 6, freePreview: true,
+          freePreview: true,
         },
         {
           id: `${programId}-l02`, kind: 'intro',
           title: 'Come funziona il programma', titleEn: 'How the program works',
           description: 'Struttura delle settimane, giorni di allenamento, riscaldamento e progressione dei carichi.',
           descriptionEn: 'Week structure, training days, warm-up and load progression.',
-          minutes: 8, freePreview: true,
+          freePreview: true,
         },
       ],
     },
@@ -258,28 +185,18 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           title: 'Cosa genera progresso ed evoluzione', titleEn: 'What causes progress and evolution',
           description: 'Sovraccarico progressivo, specificità e continuità: i tre principi che guidano ogni adattamento.',
           descriptionEn: 'Progressive overload, specificity and consistency: the three principles behind every adaptation.',
-          minutes: 12,
         },
         {
           id: `${programId}-l04`, kind: 'theory',
           title: 'Come crescere e come sbloccare le skill', titleEn: 'How to gain muscle & master skills',
           description: 'Ipertrofia e apprendimento motorio: volumi, intensità e densità per massa e skill.',
           descriptionEn: 'Hypertrophy and motor learning: volume, intensity and density for mass and skills.',
-          minutes: 14,
-        },
-        {
-          id: `${programId}-l05`, kind: 'theory',
-          title: 'Come applicare i principi alla tua routine', titleEn: 'How to apply these principles to your routine',
-          description: 'Dal concetto alla pratica: tradurre i principi in serie, ripetizioni e recuperi.',
-          descriptionEn: 'From concept to practice: translating principles into sets, reps and rest.',
-          minutes: 11,
         },
         {
           id: `${programId}-l06`, kind: 'theory',
-          title: 'RPE, autoregolazione e tracciamento', titleEn: 'RPE, autoregulation & tracking',
-          description: 'Usare l’RPE per adattare ogni seduta al tuo stato di forma e tracciare i progressi.',
-          descriptionEn: 'Using RPE to adapt every session to your readiness and track progress.',
-          minutes: 10,
+          title: 'RIR, autoregolazione e diario', titleEn: 'RIR, autoregulation & logging',
+          description: 'Usare il margine a fine serie per adattare la seduta e segnare i progressi.',
+          descriptionEn: 'Using reps in reserve to adapt each session and log progress.',
         },
       ],
     },
@@ -289,25 +206,16 @@ export function getCurriculum(programId: number): ProgramCurriculum {
       titleEn: 'Anatomy & Biomechanics',
       lessons: [
         {
-          id: `${programId}-l07`, kind: 'anatomy',
-          title: 'Ripasso di anatomia', titleEn: 'Anatomy recap',
-          description: 'I muscoli coinvolti, catene cinetiche e ruolo di scapole, core e anca.',
-          descriptionEn: 'Muscles involved, kinetic chains and the role of scapulae, core and hips.',
-          minutes: 12,
-        },
-        {
           id: `${programId}-l08`, kind: 'anatomy',
-          title: `Biomeccanica di ${skill1}`, titleEn: `${skill1En} biomechanics`,
-          description: `Leve, momenti di forza e punti critici della tecnica di ${skill1}.`,
-          descriptionEn: `Levers, torque and technical sticking points of the ${skill1En}.`,
-          minutes: 13,
+          title: 'Muscoli e leve', titleEn: 'Muscles and levers',
+          description: `Muscoli e leve di ${skill1} e ${skill2}.`,
+          descriptionEn: `Muscles and levers of ${skill1En} and ${skill2En}.`,
         },
         {
           id: `${programId}-l09`, kind: 'anatomy',
           title: 'Leve, genetica e differenze individuali', titleEn: 'Levers, genetics & individual differences',
           description: 'Perché la stessa skill è più facile o difficile in base ad antropometria ed esperienza.',
           descriptionEn: 'Why the same skill feels easier or harder depending on anthropometry and background.',
-          minutes: 9,
         },
       ],
     },
@@ -321,21 +229,18 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           title: `Tecnica: ${skill1}`, titleEn: `${skill1En} technique`,
           description: `Setup, esecuzione e respirazione per ${skill1}, passo dopo passo.`,
           descriptionEn: `Setup, execution and breathing for the ${skill1En}, step by step.`,
-          minutes: 15,
         },
         {
           id: `${programId}-l11`, kind: 'technique',
           title: `Tecnica: ${skill2}`, titleEn: `${skill2En} technique`,
           description: `Setup, esecuzione e respirazione per ${skill2}, passo dopo passo.`,
           descriptionEn: `Setup, execution and breathing for ${skill2En}, step by step.`,
-          minutes: 15,
         },
         {
           id: `${programId}-l12`, kind: 'technique',
           title: 'Errori comuni e correzioni', titleEn: 'Common mistakes & fixes',
           description: 'Gli errori più frequenti, come riconoscerli e come correggerli.',
           descriptionEn: 'The most frequent mistakes, how to spot them and how to fix them.',
-          minutes: 10,
         },
       ],
     },
@@ -349,35 +254,30 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           title: 'Quali sono i metodi migliori?', titleEn: 'What are the best methods?',
           description: 'Isometrie, eccentriche, zavorre e volume: quando usare ciascun metodo.',
           descriptionEn: 'Isometrics, eccentrics, added load and volume: when to use each method.',
-          minutes: 12,
         },
         {
           id: `${programId}-l14`, kind: 'plan',
           title: `Progressioni: ${skill1}`, titleEn: `${skill1En} progressions`,
           description: `La scala completa delle propedeutiche verso ${skill1}: quando avanzare e quando fermarsi.`,
           descriptionEn: `The full progression ladder to the ${skill1En}: when to move up and when to hold.`,
-          minutes: 14,
         },
         {
           id: `${programId}-l15`, kind: 'plan',
           title: `Progressioni: ${skill2}`, titleEn: `${skill2En} progressions`,
           description: `La scala completa delle propedeutiche verso ${skill2}: standard e test di passaggio.`,
           descriptionEn: `The full progression ladder to ${skill2En}: standards and gate tests.`,
-          minutes: 14,
         },
         {
           id: `${programId}-l16`, kind: 'plan',
           title: 'Come strutturare ogni seduta', titleEn: 'How to structure each session',
           description: 'Ordine degli esercizi, riscaldamento specifico, lavoro principale e defaticamento.',
           descriptionEn: 'Exercise order, specific warm-up, main work and cool-down.',
-          minutes: 9,
         },
         {
           id: `${programId}-l17`, kind: 'plan',
           title: 'Scarico, recupero e prevenzione', titleEn: 'Deload, recovery & prevention',
           description: 'Settimane di scarico, sonno, gestione dei fastidi e segnali di sovraccarico.',
           descriptionEn: 'Deload weeks, sleep, managing niggles and overreaching signals.',
-          minutes: 10,
         },
       ],
     },
@@ -388,38 +288,33 @@ export function getCurriculum(programId: number): ProgramCurriculum {
       lessons: [
         {
           id: `${programId}-l18`, kind: 'workout',
-          title: 'Livelli e presentazione dei workout', titleEn: 'Levels & workouts presentation',
-          description: 'Come sono organizzati i livelli e come scegliere il tuo punto di partenza.',
-          descriptionEn: 'How levels are organized and how to choose your starting point.',
-          minutes: 8,
+          title: 'Scegli il tuo punto di partenza', titleEn: 'Choose your starting point',
+          description: 'Come sono divise le schede e quale variante usare il primo giorno.',
+          descriptionEn: 'How the tables are organized and which variation to use on day one.',
         },
         {
           id: `${programId}-l19`, kind: 'workout',
-          title: 'Livello Beginner: schede e tabelle', titleEn: 'Beginner level: plans & tables',
-          description: 'Le schede del livello base con esercizi, serie, ripetizioni e recuperi.',
-          descriptionEn: 'Beginner-level plans with exercises, sets, reps and rest.',
-          minutes: 12,
+          title: 'Fase di accumulo', titleEn: 'Accumulation phase',
+          description: 'Come leggere e far crescere le schede della prima fase.',
+          descriptionEn: 'How to read and progress the first-phase tables.',
         },
-        {
-          id: `${programId}-l20`, kind: 'workout',
-          title: 'Livello Intermediate: schede e tabelle', titleEn: 'Intermediate level: plans & tables',
-          description: 'Le schede del livello intermedio con lavoro specifico e isolato.',
-          descriptionEn: 'Intermediate-level plans with specific and isolated work.',
-          minutes: 12,
-        },
-        {
-          id: `${programId}-l21`, kind: 'workout',
-          title: 'Livello Advanced: schede e tabelle', titleEn: 'Advanced level: plans & tables',
-          description: 'Le schede del livello avanzato con picchi di intensità e skill complete.',
-          descriptionEn: 'Advanced-level plans with intensity peaks and full skills.',
-          minutes: 12,
-        },
+        ...(weeks >= 6 ? [{
+          id: `${programId}-l20`, kind: 'workout' as const,
+          title: 'Fase di intensificazione', titleEn: 'Intensification phase',
+          description: 'Varianti più difficili: quando usarle e quando tornare indietro.',
+          descriptionEn: 'Harder variations: when to use them and when to step back.',
+        }] : []),
+        ...(weeks >= 10 ? [{
+          id: `${programId}-l21`, kind: 'workout' as const,
+          title: 'Fase di picco', titleEn: 'Peak phase',
+          description: 'Intensità alta, poco volume e test finale.',
+          descriptionEn: 'High intensity, low volume and the final test.',
+        }] : []),
         {
           id: `${programId}-l22`, kind: 'workout',
           title: 'Come gestire la settimana', titleEn: 'How to manage your weekly schedule',
-          description: 'Distribuire le 4 sedute nella settimana, giorni di riposo e attività leggere.',
-          descriptionEn: 'Fitting the 4 sessions into your week, rest days and light activity.',
-          minutes: 7,
+          description: `Distribuire le ${sessions} sedute nella settimana, giorni di riposo e attività leggere.`,
+          descriptionEn: `Fitting the ${sessions} sessions into your week, rest days and light activity.`,
         },
       ],
     },
@@ -427,16 +322,18 @@ export function getCurriculum(programId: number): ProgramCurriculum {
       id: 'videos',
       title: 'Tecnica degli esercizi',
       titleEn: 'Exercise technique',
-      lessons: meta.videos.map((v, i) => ({
-        id: `${programId}-v${i + 1}`,
-        kind: 'video' as const,
-        title: v.name,
-        titleEn: v.nameEn,
-        description: `Muscoli coinvolti, varianti e progressione di ${v.name}.`,
-        descriptionEn: `Muscles involved, variations and progression of ${v.nameEn}.`,
-        minutes: 5,
-        exerciseId: v.exerciseId,
-      })),
+      lessons: meta.exerciseIds.map((exerciseId, i) => {
+        const name = exerciseDatabase.find((e) => e.id === exerciseId)!.name;
+        return {
+          id: `${programId}-v${i + 1}`,
+          kind: 'exercise' as const,
+          title: name,
+          titleEn: tr(name, 'en'),
+          description: `Muscoli coinvolti, varianti e progressione di ${name}.`,
+          descriptionEn: `Muscles involved, variations and progression of ${tr(name, 'en')}.`,
+          exerciseId,
+        };
+      }),
     },
     {
       id: 'tips',
@@ -448,14 +345,12 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           title: `Consigli per ${skill1}`, titleEn: `Tips for ${skill1En}`,
           description: 'I trucchi pratici per lavorare meglio sulla skill.',
           descriptionEn: 'The practical tricks to work better on the skill.',
-          minutes: 9,
         },
         {
           id: `${programId}-t2`, kind: 'tips',
           title: 'Tocca a te: test e prossimi passi', titleEn: 'Your turn: test & next steps',
           description: 'Come testare i progressi, quando passare al programma successivo e come continuare.',
           descriptionEn: 'How to test progress, when to move to the next program and how to continue.',
-          minutes: 7,
         },
       ],
     },
@@ -469,7 +364,7 @@ export function getCurriculum(programId: number): ProgramCurriculum {
       textEn: `${routines} sessions over ${weeks} weeks`,
     },
     {
-      icon: 'videos',
+      icon: 'exercises',
       text: 'Schede degli esercizi con varianti e progressioni',
       textEn: 'Exercise sheets with variations and progressions',
     },
@@ -485,6 +380,5 @@ export function getCurriculum(programId: number): ProgramCurriculum {
     sections,
     highlights,
     totalLessons: allLessons.length,
-    totalMinutes: allLessons.reduce((sum, l) => sum + l.minutes, 0),
   };
 }

@@ -1,19 +1,20 @@
+import { hasActivePlan } from '../lib/access';
+
 export interface SubscriptionPlan {
-  id: string;
+  id: 'free' | 'base' | 'pro' | 'elite';
   name: string;
+  /** Euro al mese */
   price: number;
   iconName: 'Zap' | 'Star' | 'ShieldCheck' | 'Dumbbell';
-  features: string[];
-  description: string;
-  popular?: boolean;
+  /** Schede generate con l'AI ogni 30 giorni */
+  aiPlans: number;
   highlight?: boolean;
-  period?: string;
-  cta?: string;
-  // ── English translations (progressive enhancement: UI falls back to IT) ──
-  featuresEn?: string[];
-  descriptionEn?: string;
-  periodEn?: string;
-  ctaEn?: string;
+  description: string;
+  descriptionEn: string;
+  features: string[];
+  featuresEn: string[];
+  cta: string;
+  ctaEn: string;
 }
 
 export const subscriptionPlans: SubscriptionPlan[] = [
@@ -22,91 +23,69 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: 'Free',
     price: 0,
     iconName: 'Zap',
+    aiPlans: 3,
+    description: 'Per iniziare ad allenarti',
+    descriptionEn: 'To start training',
     features: [
-      '1 programma principiante preimpostato',
-      'Timer allenamento con intervalli',
-      'Registro pesi ultime 10 sessioni',
-      'Community pubblica Maxthenics',
-      'Newsletter settimanale tecnica',
-      '3 messaggi Sthenox AI Coach',
-      'Tracciamento calorie base',
+      '3 programmi base completi',
+      '3 schede AI ogni 30 giorni',
+      'Chat con il coach AI Sthenox',
+      'Guida al calisthenics',
+      'Export delle schede in PDF, TXT, CSV e JSON',
     ],
-    description: 'Per provare senza impegno',
-    period: 'Sempre',
-    cta: 'Inizia Gratis',
     featuresEn: [
-      '1 preset beginner program',
-      'Workout timer with intervals',
-      'Weight log of last 10 sessions',
-      'Public Maxthenics community',
-      'Weekly technique newsletter',
-      '3 Sthenox AI Coach messages',
-      'Basic calorie tracking',
+      '3 complete foundation programs',
+      '3 AI plans every 30 days',
+      'Chat with Sthenox, the AI coach',
+      'Calisthenics guide',
+      'Plan export to PDF, TXT, CSV and JSON',
     ],
-    descriptionEn: 'To try with no commitment',
-    periodEn: 'Forever',
-    ctaEn: 'Start Free',
+    cta: 'Inizia gratis',
+    ctaEn: 'Start free',
   },
   {
     id: 'base',
     name: 'Base',
     price: 7.99,
     iconName: 'Dumbbell',
+    aiPlans: 10,
+    description: 'Tutti i programmi, finché resti abbonato',
+    descriptionEn: 'Every program while you are subscribed',
     features: [
-      'Tutti i programmi skill (Planche, Front Lever, Handstand)',
-      'Pianificazione settimanale automatica',
-      'Storico illimitato pesi e volumi',
-      'Grafici progressione per esercizio',
-      'Sthenox AI: messaggi illimitati',
-      'Export PDF programma settimanale',
-      'Supporto email risposta 48h',
+      'Tutto quello che c\'è in Free',
+      'Tutti i 15 programmi: Front Lever, Planche, skill e ipertrofia',
+      '10 schede AI ogni 30 giorni',
+      'Disdici dalla dashboard quando vuoi',
     ],
-    description: 'Per atleti che fanno sul serio',
-    period: 'Mese',
-    cta: 'Inizia Ora',
     featuresEn: [
-      'All skill programs (Planche, Front Lever, Handstand)',
-      'Automatic weekly planning',
-      'Unlimited weight and volume history',
-      'Progression charts per exercise',
-      'Sthenox AI: unlimited messages',
-      'Weekly program PDF export',
-      'Email support with 48h reply',
+      'Everything in Free',
+      'All 15 programs: Front Lever, Planche, skills and hypertrophy',
+      '10 AI plans every 30 days',
+      'Cancel from your dashboard anytime',
     ],
-    descriptionEn: 'For athletes who mean business',
-    periodEn: 'Month',
-    ctaEn: 'Start Now',
+    cta: 'Scegli Base',
+    ctaEn: 'Choose Base',
   },
   {
     id: 'pro',
     name: 'Pro',
     price: 9.99,
     iconName: 'Star',
-    features: [
-      'Tutti i programmi skill e forza',
-      'Generazione programmi con AI',
-      'Analisi video con feedback biomeccanico',
-      'Sthenox AI: analisi RPE e auto-regolazione',
-      'Tutte le video-lezioni 4K',
-      'Piani nutrizionali personalizzati',
-      'Supporto prioritario risposta 12h',
-    ],
-    popular: true,
+    aiPlans: 30,
     highlight: true,
-    description: 'Il piano più completo',
-    period: 'Mese',
-    cta: 'Scegli Pro',
-    featuresEn: [
-      'All skill and strength programs',
-      'AI program generation',
-      'Video analysis with biomechanical feedback',
-      'Sthenox AI: RPE analysis and auto-regulation',
-      'All 4K video lessons',
-      'Personalized nutrition plans',
-      'Priority support with 12h reply',
+    description: 'Per chi cambia spesso scheda',
+    descriptionEn: 'If you change plans often',
+    features: [
+      'Tutto quello che c\'è in Base',
+      '30 schede AI ogni 30 giorni',
+      'Disdici dalla dashboard quando vuoi',
     ],
-    descriptionEn: 'The most complete plan',
-    periodEn: 'Month',
+    featuresEn: [
+      'Everything in Base',
+      '30 AI plans every 30 days',
+      'Cancel from your dashboard anytime',
+    ],
+    cta: 'Scegli Pro',
     ctaEn: 'Choose Pro',
   },
   {
@@ -114,29 +93,25 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: 'Elite',
     price: 14.99,
     iconName: 'ShieldCheck',
+    aiPlans: 30,
+    description: 'Con una persona che ti segue',
+    descriptionEn: 'With a person following you',
     features: [
-      'Sessioni 1:1 mensili con coach',
-      'Programmazione annuale personalizzata',
-      'Analisi video settimanale approfondita',
-      'Coach dedicato via WhatsApp 7/7',
-      'Piano nutrizionale mensile su misura',
-      'Sthenox AI modello dedicato prioritario',
-      'Supporto 24/7 risposta entro 2h',
+      'Tutto quello che c\'è in Pro',
+      'Una sessione 1:1 al mese con il coach',
+      'Disdici dalla dashboard quando vuoi',
     ],
-    description: 'Per chi vive di calisthenics',
-    period: 'Mese',
-    cta: 'Diventa Elite',
     featuresEn: [
-      'Monthly 1:1 coach sessions',
-      'Personalized yearly programming',
-      'In-depth weekly video analysis',
-      'Dedicated coach via WhatsApp 7/7',
-      'Tailored monthly nutrition plan',
-      'Priority dedicated Sthenox AI model',
-      '24/7 support with 2h reply',
+      'Everything in Pro',
+      'One 1:1 session with the coach every month',
+      'Cancel from your dashboard anytime',
     ],
-    descriptionEn: 'For those who live calisthenics',
-    periodEn: 'Month',
-    ctaEn: 'Go Elite',
+    cta: 'Scegli Elite',
+    ctaEn: 'Choose Elite',
   },
 ];
+
+export function aiPlansPerMonth(user: { subscriptionStatus?: string; subscriptionTier?: string }): number {
+  const tier = hasActivePlan(user) ? user.subscriptionTier : 'free';
+  return subscriptionPlans.find((plan) => plan.id === tier)!.aiPlans;
+}

@@ -23,8 +23,8 @@ const Home: React.FC = () => {
       <SEO
         title="Home"
         description={t(
-          "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. In beta gratuita.",
-          "Free calisthenics programs, an AI plan generator and a chat coach. In free beta."
+          "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
+          "Week-by-week calisthenics programs, an AI plan generator and a chat coach. Three programs are free."
         )}
       />
 
@@ -55,7 +55,7 @@ const Home: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-200 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 text-xs font-mono uppercase tracking-wider mb-6"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> {t("Beta gratuita", "Free beta")}
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> {t("Calisthenics con metodo", "Calisthenics with a method")}
           </motion.div>
 
           {/* Main H1 Title (Max 2 Lines, Balanced Size) */}
@@ -76,8 +76,8 @@ const Home: React.FC = () => {
             className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed mb-10"
           >
             {t(
-              "Tre programmi base pronti, una scheda generata dall'AI su livello, attrezzatura e tempo, e un coach in chat per i dubbi. Tutto gratis durante la beta.",
-              "Three ready-made foundation programs, an AI plan built on your level, equipment and time, and a chat coach for your questions. All free during the beta."
+              "Quindici programmi settimana per settimana, una scheda generata dall'AI su livello, attrezzatura e tempo, e un coach in chat per i dubbi. Inizi gratis.",
+              "Fifteen week-by-week programs, an AI plan built on your level, equipment and time, and a chat coach for your questions. You start for free."
             )}
           </motion.p>
 
@@ -151,8 +151,8 @@ const Home: React.FC = () => {
             </p>
             <p>
               {t(
-                "Siamo in beta: alcune parti mancano ancora e il tuo parere serve a decidere cosa costruire dopo.",
-                "We're in beta: some parts are still missing, and your feedback helps decide what we build next."
+                "Se vuoi una persona che ti segua, nella Calisthenics Room lavori ogni settimana con un coach.",
+                "If you want a person to follow you, in the Calisthenics Room you work with a coach every week."
               )}
             </p>
           </div>
@@ -161,7 +161,7 @@ const Home: React.FC = () => {
             <div className="grid sm:grid-cols-3 gap-4 text-left">
               {[
                 { title: t("Progressioni passo dopo passo", "Step-by-step progressions"), desc: t("Ogni esercizio indica la variante più facile e quella più difficile, così sai da dove partire.", "Every exercise lists an easier and a harder variation, so you know where to start.") },
-                { title: t("Piani settimana per settimana", "Week-by-week plans"), desc: t("Quattro sedute a settimana con serie, ripetizioni, recuperi, riscaldamento e defaticamento.", "Four sessions a week with sets, reps, rest, warm-up and cool-down.") },
+                { title: t("Piani settimana per settimana", "Week-by-week plans"), desc: t("Quattro o cinque sedute a settimana con serie, ripetizioni, recuperi, riscaldamento e defaticamento.", "Four or five sessions a week with sets, reps, rest, warm-up and cool-down.") },
                 { title: t("Coach AI in chat", "AI coach in chat"), desc: t("Sthenox risponde ai dubbi su tecnica, varianti, volume e mobilità.", "Sthenox answers questions about technique, variations, volume and mobility.") },
               ].map((item) => (
                 <div key={item.title} className="group card card-hover relative overflow-hidden p-6">
@@ -278,7 +278,7 @@ const Home: React.FC = () => {
 
             <div className="relative z-10 max-w-4xl mx-auto text-center">
               <div className="eyebrow-pill mb-8">
-                <Crown size={12} /> {t("Servizio di Coaching Élite", "Elite Coaching Service")}
+                <Crown size={12} /> {t("Coaching 1:1", "1:1 Coaching")}
               </div>
               <h2 className="page-title mb-8 text-4xl md:text-5xl">
                 Calisthenics <span className="text-red-500">Room</span>
@@ -287,30 +287,24 @@ const Home: React.FC = () => {
               <div className="space-y-6 text-base text-zinc-600 dark:text-zinc-400 leading-relaxed text-left md:text-center max-w-3xl mx-auto mb-12">
                 <p>
                   {t(
-                    "La Calisthenics Room è il nostro servizio di coaching 1:1 premium. Non un corso registrato né una serie di video generici: è un percorso individuale dove ogni seduta viene progettata, monitorata e corretta in tempo reale da un coach dedicato. Il programma non esiste fino a quando non iniziamo a lavorare insieme.",
-                    "The Calisthenics Room is our premium 1:1 coaching service. Not a recorded course or a set of generic videos: an individual path where every session is designed, monitored and corrected in real time by a dedicated coach. The program doesn't exist until we start working together."
+                    "Nella Calisthenics Room ti segue una persona. Il programma viene scritto per te dopo averti conosciuto: livello, obiettivi, infortuni passati, attrezzatura e tempo.",
+                    "In the Calisthenics Room a person follows you. Your program is written after getting to know you: level, goals, past injuries, equipment and time."
                   )}
                 </p>
                 <p>
                   {t(
-                    "Il processo inizia con un'analisi approfondita: video-analisi della tua tecnica attuale, valutazione dei punti di forza e delle debolezze, identificazione degli squilibri muscolari e definizione degli obiettivi a breve, medio e lungo termine. Da qui costruiamo un protocollo che evolve di settimana in settimana, mai uguale a sé stesso, sempre calibrato sul tuo recupero e sui tuoi progressi reali.",
-                    "The process starts with an in-depth analysis: video analysis of your current technique, assessment of strengths and weaknesses, identification of muscle imbalances and definition of short, medium and long-term goals. From there we build a protocol that evolves week by week, never the same, always calibrated on your recovery and real progress."
-                  )}
-                </p>
-                <p>
-                  {t(
-                    "Ogni sessione prevede correzioni in diretta via video, varianti istantanee quando un esercizio non risponde come previsto e un piano di lavoro che integra tecnica, condizionamento e mobilità. Il coach è disponibile su WhatsApp per dubbi, dubbi dell'ultimo minuto e aggiustamenti fuori orario. L'accesso è su richiesta perché ogni atleta merita attenzione totale, niente schede preconfezionate.",
-                    "Each session includes live video corrections, instant variations when an exercise doesn't respond as expected, and a work plan that integrates technique, conditioning and mobility. The coach is available on WhatsApp for questions, last-minute doubts and off-hours adjustments. Access is by request because every athlete deserves total attention, no pre-made plans."
+                    "Ogni settimana c'è una videochiamata 1:1 per guardare tecnica e progressi e decidere cosa cambiare, più una videochiamata di gruppo con chi segue lo stesso percorso.",
+                    "Every week there is a 1:1 video call to go over technique and progress and decide what to change, plus a group call with people on the same path."
                   )}
                 </p>
               </div>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12 max-w-3xl mx-auto text-left">
                 {[
-                  { label: t("Live Coaching", "Live Coaching"), sub: t("Ogni sessione è in diretta con video-analisi frame-by-frame della tua tecnica. Correggiamo l'esecuzione in tempo reale, non a posteriori.", "Every session is live with frame-by-frame video analysis of your technique. We correct execution in real time, not afterwards.") },
-                  { label: t("Supporto H24", "24/7 Support"), sub: t("Accesso diretto via WhatsApp per qualsiasi necessità: variazioni dell'ultimo minuto, dubbi sul recupero, ripensamenti sul programma.", "Direct WhatsApp access for any need: last-minute variations, recovery questions, program rethinks.") },
-                  { label: t("Protocolli Live", "Live Protocols"), sub: t("Il piano si modifica seduta dopo seduta in base alla tua risposta. Se un esercizio non funziona, lo sostituiamo subito.", "The plan changes session by session based on your response. If an exercise doesn't work, we replace it immediately.") },
-                  { label: t("Attenzione esclusiva", "Exclusive attention"), sub: t("Ogni coaching riceve attenzione dedicata e continuità nel tempo.", "Every coaching receives dedicated attention and continuity over time.") },
+                  { label: t("Videochiamata 1:1", "1:1 video call"), sub: t("Ogni settimana, con il tuo coach.", "Every week, with your coach.") },
+                  { label: t("Chiamata di gruppo", "Group call"), sub: t("Ogni settimana, e resta registrata.", "Every week, and it stays recorded.") },
+                  { label: t("Programma su misura", "Tailored program"), sub: t("Scritto per te e corretto nel tempo.", "Written for you and adjusted over time.") },
+                  { label: t("Community", "Community"), sub: t("Un gruppo riservato agli iscritti.", "A group reserved for members.") },
                 ].map((item) => (
                   <div key={item.label} className="group card card-hover relative overflow-hidden p-5">
                     <div className="card-lift" aria-hidden />
@@ -323,7 +317,7 @@ const Home: React.FC = () => {
               </div>
 
               <Button to="/calisthenics-room" size="lg">
-                {t("Richiedi accesso", "Request access")}
+                {t("Scopri la Room", "Discover the Room")}
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform duration-300 ease-out"

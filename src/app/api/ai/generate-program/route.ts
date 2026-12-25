@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Program from '@/models/Program';
+import User from '@/models/User';
+import { aiPlansPerMonth } from '@/config/plans';
 import { getEnv } from '@/lib/env';
 import { getUserId } from '@/lib/auth';
 import { z } from 'zod';
@@ -94,6 +96,19 @@ export async function POST(request: Request) {
         response.headers.set(key, value);
       });
       return response;
+    }
+
+    // shortcut: conta le schede salvate, cancellandole il conteggio riparte; serve un contatore a parte se qualcuno ne abusa
+    const user = await User.findById(userId);
+    if (!user) return NextResponse.json({ message: 'Accedi per generare un programma' }, { status: 401 });
+    const limit = aiPlansPerMonth(user);
+    const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const used = (await Program.findByUser(userId)).filter((p) => new Date(p.createdAt).getTime() > since).length;
+    if (used >= limit) {
+      return NextResponse.json(
+        { message: `Hai già generato ${limit} schede negli ultimi 30 giorni, il massimo del tuo piano.` },
+        { status: 403 }
+      );
     }
 
     const { preferences } = validation.data;

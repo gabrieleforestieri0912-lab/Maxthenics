@@ -22,7 +22,9 @@ import ThemeToggle from "../components/ThemeToggle";
 import SEO from "../components/SEO";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { PAYMENTS_ENABLED } from "../config/beta";
+import PlanCard from "../components/PlanCard";
+import { programData } from "../data/programs";
+import { hasActivePlan, hasProgramAccess, roomAccessUntil } from "../lib/access";
 import { isOnboarded } from "../lib/onboarding";
 import { safeJsonParse } from "../lib/safeJson";
 import type { SavedProgram } from "@/types/program";
@@ -76,18 +78,21 @@ const Dashboard: React.FC = () => {
 
   const tiers = {
     free: { icon: Zap, label: 'Free', color: 'text-zinc-500' },
+    base: { icon: Dumbbell, label: 'Base', color: 'text-red-500' },
     pro: { icon: Star, label: 'Pro', color: 'text-red-500' },
     elite: { icon: ShieldCheck, label: 'Elite', color: 'text-orange-500' },
   };
-  const tier = tiers[(user.subscriptionTier as keyof typeof tiers) || 'free'] ?? tiers.free;
+  const activePlan = hasActivePlan(user);
+  const roomUntil = roomAccessUntil(user);
+  const tier = activePlan ? tiers[user.subscriptionTier as keyof typeof tiers] : tiers.free;
   const TierIcon = tier.icon;
   const needsOnboarding = !isOnboarded(user.email);
   const shown = programs?.slice(0, 3) ?? [];
 
   const stats = [
-    { label: t("Programmi sbloccati", "Unlocked programs"), value: user.purchases?.length ?? 0, icon: ShoppingBag },
+    { label: t("Programmi sbloccati", "Unlocked programs"), value: Object.values(programData).flat().filter((p) => hasProgramAccess(user, p)).length, icon: ShoppingBag },
     { label: t("Programmi AI", "AI programs"), value: programs?.length ?? "–", icon: Sparkles },
-    { label: t("Piano", "Plan"), value: PAYMENTS_ENABLED ? tier.label : "Beta", icon: TierIcon },
+    { label: t("Piano", "Plan"), value: tier.label, icon: TierIcon },
   ];
 
   return (
@@ -200,14 +205,15 @@ const Dashboard: React.FC = () => {
               </Button>
             </div>
 
+            <PlanCard name={tier.label} active={activePlan} />
+
             <nav className="card p-6" aria-label={t("Account", "Account")}>
               <p className="meta-mono mb-4">{t("Account", "Account")}</p>
               <ul className="space-y-1">
                 {[
                   { label: t("Preferenze di allenamento", "Training preferences"), icon: SlidersHorizontal, path: "/welcome?next=/dashboard" },
-                  ...(PAYMENTS_ENABLED
-                    ? [{ label: t("Cronologia acquisti", "Purchase history"), icon: History, path: "/purchase-history" }]
-                    : []),
+                  { label: t("I tuoi acquisti", "Your purchases"), icon: History, path: "/purchase-history" },
+                  ...(roomUntil ? [{ label: "Calisthenics Room", icon: ShieldCheck, path: "/calisthenics-room" }] : []),
                 ].map((item) => (
                   <li key={item.path}>
                     <Link to={item.path} className="flex items-center justify-between p-3 rounded-lg hover:bg-zinc-900/5 dark:hover:bg-white/5 transition-smooth group">

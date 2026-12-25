@@ -12,7 +12,10 @@ const { env, user, chat, program, openai, sendEmail, stripe, getUser } = vi.hois
     openai: { create: vi.fn() },
     sendEmail: vi.fn(),
     getUser: vi.fn(),
-    stripe: { constructEvent: vi.fn(), createSession: vi.fn() },
+    stripe: {
+      constructEvent: vi.fn(), createSession: vi.fn(), retrieveSession: vi.fn(),
+      listSubs: vi.fn(), updateSub: vi.fn(), createCustomer: vi.fn(),
+    },
   };
 });
 
@@ -21,13 +24,15 @@ vi.mock('@/lib/db', () => ({ default: vi.fn() }));
 vi.mock('@/models/User', () => ({ default: user }));
 vi.mock('@/models/Chat', () => ({ default: chat }));
 vi.mock('@/models/Program', () => ({ default: program }));
-vi.mock('@/lib/resend', () => ({ sendEmail }));
+vi.mock('@/lib/resend', () => ({ sendEmail, OWNER_EMAIL: 'owner@app.test' }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth: { getUser } }) }));
 vi.mock('@/lib/clients', () => ({
   getOpenAI: () => ({ chat: { completions: { create: openai.create } } }),
   getStripe: () => ({
     webhooks: { constructEvent: stripe.constructEvent },
-    checkout: { sessions: { create: stripe.createSession } },
+    checkout: { sessions: { create: stripe.createSession, retrieve: stripe.retrieveSession } },
+    subscriptions: { list: stripe.listSubs, update: stripe.updateSub },
+    customers: { create: stripe.createCustomer },
   }),
 }));
 
@@ -43,6 +48,11 @@ import { POST as contact } from '@/app/api/contact/route';
 import { POST as checkout } from '@/app/api/stripe/create-checkout-session/route';
 import { POST as subscribe } from '@/app/api/stripe/create-subscription-session/route';
 import { POST as webhook } from '@/app/api/stripe/webhook/route';
+import { POST as confirm } from '@/app/api/stripe/confirm/route';
+import { DELETE as cancelPlan } from '@/app/api/stripe/subscription/route';
+import { GET as getPlan } from '@/app/api/programs/[id]/plan/route';
+import { roomPlans, roomPurchase } from '@/data/room';
+import { roomAccessUntil } from '@/lib/access';
 import { POST as forgot } from '@/app/api/auth/forgot-password/route';
 import { POST as reset } from '@/app/api/auth/reset-password/route';
 import { POST as googleLogin } from '@/app/api/auth/supabase-callback/route';
@@ -122,6 +132,19 @@ describe('AI generator', () => {
     expect(res.status).toBe(401);
     expect(openai.create).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['free', 'inactive', 3, 403],
+    ['base', 'active', 3, 503],
+    ['base', 'active', 10, 403],
+  ])('caps the monthly plans: %s %s after %i', async (subscriptionTier, subscriptionStatus, made, status) => {
+    user.findById.mockResolvedValue({ id: USER_ID, subscriptionTier, subscriptionStatus });
+    const old = { createdAt: '2020-01-01T00:00:00Z' };
+    program.findByUser.mockResolvedValue([old, ...Array.from({ length: made }, () => ({ createdAt: new Date().toISOString() }))]);
+    openai.create.mockRejectedValue(new Error('no AI in tests')); // 503 = il limite lascia passare
+    const res = await generate(req('/api/ai/generate-program', { cookie: session, body: { preferences: {} } }));
+    expect(res.status).toBe(status);
+  });
 });
 
 describe('purchases', () => {
@@ -140,12 +163,136 @@ describe('purchases', () => {
   });
 });
 
-describe('payments during the free beta', () => {
-  it('never opens a Stripe checkout', async () => {
-    const cart = [{ id: '303', title: 'x', price: 149 }];
-    expect((await checkout(req('/api/stripe/x', { cookie: session, body: { cartItems: cart } }))).status).toBe(503);
-    expect((await subscribe(req('/api/stripe/x', { cookie: session, body: { priceId: 'pro' } }))).status).toBe(503);
+describe('paid program content', () => {
+  const open = async (id: string, cookie?: string) =>
+    (await getPlan(req(`/api/programs/${id}/plan?lang=it`, { cookie }), { params: Promise.resolve({ id }) })).status;
+
+  it('is closed to visitors and to accounts without access', async () => {
+    user.findById.mockResolvedValue({ id: USER_ID, purchases: ['201'], subscriptionTier: 'pro', subscriptionStatus: 'inactive' });
+    expect(await open('303')).toBe(401);
+    expect(await open('303', session)).toBe(403);
+    expect(await open('999')).toBe(404);
+  });
+
+  it.each([
+    ['buyer', { purchases: ['303'] }],
+    ['subscriber', { purchases: [], subscriptionTier: 'base', subscriptionStatus: 'active' }],
+    ['Room member', { purchases: ['room-1m@2999-01-01'] }],
+  ])('opens for a %s', async (_who, data) => {
+    user.findById.mockResolvedValue({ id: USER_ID, ...data });
+    expect(await open('303', session)).toBe(200);
+  });
+
+  it('keeps free programs open to everyone', async () => {
+    expect(await open('101')).toBe(200);
+  });
+});
+
+describe('checkout', () => {
+  const account = { id: USER_ID, email: 'a@b.it', purchases: ['201'], stripeCustomerId: 'cus_1' };
+  const buy = (ids: string[]) =>
+    checkout(req('/api/stripe/x', { cookie: session, body: { cartItems: ids.map((id) => ({ id, price: 1, title: 'x' })) } }));
+  beforeEach(() => {
+    user.findById.mockResolvedValue(account);
+    stripe.createSession.mockResolvedValue({ url: 'https://stripe.test' });
+  });
+
+  it('requires login', async () => {
+    expect((await checkout(req('/x', { body: { cartItems: [{ id: '303' }] } }))).status).toBe(401);
+    expect((await subscribe(req('/x', { body: { priceId: 'pro' } }))).status).toBe(401);
+  });
+
+  it('takes prices from the server catalogue, never from the browser', async () => {
+    expect((await buy(['303', 'room-6m'])).status).toBe(200);
+    const { line_items, metadata, customer } = stripe.createSession.mock.calls[0][0];
+    expect(line_items.map((i: { price_data: { unit_amount: number } }) => i.price_data.unit_amount)).toEqual([14900, 29700]);
+    expect(metadata).toEqual({ userId: USER_ID, items: '[{"id":"303"},{"id":"room-6m"}]' });
+    expect(customer).toBe('cus_1');
+  });
+
+  it.each([[['101']], [['nope']], [['303', 'nope']], [[]]])('refuses the cart %j', async (ids) => {
+    expect((await buy(ids)).status).toBe(400);
     expect(stripe.createSession).not.toHaveBeenCalled();
+  });
+
+  it('refuses what the user already has', async () => {
+    expect((await buy(['201'])).status).toBe(409);
+    user.findById.mockResolvedValue({ ...account, purchases: ['room-1m@2999-01-01'] });
+    expect((await buy(['room-1m'])).status).toBe(409);
+  });
+
+  it('never opens a second subscription', async () => {
+    const start = () => subscribe(req('/x', { cookie: session, body: { priceId: 'pro' } }));
+    stripe.listSubs.mockResolvedValue({ data: [{ id: 'sub_1' }] });
+    expect((await start()).status).toBe(409);
+    stripe.listSubs.mockResolvedValue({ data: [] });
+    expect((await start()).status).toBe(200);
+    expect(stripe.createSession.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(999);
+  });
+
+  it('cancels at the end of the paid period, only for the logged-in user', async () => {
+    const del = (cookie?: string) => cancelPlan(req('/x', { method: 'DELETE', cookie }));
+    expect((await del()).status).toBe(401);
+    stripe.listSubs.mockResolvedValue({ data: [{ id: 'sub_1' }] });
+    stripe.updateSub.mockResolvedValue({ cancel_at: 1800000000 });
+    expect(await (await del(session)).json()).toEqual({ cancelAt: '2027-01-15T08:00:00.000Z' });
+    expect(stripe.listSubs).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_1' }));
+    expect(stripe.updateSub).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
+  });
+});
+
+describe('payment confirmation', () => {
+  const paid = {
+    mode: 'payment', status: 'complete', payment_status: 'paid', customer: 'cus_1', created: Date.UTC(2027, 0, 31) / 1000,
+    metadata: { userId: USER_ID, items: '[{"id":"303"},{"id":"room-1m"}]' },
+  };
+  const check = () => confirm(req('/x', { cookie: session, body: { sessionId: 'cs_test_1' } }));
+  beforeEach(() => {
+    user.findById.mockResolvedValue({ id: USER_ID, name: 'A', email: 'a@b.it', purchases: [], stripeCustomerId: 'cus_1' });
+    sendEmail.mockResolvedValue({});
+  });
+
+  it('delivers a paid session and tells the coach', async () => {
+    stripe.retrieveSession.mockResolvedValue(paid);
+    expect(await (await check()).json()).toEqual({ paid: true, kind: 'room' });
+    expect(user.findByIdAndUpdate).toHaveBeenCalledWith(USER_ID, { purchases: ['303', 'room-1m@2027-02-28'] });
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('can run twice without delivering twice', async () => {
+    stripe.retrieveSession.mockResolvedValue(paid);
+    user.findById.mockResolvedValue({ id: USER_ID, purchases: ['303', 'room-1m@2027-02-28'] });
+    expect((await check()).status).toBe(200);
+    expect(user.findByIdAndUpdate).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('delivers even when the email fails', async () => {
+    stripe.retrieveSession.mockResolvedValue(paid);
+    sendEmail.mockRejectedValue(new Error('no domain'));
+    expect((await check()).status).toBe(200);
+  });
+
+  it('gives nothing for unpaid sessions or for the session of another user', async () => {
+    stripe.retrieveSession.mockResolvedValue({ ...paid, status: 'open', payment_status: 'unpaid' });
+    expect(await (await check()).json()).toEqual({ paid: false, kind: 'room' });
+    stripe.retrieveSession.mockResolvedValue({ ...paid, metadata: { ...paid.metadata, userId: 'other' } });
+    expect((await check()).status).toBe(404);
+    expect(user.findByIdAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('an old session cannot bring back a cancelled plan', async () => {
+    stripe.retrieveSession.mockResolvedValue({ ...paid, mode: 'subscription', metadata: { userId: USER_ID, tier: 'pro' } });
+    stripe.listSubs.mockResolvedValue({ data: [] });
+    expect((await check()).status).toBe(200);
+    expect(user.findByIdAndUpdate).toHaveBeenCalledWith(USER_ID, {
+      stripeCustomerId: 'cus_1', subscriptionStatus: 'inactive', subscriptionTier: 'free',
+    });
+  });
+
+  it('computes the last Room day and expires it', () => {
+    expect(roomPurchase(roomPlans[2], new Date('2026-12-25T10:00:00Z'))).toBe('room-12m@2027-12-25');
+    expect(roomAccessUntil({ purchases: ['room-1m@2020-01-01'] })).toBeNull();
   });
 });
 

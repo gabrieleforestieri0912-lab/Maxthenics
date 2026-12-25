@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Maxthenics",
   },
   description:
-    "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. Maxthenics è in beta gratuita.",
+    "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
   keywords: [
     "calisthenics",
     "front lever",

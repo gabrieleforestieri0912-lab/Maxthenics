@@ -54,7 +54,7 @@ export default async function CatchAll({ params }: PageProps) {
   if (slug[0] === "programs" && slug[1]) {
     redirect(`/program/${slug[1]}`);
   }
-  // Beta gratuita: carrello, piani e coaching non sono aperti
+  // Pagamenti spenti: carrello, piani e coaching non sono aperti
   if (!PAYMENTS_ENABLED && ["cart", "pricing", "calisthenics-room"].includes(slug[0])) {
     redirect("/programs");
   }

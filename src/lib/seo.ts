@@ -8,7 +8,7 @@ export const SITE_NAME = "Maxthenics";
 export const SITE_TITLE = "Maxthenics - Calisthenics Mastery";
 export const DEFAULT_IMAGE = `${SITE_URL}/maxthenics.png`;
 export const SITE_DESCRIPTION =
-  "Programmi di calisthenics gratuiti, generatore di schede con AI e coach in chat. Maxthenics è in beta gratuita.";
+  "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.";
 
 const CATEGORIES = ["workout", "frontLever", "planche", "skills"] as const;
 
@@ -109,7 +109,7 @@ export function programsMetadata(): Metadata {
   return makeMetadata({
     title: "Programmi Calisthenics",
     description:
-      "Programmi di calisthenics: tre percorsi base gratuiti e, in arrivo, Front Lever, Planche, Handstand, Back Lever, Dragon Flag, ipertrofia e prehab.",
+      "Programmi di calisthenics: tre percorsi base gratuiti, poi Front Lever, Planche, Handstand, Back Lever, Dragon Flag, ipertrofia e prehab.",
     path: "/programs",
   });
 }
@@ -147,7 +147,7 @@ export function coachingMetadata(): Metadata {
   return makeMetadata({
     title: "Calisthenics Room - Coaching 1:1",
     description:
-      "Coaching 1:1 premium di calisthenics. Percorso individuale con video-analisi e correzioni live.",
+      "Coaching di calisthenics con una videochiamata 1:1 a settimana, una di gruppo e un programma scritto per te.",
     path: "/calisthenics-room",
   });
 }
@@ -303,7 +303,7 @@ export const PROGRAM_FAQS = [
   {
     question: "Quanto dura l'accesso al programma?",
     answer:
-      "I programmi gratuiti restano nella tua libreria: li apri quando vuoi dal tuo account.",
+      "I programmi gratuiti e quelli che compri restano nel tuo account. Con un piano mensile o con la Room li apri tutti finché l'accesso è attivo.",
   },
   {
     question: "Ho bisogno di attrezzatura specifica?",
@@ -323,7 +323,7 @@ export function homeCrawlable(): CrawlableContent {
     paragraphs: [
       SITE_DESCRIPTION,
       "Scegli uno dei tre programmi base gratuiti, oppure fatti scrivere una scheda dall'AI in base a livello, obiettivo, attrezzatura e giorni. Il coach AI Sthenox risponde in chat su tecnica, varianti e volume.",
-      "In arrivo i programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, ipertrofia e prehab.",
+      "Ci sono programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, ipertrofia e prehab.",
     ],
     list: faqs.map((f) => `${f.question} ${f.answer}`),
   };
@@ -333,7 +333,7 @@ export function programsCrawlable(): CrawlableContent {
   return {
     h1: "Programmi Calisthenics",
     paragraphs: [
-      "I tre programmi base sono gratuiti e aperti ora. Gli altri sono in preparazione.",
+      "I tre programmi base sono gratuiti. Gli altri si comprano singolarmente o si aprono con un piano mensile.",
     ],
     list: getAllPrograms().map((p) => {
       return `${p.title} (${p.level}, ${p.duration}, ${priceLabel(p)}): ${p.description}`;
@@ -352,7 +352,7 @@ export function programCrawlable(program: ProgramDataItem): CrawlableContent {
     paragraphs: [
       program.description,
       `Livello: ${program.level}. Durata: ${program.duration}. Intensità: ${program.intensity}. Prezzo: ${priceLabel(program)}.`,
-      "Il programma è strutturato in tre fasi: Condizionamento & Adattamento, Intensificazione del Volume, Picco di Forza & Mastery.",
+      "Il programma alterna fasi di accumulo e di intensificazione, con settimane di scarico per recuperare.",
     ],
     list: program.features,
   };

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { sendEmail } from '@/lib/resend';
+import { OWNER_EMAIL, sendEmail } from '@/lib/resend';
 import { escHtml } from '@/lib/exportProgram';
 import { getClientId, isRateLimited } from '@/lib/rateLimiter';
 
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     try {
       await sendEmail({
-        to: process.env.CONTACT_EMAIL || 'gabriele.forestieri0912@gmail.com',
+        to: OWNER_EMAIL,
         subject: `${subjectPulito}${nomePulito ? ` da ${nomePulito}` : ''}`,
         html: `
           <h2>Nuovo messaggio da Maxthenics</h2>

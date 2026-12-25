@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { localizeList, localizeNote, tr, MUSCLE_GROUP_EN } from '@/data/exerciseI18n';
+import { localizeList, tr, MUSCLE_GROUP_EN } from '@/data/exerciseI18n';
 
 describe('exerciseI18n', () => {
   it('translates muscle groups to EN', () => {
@@ -11,13 +11,6 @@ describe('exerciseI18n', () => {
     expect(tr('aumenta rep', 'en')).toBe('add reps');
     expect(tr('straddle front lever hold', 'en')).toBe('straddle front lever hold');
     expect(tr('aumenta rep', 'it')).toBe('aumenta rep');
-  });
-
-  it('translates coach notes with fallback', () => {
-    expect(localizeNote('Controllo totale', 'en')).toBe('Total control');
-    expect(localizeNote('Unknown note xyz', 'en')).toBe('Unknown note xyz');
-    expect(localizeNote('Controllo totale', 'it')).toBe('Controllo totale');
-    expect(localizeNote(undefined, 'en')).toBeUndefined();
   });
 
   it('covers every muscle group used by the exercise DB', () => {

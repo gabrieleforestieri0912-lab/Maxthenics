@@ -86,12 +86,12 @@ const HowItWorks: React.FC = () => {
       title: t("Scegli il programma", "Choose your program"),
       subtitle: t("Pronto o su misura", "Ready-made or tailored"),
       shortDesc: t(
-        "Uno dei tre programmi gratuiti, oppure una scheda generata dall'AI.",
-        "One of the three free programs, or an AI-generated plan."
+        "Uno dei 15 programmi, oppure una scheda generata dall'AI.",
+        "One of the 15 programs, or an AI-generated plan."
       ),
       fullDesc: t(
-        "I programmi gratuiti coprono le basi. Se vuoi qualcosa di più vicino alla tua situazione, il generatore scrive una scheda a partire dai tuoi dati.",
-        "The free programs cover the basics. If you want something closer to your situation, the generator writes a plan from your data."
+        "Tre programmi gratuiti coprono le basi, gli altri dodici lavorano su skill, massa e articolazioni. Se vuoi qualcosa di più vicino alla tua situazione, il generatore scrive una scheda a partire dai tuoi dati.",
+        "Three free programs cover the basics, the other twelve work on skills, mass and joints. If you want something closer to your situation, the generator writes a plan from your data."
       ),
       icon: <Target size={32} className="text-red-500" />,
       badge: t("Programma", "Program"),
@@ -99,8 +99,8 @@ const HowItWorks: React.FC = () => {
         {
           title: t("Programmi pronti", "Ready-made programs"),
           desc: t(
-            "Attivazione, core e movimenti fondamentali.",
-            "Activation, core and fundamental movements."
+            "Basi, Front Lever, Planche, verticale e massa.",
+            "Basics, Front Lever, Planche, handstand and mass."
           ),
           icon: <Dumbbell className="text-red-500 shrink-0" size={16} />
         },
@@ -199,8 +199,8 @@ const HowItWorks: React.FC = () => {
         {
           title: t("Il tuo parere", "Your feedback"),
           desc: t(
-            "Siamo in beta: dicci cosa manca dalla pagina Contattaci.",
-            "We're in beta: tell us what's missing from the Contact page."
+            "Dicci cosa manca dalla pagina Contattaci.",
+            "Tell us what's missing from the Contact page."
           ),
           icon: <Sparkles className="text-red-500 shrink-0" size={16} />
         }
@@ -327,7 +327,7 @@ const HowItWorks: React.FC = () => {
                 </ul>
 
                 <p className="pt-4 mt-auto border-t border-zinc-200 dark:border-white/10 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                  <CheckCircle2 size={13} className="text-red-600" /> {t("Incluso nella beta", "Included in the beta")}
+                  <CheckCircle2 size={13} className="text-red-600" /> {t("Cosa trovi", "What you get")}
                 </p>
               </motion.div>
             </AnimatePresence>

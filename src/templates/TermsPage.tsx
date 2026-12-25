@@ -25,40 +25,47 @@ const TermsPage: React.FC = () => {
         {
           heading: t("1. Il servizio", "1. The service"),
           body: t(
-            "Maxthenics offre programmi di calisthenics, un generatore di schede con AI e un coach AI in chat. È in beta gratuita: può cambiare, avere errori o interrompersi. Durante la beta non ci sono acquisti né abbonamenti.",
-            "Maxthenics offers calisthenics programs, an AI plan generator and an AI chat coach. It is in free beta: it may change, contain errors or be interrupted. There are no purchases or subscriptions during the beta."
+            "Maxthenics offre programmi di calisthenics, un generatore di schede con AI e un coach AI in chat. A pagamento offre anche programmi singoli, piani mensili e il coaching della Calisthenics Room. Il servizio può cambiare, avere errori o interrompersi.",
+            "Maxthenics offers calisthenics programs, an AI plan generator and an AI chat coach. It also sells single programs, monthly plans and Calisthenics Room coaching. The service may change, contain errors or be interrupted."
           ),
         },
         {
-          heading: t("2. Salute e sicurezza", "2. Health and safety"),
+          heading: t("2. Acquisti, piani e recesso", "2. Purchases, plans and withdrawal"),
+          body: t(
+            "I pagamenti passano da Stripe e i prezzi sono in euro. I programmi singoli si pagano una volta e restano nel tuo account. I piani mensili si rinnovano ogni mese finché non li disdici dalla dashboard: restano attivi fino alla fine del periodo pagato. La Calisthenics Room si paga una volta per la durata scelta e non si rinnova. Entro 14 giorni dall'acquisto puoi cambiare idea e chiedere il rimborso scrivendoci dalla pagina Contattaci; dopo il rimborso l'accesso si chiude.",
+            "Payments go through Stripe and prices are in euros. Single programs are paid once and stay in your account. Monthly plans renew every month until you cancel from your dashboard, and stay active until the end of the paid period. The Calisthenics Room is paid once for the chosen duration and does not renew. Within 14 days of purchase you can change your mind and ask for a refund by writing to us from the Contact page; access closes after the refund."
+          ),
+        },
+        {
+          heading: t("3. Salute e sicurezza", "3. Health and safety"),
           body: t(
             "I contenuti sono informativi e non sono un parere medico. Prima di iniziare chiedi a un medico se hai patologie, infortuni, sei in gravidanza o non ti alleni da tempo. Fermati se senti dolore, vertigini o fastidi insoliti. Scegli esercizi adatti al tuo livello.",
             "The content is informational and is not medical advice. Before starting, ask a doctor if you have medical conditions or injuries, are pregnant or haven't trained for a long time. Stop if you feel pain, dizziness or unusual discomfort. Choose exercises suited to your level."
           ),
         },
         {
-          heading: t("3. Contenuti generati dall'AI", "3. AI-generated content"),
+          heading: t("4. Contenuti generati dall'AI", "4. AI-generated content"),
           body: t(
             "Le schede generate e le risposte di Sthenox sono prodotte in automatico e possono contenere errori. Nessuno le controlla prima che tu le legga. Usale con buon senso.",
             "Generated plans and Sthenox's answers are produced automatically and may contain errors. Nobody reviews them before you read them. Use common sense."
           ),
         },
         {
-          heading: t("4. Il tuo account", "4. Your account"),
+          heading: t("5. Il tuo account", "5. Your account"),
           body: t(
             "Fornisci dati corretti e tieni riservata la password. Non usare il servizio per scopi illegali, per disturbare altri utenti o per aggirarne i limiti tecnici.",
             "Provide accurate information and keep your password private. Do not use the service for illegal purposes, to disrupt other users or to bypass its technical limits."
           ),
         },
         {
-          heading: t("5. Proprietà intellettuale", "5. Intellectual property"),
+          heading: t("6. Proprietà intellettuale", "6. Intellectual property"),
           body: t(
             "Testi, grafica e software di Maxthenics sono protetti dal diritto d'autore. Puoi usare le tue schede per allenarti, non rivenderle.",
             "Maxthenics text, graphics and software are protected by copyright. You may use your plans to train, not resell them."
           ),
         },
         {
-          heading: t("6. Modifiche e legge applicabile", "6. Changes and governing law"),
+          heading: t("7. Modifiche e legge applicabile", "7. Changes and governing law"),
           body: t(
             "Possiamo aggiornare questi termini: la data qui sotto indica l'ultima versione. Si applica la legge italiana, fermi i diritti che la legge riconosce ai consumatori.",
             "We may update these terms: the date below shows the latest version. Italian law applies, without prejudice to the rights the law grants consumers."

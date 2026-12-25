@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
-import Stripe from 'stripe';
 import dbConnect from '@/lib/db';
 import User from '@/models/User';
-import { getEnv } from '@/lib/env';
 import { getStripe } from '@/lib/clients';
 import { getUserId } from '@/lib/auth';
+import { roomAccessUntil } from '@/lib/access';
+import { getCustomerId } from '@/lib/fulfillment';
 import { PAYMENTS_ENABLED } from '@/config/beta';
-import { getProgramByIdList, type ProgramDataItem } from '@/data/programs';
+import { getProgramByIdList } from '@/data/programs';
+import { roomPlans } from '@/data/room';
 
-const CLIENT_URL = getEnv().CLIENT_URL;
+/** Titolo e prezzo vengono dal catalogo del server, mai dal browser. */
+function findProduct(id: string) {
+  const room = roomPlans.find((plan) => plan.id === id);
+  if (room) {
+    return { id, title: room.title, price: room.price, image: '/Img/programs.jpg', description: 'Pagamento unico, senza rinnovo automatico' };
+  }
+  const program = getProgramByIdList(id);
+  if (!program || String(program.id) !== id || program.price <= 0) return null;
+  return { id, title: program.title, price: program.price, image: program.image, description: `Livello: ${program.level}` };
+}
 
 export async function POST(request: Request) {
   if (!PAYMENTS_ENABLED) {
@@ -20,84 +30,54 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Accedi per acquistare' }, { status: 401 });
   }
   try {
-    await dbConnect();
-
-    const { cartItems } = await request.json() as { cartItems?: Array<{ id?: string }> };
-
-    // Dal client arriva solo l'id: titolo e prezzo vengono dal catalogo
-    const programs = [...new Set((cartItems ?? []).map((item) => String(item?.id)))].map((id) => getProgramByIdList(id));
-    if (programs.length === 0 || !programs.every((p): p is ProgramDataItem => !!p && p.price > 0)) {
+    const { cartItems } = (await request.json()) as { cartItems?: Array<{ id?: string }> };
+    const ids = Array.isArray(cartItems) ? [...new Set(cartItems.map((item) => String(item?.id)))] : [];
+    const products = ids.map(findProduct).filter((p) => p !== null);
+    if (products.length === 0 || products.length !== ids.length) {
       return NextResponse.json({ message: 'Carrello non valido' }, { status: 400 });
     }
 
-    const lineItems = programs.map((program) => ({
-      price_data: {
-        currency: 'eur',
-        product_data: {
-          name: program.title,
-          description: program.level,
-          images: [new URL(program.image, CLIENT_URL).toString()],
-        },
-        unit_amount: Math.round(program.price * 100),
-      },
-      quantity: 1,
-    }));
-
-    let customerId: string | null = null;
+    await dbConnect();
     const user = await User.findById(userId);
-    if (user?.stripeCustomerId) {
-      customerId = user.stripeCustomerId;
-    } else if (user?.email) {
-      try {
-        const customer = await getStripe().customers.create({
-          email: user.email,
-          metadata: { userId },
-        });
-        customerId = customer.id;
-        await User.findByIdAndUpdate(userId, { stripeCustomerId: customer.id });
-      } catch (customerError) {
-        console.error('Stripe customer creation error:', customerError instanceof Error ? customerError.message : 'Unknown error');
-        // Continue without customer ID
-      }
+    if (!user) {
+      return NextResponse.json({ message: 'Accedi per acquistare' }, { status: 401 });
     }
 
-    // Build success and cancel URLs
-    const successUrl = `${CLIENT_URL}/success?session_id={CHECKOUT_SESSION_ID}`;
-    const cancelUrl = `${CLIENT_URL}/cart`;
-
-    // Validate URLs are from same origin
-    if (!successUrl.startsWith('http://') && !successUrl.startsWith('https://')) {
-      throw new Error('Invalid CLIENT_URL for success redirect');
+    const owned = products.filter((p) => user.purchases.includes(p.id));
+    if (owned.length > 0) {
+      return NextResponse.json({ message: `Hai già acquistato: ${owned.map((p) => p.title).join(', ')}` }, { status: 409 });
+    }
+    const roomUntil = roomAccessUntil(user);
+    if (roomUntil && products.some((p) => p.id.startsWith('room-'))) {
+      return NextResponse.json({ message: `Hai già accesso alla Room fino al ${roomUntil}` }, { status: 409 });
     }
 
-    const sessionParams: Stripe.Checkout.SessionCreateParams = {
+    // Si torna sul dominio da cui si è partiti: il cookie di accesso vale solo lì
+    const { origin } = new URL(request.url);
+    const session = await getStripe().checkout.sessions.create({
       payment_method_types: ['card'],
-      line_items: lineItems,
       mode: 'payment',
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      metadata: {
-        userId,
-        items: JSON.stringify(programs.map((p) => ({ id: String(p.id) }))),
-      },
-    };
-
-    // Only add customer if we have one
-    if (customerId) {
-      sessionParams.customer = customerId;
-    }
-
-    const session = await getStripe().checkout.sessions.create(sessionParams);
+      customer: await getCustomerId(user),
+      line_items: products.map((product) => ({
+        price_data: {
+          currency: 'eur',
+          product_data: {
+            name: product.title,
+            description: product.description,
+            images: [new URL(product.image, origin).toString()],
+          },
+          unit_amount: Math.round(product.price * 100),
+        },
+        quantity: 1,
+      })),
+      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${products.some((p) => p.id.startsWith('room-')) ? '/calisthenics-room' : '/cart'}`,
+      metadata: { userId, items: JSON.stringify(products.map((p) => ({ id: p.id }))) },
+    });
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error('Checkout error:', error instanceof Error ? error.message : 'Unknown error');
-    return NextResponse.json(
-      {
-        message: 'Errore durante il checkout',
-        error: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined,
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: 'Errore durante il checkout' }, { status: 500 });
   }
 }

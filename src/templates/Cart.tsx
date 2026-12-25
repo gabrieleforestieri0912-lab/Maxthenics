@@ -103,8 +103,7 @@ const Cart: React.FC = () => {
         window.location.href = data.url;
       } else {
         setError(
-          t("Errore durante la creazione della sessione di checkout: ", "Error creating the checkout session: ") +
-            (data?.message || t("Errore sconosciuto", "Unknown error"))
+          data?.message || t("Checkout non riuscito. Riprova.", "Checkout failed. Try again.")
         );
       }
     } catch (err) {
@@ -156,8 +155,8 @@ const Cart: React.FC = () => {
       <SEO
         title={t("Carrello", "Cart")}
         description={t(
-          "Gestisci il tuo carrello di programmi di calisthenics su Maxthenics. Acquista programmi personalizzati per Front Lever, Planche e altro.",
-          "Manage your Maxthenics calisthenics program cart. Buy custom programs for Front Lever, Planche and more."
+          "Gestisci il tuo carrello di programmi di calisthenics su Maxthenics. Acquista programmi per Front Lever, Planche e altro.",
+          "Manage your Maxthenics calisthenics program cart. Buy programs for Front Lever, Planche and more."
         )}
         keywords="carrello calisthenics, acquisto programmi, checkout fitness"
       />
@@ -176,8 +175,8 @@ const Cart: React.FC = () => {
               </>
             }
             description={t(
-              `${cartItems.length} ${cartItems.length === 1 ? "programma selezionato" : "programmi selezionati"}. L'accesso ai protocolli acquistati è a vita.`,
-              `${cartItems.length} ${cartItems.length === 1 ? "selected program" : "selected programs"}. Lifetime access to purchased protocols.`
+              `${cartItems.length} ${cartItems.length === 1 ? "programma selezionato" : "programmi selezionati"}. Paghi una volta e restano nel tuo account.`,
+              `${cartItems.length} ${cartItems.length === 1 ? "selected program" : "selected programs"}. Pay once and they stay in your account.`
             )}
           >
             <Button

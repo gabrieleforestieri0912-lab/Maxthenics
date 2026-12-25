@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Play,
   BookOpen,
   Dumbbell,
   Target,
@@ -24,12 +23,14 @@ const KIND_ICON: Record<LessonKind, React.ElementType> = {
   technique: Target,
   plan: ListVideo,
   workout: Dumbbell,
-  video: Play,
+  exercise: Dumbbell,
   tips: Zap,
 };
 
 interface CurriculumProps {
   curriculum: ProgramCurriculum;
+  /** Lesson paragraphs by lesson id, only for who owns the program. */
+  bodies?: Record<string, string[]>;
   /** Sales-page mode: descriptions hidden, non-free lessons locked. */
   preview?: boolean;
   /** Member-area navigation callbacks. */
@@ -40,19 +41,9 @@ interface CurriculumProps {
   onToggleLesson?: (lessonId: string) => void;
 }
 
-function formatMinutes(min: number, locale: "it" | "en") {
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m === 0
-    ? locale === "en"
-      ? `${h}h`
-      : `${h}h`
-    : `${h}h ${m}min`;
-}
-
 const Curriculum: React.FC<CurriculumProps> = ({
   curriculum,
+  bodies,
   preview = false,
   onOpenWorkout,
   onOpenExercise,
@@ -92,12 +83,6 @@ const Curriculum: React.FC<CurriculumProps> = ({
           )}
         </span>
         <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-zinc-900/5 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 text-[11px] font-black uppercase tracking-widest">
-          {t(
-            `Circa ${formatMinutes(curriculum.totalMinutes, locale)} di contenuti`,
-            `About ${formatMinutes(curriculum.totalMinutes, locale)} of content`
-          )}
-        </span>
-        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-[11px] font-black uppercase tracking-widest">
           IT / EN
         </span>
         {progress && (
@@ -202,11 +187,6 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                 }`}
                               >
                                 {t("Lezione", "Lesson")} {lessonNo}
-                                {(!preview || lesson.freePreview) && (
-                                  <span className="ml-2 normal-case font-medium">
-                                    · {lesson.minutes} min
-                                  </span>
-                                )}
                               </span>
                               <span
                                 className={`block text-sm font-bold truncate ${
@@ -269,11 +249,13 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                 className="overflow-hidden"
                               >
                                 <div className="px-3 pb-3 pt-1 ml-11">
-                                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3">
-                                    {locale === "en"
-                                      ? lesson.descriptionEn
-                                      : lesson.description}
-                                  </p>
+                                  <div className="space-y-3 mb-3">
+                                    {(bodies?.[lesson.id] ?? [locale === "en" ? lesson.descriptionEn : lesson.description]).map((paragraph) => (
+                                      <p key={paragraph} className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                                        {paragraph}
+                                      </p>
+                                    ))}
+                                  </div>
                                   <div className="flex flex-wrap gap-2">
                                     {(lesson.kind === "workout" ||
                                       lesson.kind === "plan") &&
@@ -289,7 +271,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                           )}
                                         </button>
                                       )}
-                                    {lesson.kind === "video" &&
+                                    {lesson.kind === "exercise" &&
                                       onOpenExercise && (
                                         <button
                                           onClick={() =>
@@ -297,7 +279,7 @@ const Curriculum: React.FC<CurriculumProps> = ({
                                           }
                                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-700 dark:bg-white/10 dark:hover:bg-white/15 text-white text-[11px] font-black uppercase tracking-widest transition-colors duration-300 ease-out"
                                         >
-                                          <Play size={12} />
+                                          <Dumbbell size={12} />
                                           {t(
                                             "Apri negli esercizi",
                                             "Open in exercises"

@@ -68,6 +68,7 @@ function Footer() {
     risorse: [
       { name: t("Guida Tecnica", "Technique Guide"), to: "/guide" },
       { name: t("Chat AI", "AI Chat"), to: "/chat" },
+      { name: "Calisthenics Room", to: "/calisthenics-room" },
       { name: "FAQ", to: "/#faq" },
       { name: t("Contattaci", "Contact Us"), to: "/feedback" },
     ],
@@ -79,7 +80,7 @@ function Footer() {
   };
 
   return (
-    <footer id="site-footer" className="relative bg-white border-t border-zinc-200 pt-20 lg:pt-28 pb-12 overflow-hidden dark:bg-black dark:border-black">
+    <footer id="site-footer" className="relative bg-white border-t border-zinc-200 px-6 lg:px-8 pt-20 lg:pt-28 pb-12 overflow-hidden dark:bg-black dark:border-black">
 
       <div className="container-max relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 mb-16">
@@ -100,8 +101,8 @@ function Footer() {
             </Link>
             <p className="text-zinc-500 text-xs sm:text-sm max-w-sm leading-relaxed font-medium">
               {t(
-                "Programmi di calisthenics, generatore di schede con AI e coach in chat. In beta gratuita.",
-                "Calisthenics programs, an AI plan generator and a chat coach. In free beta."
+                "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
+                "Week-by-week calisthenics programs, an AI plan generator and a chat coach. Three programs are free."
               )}
             </p>
             <div className="flex items-center gap-3">
