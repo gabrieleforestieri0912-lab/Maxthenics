@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { safeJsonParse } from '../lib/safeJson';
+import { getProgramByIdList } from '../data/programs';
 
 export interface CartItem {
   id: string;
@@ -29,7 +30,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     if (typeof window !== 'undefined') {
       const parsed = safeJsonParse<unknown>(localStorage.getItem('cart'), []);
-      return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
+      // Il carrello può essere vecchio: il prezzo da mostrare è quello che verrà addebitato.
+      return Array.isArray(parsed)
+        ? (parsed as CartItem[]).map((item) => ({ ...item, price: getProgramByIdList(item.id)?.price ?? item.price }))
+        : [];
     }
     return [];
   });

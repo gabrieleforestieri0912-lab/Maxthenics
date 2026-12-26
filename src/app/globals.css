@@ -124,7 +124,7 @@
 /* ──────────────────────────────────────────────────────────────
    Canonical design tokens
    Every page should compose from these. Reference implementation:
-   src/components/HowItWorks.tsx and src/components/Features.tsx
+   src/components/ProgramShowcase.tsx and src/components/AiSection.tsx
    ────────────────────────────────────────────────────────────── */
 
 /* Layout */

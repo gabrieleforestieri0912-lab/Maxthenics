@@ -2,15 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Pricing from "../components/Pricing";
-import HowItWorks from "../components/HowItWorks";
 import SEO from "../components/SEO";
 import FAQ from "../components/FAQ";
-import Features from "../components/Features";
 import ProgramShowcase from "../components/ProgramShowcase";
 import RigScroll from "../components/RigScroll";
 import SkillDrum from "../components/SkillDrum";
 import ChalkText from "../components/ChalkText";
-import SthenoxSpotlight from "../components/SthenoxSpotlight";
+import AiSection from "../components/AiSection";
 import SectionHeading from "../components/SectionHeading";
 import Button from "../components/Button";
 import { useLanguage } from "../context/LanguageContext";
@@ -146,63 +144,9 @@ const Home: React.FC = () => {
         ]}
       />
 
-      <section id="about" className="section-padding scroll-mt-16">
-        <div className="container-max grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <SectionHeading title={t("Un piano da seguire, non esercizi a caso", "A plan to follow, not random exercises")} />
-          <div className="space-y-5 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            <p>
-              {t(
-                "Scegli un programma già pronto, oppure rispondi a poche domande e l'AI ne scrive uno per te. Usa quello che le dici: età, peso, altezza, esperienza, obiettivi, attrezzatura e infortuni.",
-                "Pick a ready-made program, or answer a few questions and the AI writes one for you. It uses what you tell it: age, weight, height, experience, goals, equipment and injuries."
-              )}
-            </p>
-            <p>
-              {t(
-                "Ogni settimana trovi quattro o cinque sedute con serie, ripetizioni, recuperi, riscaldamento e defaticamento. Ogni esercizio ha una variante più facile e una più difficile, così sai da dove partire.",
-                "Each week has four or five sessions with sets, reps, rest, warm-up and cool-down. Every exercise has an easier and a harder variation, so you know where to start."
-              )}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <HowItWorks />
-      <Features />
-
-      <section className="section-padding border-t hairline">
-        <div className="container-max grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <SectionHeading title={t("Una scheda scritta sul tuo punto di partenza", "A plan written from where you start")} />
-            <p className="body-copy mt-6 max-w-xl">
-              {t(
-                "Dici età, peso, altezza ed esperienza. Se tieni un L-sit la scheda parte da lì, se non lo tieni parte da prima.",
-                "Tell it your age, weight, height and experience. If you can hold an L-sit the plan starts there, if you can't it starts earlier."
-              )}
-            </p>
-            <Button to="/create" size="lg" className="mt-8">
-              {t("Genera la tua scheda", "Generate your plan")}
-              <ArrowRight size={16} aria-hidden />
-            </Button>
-          </div>
-          <dl>
-            {[
-              [t("Con l'attrezzatura che hai", "With the equipment you have"), t("Otto attrezzature tra cui scegliere, dal solo corpo libero agli anelli.", "Eight equipment options, from bodyweight only to rings.")],
-              [t("Sette stili, sei obiettivi", "Seven styles, six goals"), t("Lo stile decide il tipo di sedute, l'obiettivo decide volume e recuperi.", "The style sets the kind of sessions, the goal sets volume and rest.")],
-              [t("Pronta in meno di un minuto", "Ready in under a minute"), t("La ritrovi nella tua area, la scarichi in PDF e puoi chiedere a Sthenox di spiegarti ogni esercizio.", "Find it in your account, download it as a PDF and ask Sthenox to explain any exercise.")],
-              [t("Un punto di partenza, non un allenatore", "A starting point, not a trainer"), t("La scheda è generata in automatico. Se qualcosa ti fa male, fermati e senti un professionista.", "The plan is generated automatically. If something hurts, stop and see a professional.")],
-            ].map(([term, desc]) => (
-              <div key={term} className="border-t hairline py-5 first:border-t-0 first:pt-0">
-                <dt className="text-lg font-semibold text-zinc-900 dark:text-white">{term}</dt>
-                <dd className="mt-1 text-base text-zinc-600 dark:text-zinc-400">{desc}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       <SkillDrum />
       <ProgramShowcase />
-      <SthenoxSpotlight />
+      <AiSection />
 
       {PAYMENTS_ENABLED && (
         <section id="coaching" className="section-padding scroll-mt-16 border-t hairline">

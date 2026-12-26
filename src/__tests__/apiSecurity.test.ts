@@ -232,7 +232,7 @@ describe('checkout', () => {
   it('takes prices from the server catalogue, never from the browser', async () => {
     expect((await buy(['303', 'room-6m'])).status).toBe(200);
     const { line_items, metadata, customer } = stripe.createSession.mock.calls[0][0];
-    expect(line_items.map((i: { price_data: { unit_amount: number } }) => i.price_data.unit_amount)).toEqual([14900, 29700]);
+    expect(line_items.map((i: { price_data: { unit_amount: number } }) => i.price_data.unit_amount)).toEqual([3900, 29700]);
     expect(metadata).toEqual({ userId: USER_ID, items: '[{"id":"303"},{"id":"room-6m"}]' });
     expect(customer).toBe('cus_1');
   });
@@ -254,7 +254,7 @@ describe('checkout', () => {
     expect((await start()).status).toBe(409);
     stripe.listSubs.mockResolvedValue({ data: [] });
     expect((await start()).status).toBe(200);
-    expect(stripe.createSession.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(999);
+    expect(stripe.createSession.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(799);
   });
 
   it('cancels at the end of the paid period, only for the logged-in user', async () => {

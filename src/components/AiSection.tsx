@@ -8,7 +8,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useChatContext } from "../context/ChatContext";
 import { QUICK_SUGGESTIONS } from "../lib/sthenox";
 
-const SthenoxSpotlight = () => {
+const AiSection = () => {
   const { t } = useLanguage();
   const { setIsChatOpen } = useChatContext();
   const answer = [
@@ -18,28 +18,31 @@ const SthenoxSpotlight = () => {
   ];
 
   return (
-    <section id="sthenox" className="section-padding scroll-mt-16 border-t hairline">
+    <section id="ai" className="section-padding scroll-mt-16 border-t hairline">
       <div className="container-max grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div>
-          <SectionHeading title={t("Chiedi a Sthenox tra una serie e l'altra", "Ask Sthenox between sets")} />
-          <div className="mt-6 max-w-xl space-y-4">
-            <p>
-              {t(
-                "È il coach AI di Maxthenics. Risponde su tecnica, carico, varianti e mobilità, in breve: cosa fare, l'errore comune, il passo successivo.",
-                "It's the Maxthenics AI coach. It answers on technique, load, variations and mobility, briefly: what to do, the common mistake, the next step."
-              )}
-            </p>
-            <p>
-              {t(
-                "Tiene conto di livello, attrezzatura e obiettivo. Se segnali dolore, ti ferma e ti rimanda a un professionista.",
-                "It takes your level, equipment and goal into account. If you report pain, it stops you and refers you to a professional."
-              )}
-            </p>
+          <SectionHeading title={t("L'AI scrive la scheda, Sthenox risponde ai dubbi", "AI writes your plan, Sthenox answers your questions")} />
+          <dl className="mt-8 max-w-xl">
+            {[
+              [t("La tua scheda", "Your plan"), t("Dici livello, obiettivo, attrezzatura, giorni e infortuni. È pronta in meno di un minuto e la scarichi in PDF.", "Tell it your level, goal, equipment, days and injuries. It's ready in under a minute and you can download it as a PDF.")],
+              [t("Il coach in chat", "The chat coach"), t("Sthenox risponde su tecnica, carico, varianti e mobilità: cosa fare, l'errore comune, il passo successivo.", "Sthenox answers on technique, load, variations and mobility: what to do, the common mistake, the next step.")],
+              [t("I limiti", "The limits"), t("È tutto generato in automatico e non vede come ti muovi. Se qualcosa ti fa male, fermati e senti un professionista.", "It's all generated automatically and can't see how you move. If something hurts, stop and see a professional.")],
+            ].map(([term, desc]) => (
+              <div key={term} className="border-t hairline py-5 first:border-t-0 first:pt-0">
+                <dt className="text-lg font-semibold text-zinc-900 dark:text-white">{term}</dt>
+                <dd className="mt-1 text-base text-zinc-600 dark:text-zinc-400">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Button to="/create" size="lg">
+              {t("Genera la tua scheda", "Generate your plan")}
+              <ArrowRight size={16} aria-hidden />
+            </Button>
+            <Button to="/chat" variant="secondary" size="lg">
+              {t("Prova Sthenox", "Try Sthenox")}
+            </Button>
           </div>
-          <Button to="/chat" size="lg" className="mt-8">
-            {t("Prova Sthenox", "Try Sthenox")}
-            <ArrowRight size={16} aria-hidden />
-          </Button>
         </div>
 
         <div className="card p-5 sm:p-6">
@@ -73,4 +76,4 @@ const SthenoxSpotlight = () => {
   );
 };
 
-export default SthenoxSpotlight;
+export default AiSection;

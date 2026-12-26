@@ -46,7 +46,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
   {
     id: 'base',
     name: 'Base',
-    price: 7.99,
+    price: 4.99,
     iconName: 'Dumbbell',
     aiPlans: 10,
     description: 'Tutti i programmi, finché resti abbonato',
@@ -69,7 +69,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
   {
     id: 'pro',
     name: 'Pro',
-    price: 9.99,
+    price: 7.99,
     iconName: 'Star',
     aiPlans: 30,
     highlight: true,

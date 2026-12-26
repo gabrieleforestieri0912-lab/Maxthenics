@@ -31,7 +31,7 @@ describe('seo helpers', () => {
   });
 
   it('publishes the catalogue price of paid programs', () => {
-    expect(JSON.stringify(resolveCatchAllRoute(['program', '303']))).toMatch(/"price":149.*InStock/);
+    expect(JSON.stringify(resolveCatchAllRoute(['program', '303']))).toMatch(/"price":39.*InStock/);
   });
 
   it('unknown program ids fall back to noindex (soft 404)', () => {

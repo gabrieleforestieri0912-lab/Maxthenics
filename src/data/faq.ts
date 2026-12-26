@@ -22,11 +22,11 @@ export const faqs: FAQItemData[] = [
   {
     question: "Quanto costa?",
     answer:
-      "Tre programmi, la chat e tre schede AI ogni 30 giorni sono gratuiti. Gli altri programmi si comprano una volta, da 39 a 169 euro, oppure si aprono tutti con un piano da 7,99 euro al mese. La Room parte da 79 euro.",
+      "Tre programmi, la chat e tre schede AI ogni 30 giorni sono gratuiti. Gli altri programmi si comprano una volta, da 19 a 39 euro, oppure si aprono tutti con un piano da 4,99 euro al mese. La Room parte da 79 euro.",
     tag: "Prezzi",
     questionEn: "How much does it cost?",
     answerEn:
-      "Three programs, the chat and three AI plans every 30 days are free. The other programs are a one-time purchase, from 39 to 169 euros, or you can open them all with a plan from 7.99 euros a month. The Room starts at 79 euros.",
+      "Three programs, the chat and three AI plans every 30 days are free. The other programs are a one-time purchase, from 19 to 39 euros, or you can open them all with a plan from 4.99 euros a month. The Room starts at 79 euros.",
     tagEn: "Prices",
   },
   {

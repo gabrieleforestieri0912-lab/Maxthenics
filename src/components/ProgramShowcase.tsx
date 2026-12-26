@@ -16,8 +16,8 @@ const ProgramShowcase = () => {
           <SectionHeading
             title={t("Parti da uno di questi tre", "Start from one of these three")}
             description={t(
-              "Sono gratuiti e costruiscono le basi: attivazione, core, trazioni, piegamenti e dip.",
-              "They are free and build your foundations: activation, core, pull-ups, push-ups and dips."
+              "Sono gratuiti e costruiscono le basi: attivazione, core, trazioni, piegamenti e dip. Ogni seduta ha serie, ripetizioni, recuperi e riscaldamento.",
+              "They are free and build your foundations: activation, core, pull-ups, push-ups and dips. Every session has sets, reps, rest and a warm-up."
             )}
           />
           <Button to="/programs" variant="secondary" size="lg" className="shrink-0">

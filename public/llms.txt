@@ -2,7 +2,7 @@
 
 > Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.
 
-Sono gratuiti tre programmi base, la chat con il coach AI Sthenox e tre schede AI ogni 30 giorni. Gli altri programmi si comprano una volta sola oppure si aprono tutti con un piano mensile da 7,99 €. I prezzi sono in euro.
+Sono gratuiti tre programmi base, la chat con il coach AI Sthenox e tre schede AI ogni 30 giorni. Gli altri programmi si comprano una volta sola oppure si aprono tutti con un piano mensile da 4,99 €. I prezzi sono in euro.
 
 ## Key pages
 
@@ -21,30 +21,30 @@ Sono gratuiti tre programmi base, la chat con il coach AI Sthenox e tre schede A
 
 ## Programmi Front Lever
 
-- [Retrazione & Depressione Scapolare](https://maxthenics.vercel.app/program/201): forza specifica dei retrattori scapolari, base bioenergetica del Front Lever. Intermedio, 8 settimane, 49 €.
-- [Dinamiche Straddle Lever](https://maxthenics.vercel.app/program/202): transizione verso la leva completa con eccentriche, isometrie e RPE. Avanzato, 10 settimane, 79 €.
-- [Meccanica di Trazione Elite](https://maxthenics.vercel.app/program/203): Full Front Lever e reclutamento delle unità motorie. Elite, 12 settimane, 129 €.
+- [Retrazione & Depressione Scapolare](https://maxthenics.vercel.app/program/201): forza specifica dei retrattori scapolari, base bioenergetica del Front Lever. Intermedio, 8 settimane, 19 €.
+- [Dinamiche Straddle Lever](https://maxthenics.vercel.app/program/202): transizione verso la leva completa con eccentriche, isometrie e RPE. Avanzato, 10 settimane, 29 €.
+- [Meccanica di Trazione Elite](https://maxthenics.vercel.app/program/203): Full Front Lever e reclutamento delle unità motorie. Elite, 12 settimane, 39 €.
 
 ## Programmi Planche
 
-- [Protrazione & Resilienza Polsi](https://maxthenics.vercel.app/program/301): condizionamento dei serrati anteriori e resilienza tendinea dei polsi. Intermedio, 8 settimane, 59 €.
-- [Periodizzazione Ipertrofica Push](https://maxthenics.vercel.app/program/302): dalla Tuck alla Straddle con periodizzazione ondulata. Avanzato, 10 settimane, 89 €.
-- [Bio-Ottimizzazione Full Planche](https://maxthenics.vercel.app/program/303): Full Planche tramite scomposizione dei momenti di forza. Elite, 14 settimane, 149 €.
+- [Protrazione & Resilienza Polsi](https://maxthenics.vercel.app/program/301): condizionamento dei serrati anteriori e resilienza tendinea dei polsi. Intermedio, 8 settimane, 19 €.
+- [Periodizzazione Ipertrofica Push](https://maxthenics.vercel.app/program/302): dalla Tuck alla Straddle con periodizzazione ondulata. Avanzato, 10 settimane, 29 €.
+- [Bio-Ottimizzazione Full Planche](https://maxthenics.vercel.app/program/303): Full Planche tramite scomposizione dei momenti di forza. Elite, 14 settimane, 39 €.
 
 ## Programmi Skills
 
-- [Handstand Mastery](https://maxthenics.vercel.app/program/401): handstand libero, HSPU, mobilità spalle e polsi. Intermedio, 8 settimane, 79 €.
-- [Back Lever & German Hang](https://maxthenics.vercel.app/program/402): catena posteriore dal German Hang al Full Back Lever. Avanzato, 10 settimane, 89 €.
-- [Human Flag & Maltese](https://maxthenics.vercel.app/program/403): forza laterale per la Human Flag e lavoro di base verso la Maltese. Elite, 12 settimane, 169 €.
-- [Dragon Flag](https://maxthenics.vercel.app/program/404): core stability eccentrica controllata, scala completa della Dragon Flag. Intermedio, 6 settimane, 49 €.
-- [Prehab & Longevità](https://maxthenics.vercel.app/program/405): protocolli articolari per spalle, gomiti, polsi, ginocchia e schiena. Principiante, 12 settimane, 39 €.
-- [Ipertrofia Calisthenics](https://maxthenics.vercel.app/program/406): massa muscolare a corpo libero, split 5 giorni, 40+ esercizi. Principiante, 12 settimane, 59 €.
-- [Anelli](https://maxthenics.vercel.app/program/407): support, L-sit, dip, muscle-up agli anelli e prime croci con elastico. Intermedio, 12 settimane, 99 €.
+- [Handstand Mastery](https://maxthenics.vercel.app/program/401): handstand libero, HSPU, mobilità spalle e polsi. Intermedio, 8 settimane, 29 €.
+- [Back Lever & German Hang](https://maxthenics.vercel.app/program/402): catena posteriore dal German Hang al Full Back Lever. Avanzato, 10 settimane, 29 €.
+- [Human Flag & Maltese](https://maxthenics.vercel.app/program/403): forza laterale per la Human Flag e lavoro di base verso la Maltese. Elite, 12 settimane, 39 €.
+- [Dragon Flag](https://maxthenics.vercel.app/program/404): core stability eccentrica controllata, scala completa della Dragon Flag. Intermedio, 6 settimane, 19 €.
+- [Prehab & Longevità](https://maxthenics.vercel.app/program/405): protocolli articolari per spalle, gomiti, polsi, ginocchia e schiena. Principiante, 12 settimane, 19 €.
+- [Ipertrofia Calisthenics](https://maxthenics.vercel.app/program/406): massa muscolare a corpo libero, split 5 giorni, 40+ esercizi. Principiante, 12 settimane, 19 €.
+- [Anelli](https://maxthenics.vercel.app/program/407): support, L-sit, dip, muscle-up agli anelli e prime croci con elastico. Intermedio, 12 settimane, 29 €.
 
 ## FAQ
 
 - Cos'è Maxthenics? Una piattaforma di calisthenics: 16 programmi settimana per settimana, un generatore di schede con AI, Sthenox (un coach AI in chat) e la Calisthenics Room, il coaching 1:1 con una persona.
-- Quanto costa? Tre programmi, la chat e tre schede AI ogni 30 giorni sono gratuiti. Gli altri programmi costano da 39 a 169 € una volta sola, oppure si aprono tutti con un piano da 7,99 € al mese.
+- Quanto costa? Tre programmi, la chat e tre schede AI ogni 30 giorni sono gratuiti. Gli altri programmi costano da 19 a 39 € una volta sola, oppure si aprono tutti con un piano da 4,99 € al mese.
 - È adatto ai principianti? Sì. I tre programmi gratuiti sono pensati per chi inizia e ogni esercizio indica una versione più facile.
 - Servono attrezzature? Dipende. Per trazioni e dip servono una sbarra e delle parallele. Nel generatore indichi l'attrezzatura che hai e la scheda usa quella.
 - Come funziona Sthenox? È un'intelligenza artificiale: scrivi una domanda e risponde su tecnica, varianti, volume e mobilità. Può sbagliare, non vede come ti muovi e non sostituisce un medico o un allenatore.
