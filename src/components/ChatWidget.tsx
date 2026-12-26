@@ -386,13 +386,13 @@ const ChatWidgetContent = () => {
                       <p className="text-zinc-500 text-sm">{t("Scegli un argomento o scrivi la tua domanda", "Pick a topic or write your question")}</p>
                     </motion.div>
                     <div className="grid gap-1.5 w-full">
-                      {QUICK_SUGGESTIONS.map((suggestion) => (
-                        <button type="button" key={suggestion}
-                          onClick={() => { if (!isLoading && !isStreaming && !isOffline) sendMessage(t(suggestion, suggestion)); }}
+                      {QUICK_SUGGESTIONS.map(([it, en]) => (
+                        <button type="button" key={it}
+                          onClick={() => { if (!isLoading && !isStreaming && !isOffline) sendMessage(t(it, en)); }}
                           disabled={isLoading || isStreaming || isOffline}
                           className="px-3 py-2.5 border border-zinc-200 dark:border-white/10 rounded-lg text-left text-sm text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-white/25 transition-smooth disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
-                          {t(suggestion, suggestion)}
+                          {t(it, en)}
                         </button>
                       ))}
                     </div>

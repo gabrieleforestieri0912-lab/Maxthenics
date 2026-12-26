@@ -58,10 +58,10 @@ const SthenoxSpotlight = () => {
             ))}
           </dl>
           <ul className="mt-6 divide-y divide-zinc-200 border-t hairline dark:divide-white/8">
-            {QUICK_SUGGESTIONS.slice(0, 3).map((s) => (
-              <li key={s}>
+            {QUICK_SUGGESTIONS.slice(0, 3).map(([it, en]) => (
+              <li key={it}>
                 <Link to="/chat" onClick={() => setIsChatOpen(false)} className="flex items-center justify-between gap-3 py-3 text-[15px] text-zinc-600 transition-smooth hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-                  {s}
+                  {t(it, en)}
                   <ArrowRight size={16} aria-hidden />
                 </Link>
               </li>

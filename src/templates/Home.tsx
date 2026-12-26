@@ -7,37 +7,37 @@ import SEO from "../components/SEO";
 import FAQ from "../components/FAQ";
 import Features from "../components/Features";
 import ProgramShowcase from "../components/ProgramShowcase";
-import SkillScroll from "../components/SkillScroll";
+import RigScroll from "../components/RigScroll";
+import SkillDrum from "../components/SkillDrum";
+import ChalkText from "../components/ChalkText";
 import SthenoxSpotlight from "../components/SthenoxSpotlight";
 import SectionHeading from "../components/SectionHeading";
 import Button from "../components/Button";
 import { useLanguage } from "../context/LanguageContext";
 import { PAYMENTS_ENABLED } from "../config/beta";
 
-/** Un passo della progressione: nome della posa, cosa fare, criterio per avanzare. */
-function Stage({ title, text, goal, goalLabel, link }: { title: string; text: string; goal?: string; goalLabel?: string; link?: { to: string; label: string } }) {
+/** Un attrezzo della struttura: cosa ci alleni e i programmi che lo usano. */
+function Station({ title, text, links }: { title: React.ReactNode; text: string; links: { to: string; label: string }[] }) {
   return (
     <>
       <h2 className="page-title">{title}</h2>
-      <p className="body-copy mt-4">{text}</p>
-      {goal && (
-        <p className="mt-6 border-t border-white/15 pt-4 text-base text-white">
-          <span className="text-zinc-400">{goalLabel}</span> {goal}
-        </p>
-      )}
-      {link && (
-        <Link to={link.to} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-white underline decoration-red-500 decoration-2 underline-offset-8 transition-smooth hover:text-zinc-300">
-          {link.label}
-          <ArrowRight size={16} aria-hidden />
-        </Link>
-      )}
+      <p className="body-copy mt-4 max-w-lg text-zinc-300">{text}</p>
+      <ul className="mt-6 max-w-lg border-b border-white/15">
+        {links.map(({ to, label }) => (
+          <li key={to} className="border-t border-white/15">
+            <Link to={to} className="group flex min-h-12 items-center justify-between gap-4 font-semibold text-white transition-smooth hover:text-zinc-300">
+              {label}
+              <ArrowRight size={16} aria-hidden className="shrink-0 text-red-500 transition-smooth group-hover:translate-x-1" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
 
 const Home: React.FC = () => {
   const { t } = useLanguage();
-  const nextStep = t("Avanzi con", "Move up at");
 
   return (
     <>
@@ -49,17 +49,15 @@ const Home: React.FC = () => {
         )}
       />
 
-      <SkillScroll
-        track="lever"
-        label={t("Dalla sbarra al front lever", "From the bar to the front lever")}
-        fallback="/Img/programs/203.jpg"
-        steps={[t("Appeso", "Dead hang"), t("Scapole attive", "Active hang"), "Tuck", "Advanced tuck", "Straddle", "Full front lever"]}
+      <RigScroll
+        label={t("Gli attrezzi e cosa ci alleni", "The equipment and what you train on it")}
+        steps={[t("Struttura", "Rig"), t("Sbarra", "Bar"), t("Anelli", "Rings"), t("Parallele", "Parallettes"), t("Panca", "Bench"), t("Zavorra", "Weight")]}
         blocks={[
           <React.Fragment key="hero">
             <h1 className="page-title sm:text-5xl lg:text-6xl">
-              {t("Dalla prima trazione al front lever", "From your first pull-up to the front lever")}
+              {t("Dalla prima trazione al", "From your first pull\u2011up to the")} <ChalkText>front lever</ChalkText>
             </h1>
-            <p className="body-copy mt-5 max-w-xl">
+            <p className="body-copy mt-5 max-w-xl text-zinc-300">
               {t(
                 "Quindici programmi di calisthenics settimana per settimana, una scheda generata dall'AI e un coach in chat per i dubbi. Inizi gratis.",
                 "Fifteen week-by-week calisthenics programs, an AI-generated plan and a chat coach for your questions. You start for free."
@@ -75,55 +73,66 @@ const Home: React.FC = () => {
               </Button>
             </div>
           </React.Fragment>,
-          <Stage
-            key="active"
-            title={t("Prima le scapole", "Shoulder blades first")}
+          <Station
+            key="bar"
+            title={t("Trazioni e muscle-up", "Pull-ups and muscle-ups")}
             text={t(
-              "Da appeso, braccia tese, porti le spalle lontano dalle orecchie. È la partenza di ogni trazione e di ogni leva.",
-              "From a hang, with straight arms, pull your shoulders away from your ears. Every pull-up and every lever starts here."
+              "Da appeso porti le spalle lontano dalle orecchie: ogni trazione comincia così. Poi arrivi con il mento sopra la sbarra, e un giorno con tutto il busto.",
+              "From a hang, pull your shoulders away from your ears: every pull-up starts here. Then your chin clears the bar, and one day your whole chest does."
             )}
-            link={{ to: "/program/101", label: t("Inizia dal programma gratuito", "Start with the free program") }}
+            links={[
+              { to: "/program/103", label: t("Trazioni, piegamenti e dip, gratis", "Pull-ups, push-ups and dips, free") },
+              { to: "/program/202", label: t("Prime ripetizioni di muscle-up", "First muscle-up reps") },
+            ]}
           />,
-          <Stage
-            key="tuck"
-            title="Tuck"
+          <Station
+            key="rings"
+            title={t("Front lever e back lever", "Front lever and back lever")}
             text={t(
-              "Ginocchia al petto e schiena parallela al suolo. Raccogliere le gambe avvicina il peso alle spalle e accorcia la leva.",
-              "Knees to your chest, back parallel to the floor. Tucking your legs brings the weight closer to your shoulders and shortens the lever."
+              "Più allontani le gambe dalle spalle, più la leva si allunga. Tuck, advanced tuck, straddle, full: passi alla successiva quando tieni bene quella che hai.",
+              "The further your legs move from your shoulders, the longer the lever. Tuck, advanced tuck, straddle, full: you move on when you hold the current one well."
             )}
-            goalLabel={nextStep}
-            goal={t("3 serie pulite da 12 secondi", "3 clean sets of 12 seconds")}
+            links={[
+              { to: "/program/201", label: t("Fino all'advanced tuck", "Up to the advanced tuck") },
+              { to: "/program/203", label: "Full front lever" },
+              { to: "/program/402", label: "Back lever" },
+            ]}
           />,
-          <Stage
-            key="advanced"
-            title="Advanced tuck"
+          <Station
+            key="parallettes"
+            title={<>{t("L-sit, planche e", "L-sit, planche and")} <ChalkText>handstand</ChalkText></>}
             text={t(
-              "Le cosce si allontanano dal petto e la schiena resta piatta. Conti solo i secondi in cui è davvero orizzontale.",
-              "Your thighs move away from your chest and your back stays flat. Count only the seconds when it is truly horizontal."
+              "Braccia tese e spalle che spingono. Cambia solo dove porti il corpo: davanti, in orizzontale, sopra la testa.",
+              "Straight arms and shoulders that push. All that changes is where you take your body: in front, horizontal, overhead."
             )}
-            goalLabel={nextStep}
-            goal={t("3 serie pulite da 10 secondi", "3 clean sets of 10 seconds")}
-            link={{ to: "/program/201", label: t("Il programma che ti porta qui", "The program that gets you here") }}
+            links={[
+              { to: "/program/401", label: t("Dal muro alla verticale libera", "From the wall to a free handstand") },
+              { to: "/program/301", label: t("Polsi, planche lean e tuck", "Wrists, planche lean and tuck") },
+            ]}
           />,
-          <Stage
-            key="straddle"
-            title="Straddle"
+          <Station
+            key="bench"
+            title={<ChalkText>Dragon flag</ChalkText>}
             text={t(
-              "Gambe tese e aperte. Più le chiudi, più la leva si allunga: è così che regoli la difficoltà.",
-              "Legs straight and apart. The more you close them, the longer the lever gets: that is how you set the difficulty."
+              "Il corpo resta teso e appoggi solo la parte alta della schiena. Le mani tengono la panca dietro la testa.",
+              "Your body stays tight and only your upper back touches the bench. Your hands hold on behind your head."
             )}
-            goalLabel={nextStep}
-            goal={t("3 serie pulite da 6 secondi", "3 clean sets of 6 seconds")}
-            link={{ to: "/program/202", label: t("Il programma per lo straddle", "The straddle program") }}
+            links={[
+              { to: "/program/404", label: t("Dalla tuck alla dragon flag completa", "From tuck to the full dragon flag") },
+              { to: "/program/102", label: t("Le basi del core, gratis", "Core foundations, free") },
+            ]}
           />,
-          <Stage
-            key="full"
-            title="Full front lever"
+          <Station
+            key="weight"
+            title={t("Forza e ipertrofia", "Strength and hypertrophy")}
             text={t(
-              "Corpo teso, gambe unite, braccia dritte. Ci arrivi una variante alla volta, ed è così che è scritto ogni programma.",
-              "Body tight, legs together, arms straight. You get there one variation at a time, and that is how every program is written."
+              "Il carico sale un po' alla volta: più ripetizioni, una variante più dura o un disco in più.",
+              "The load goes up a little at a time: more reps, a harder variation or one more plate."
             )}
-            link={{ to: "/program/203", label: t("Il programma per il full", "The full lever program") }}
+            links={[
+              { to: "/program/406", label: t("Cinque sedute a settimana per la massa", "Five sessions a week for size") },
+              { to: "/program/203", label: t("Trazioni zavorrate e in leva", "Weighted and lever pull-ups") },
+            ]}
           />,
         ]}
       />
@@ -151,16 +160,11 @@ const Home: React.FC = () => {
       <HowItWorks />
       <Features />
 
-      <SkillScroll
-        track="press"
-        figureSide="left"
-        label={t("Il generatore di schede", "The plan generator")}
-        fallback="/Img/programs/401.jpg"
-        steps={["L-sit", "Tuck planche", "Straddle planche", "Full planche", t("Verticale", "Handstand")]}
-        blocks={[
-          <React.Fragment key="start">
-            <h2 className="page-title">{t("Una scheda scritta sul tuo punto di partenza", "A plan written from where you start")}</h2>
-            <p className="body-copy mt-4">
+      <section className="section-padding border-t hairline">
+        <div className="container-max grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <SectionHeading title={t("Una scheda scritta sul tuo punto di partenza", "A plan written from where you start")} />
+            <p className="body-copy mt-6 max-w-xl">
               {t(
                 "Dici età, peso, altezza ed esperienza. Se tieni un L-sit la scheda parte da lì, se non lo tieni parte da prima.",
                 "Tell it your age, weight, height and experience. If you can hold an L-sit the plan starts there, if you can't it starts earlier."
@@ -170,43 +174,24 @@ const Home: React.FC = () => {
               {t("Genera la tua scheda", "Generate your plan")}
               <ArrowRight size={16} aria-hidden />
             </Button>
-          </React.Fragment>,
-          <Stage
-            key="gear"
-            title={t("Con l'attrezzatura che hai", "With the equipment you have")}
-            text={t(
-              "Otto attrezzature tra cui scegliere, dal solo corpo libero agli anelli. Indica quelle che hai davvero e gli esercizi cambiano.",
-              "Eight equipment options, from bodyweight only to rings. Pick the ones you really have and the exercises change."
-            )}
-          />,
-          <Stage
-            key="style"
-            title={t("Sette stili, sei obiettivi", "Seven styles, six goals")}
-            text={t(
-              "Street, skill, anelli, forza e altri. Lo stile decide il tipo di sedute, l'obiettivo decide volume e recuperi.",
-              "Street, skill, rings, power and more. The style sets the kind of sessions, the goal sets volume and rest."
-            )}
-          />,
-          <Stage
-            key="ready"
-            title={t("Pronta in meno di un minuto", "Ready in under a minute")}
-            text={t(
-              "La ritrovi nella tua area, la scarichi in PDF e puoi chiedere a Sthenox di spiegarti ogni esercizio.",
-              "Find it in your account, download it as a PDF and ask Sthenox to explain any exercise."
-            )}
-          />,
-          <Stage
-            key="limits"
-            title={t("Un punto di partenza, non un allenatore", "A starting point, not a trainer")}
-            text={t(
-              "La scheda è generata in automatico. Se qualcosa ti fa male, fermati e senti un professionista.",
-              "The plan is generated automatically. If something hurts, stop and see a professional."
-            )}
-            link={{ to: "/programs", label: t("Preferisci un programma già scritto?", "Prefer a ready-made program?") }}
-          />,
-        ]}
-      />
+          </div>
+          <dl>
+            {[
+              [t("Con l'attrezzatura che hai", "With the equipment you have"), t("Otto attrezzature tra cui scegliere, dal solo corpo libero agli anelli.", "Eight equipment options, from bodyweight only to rings.")],
+              [t("Sette stili, sei obiettivi", "Seven styles, six goals"), t("Lo stile decide il tipo di sedute, l'obiettivo decide volume e recuperi.", "The style sets the kind of sessions, the goal sets volume and rest.")],
+              [t("Pronta in meno di un minuto", "Ready in under a minute"), t("La ritrovi nella tua area, la scarichi in PDF e puoi chiedere a Sthenox di spiegarti ogni esercizio.", "Find it in your account, download it as a PDF and ask Sthenox to explain any exercise.")],
+              [t("Un punto di partenza, non un allenatore", "A starting point, not a trainer"), t("La scheda è generata in automatico. Se qualcosa ti fa male, fermati e senti un professionista.", "The plan is generated automatically. If something hurts, stop and see a professional.")],
+            ].map(([term, desc]) => (
+              <div key={term} className="border-t hairline py-5 first:border-t-0 first:pt-0">
+                <dt className="text-lg font-semibold text-zinc-900 dark:text-white">{term}</dt>
+                <dd className="mt-1 text-base text-zinc-600 dark:text-zinc-400">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
+      <SkillDrum />
       <ProgramShowcase />
       <SthenoxSpotlight />
 

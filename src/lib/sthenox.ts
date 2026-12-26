@@ -67,10 +67,10 @@ export const CHAT_LIMITS = {
 } as const;
 
 export const QUICK_SUGGESTIONS = [
-  'Calcola il carico di oggi',
-  'Progressione per Front Lever',
-  'Routine mobilità polsi',
-  'Che piano fa per me?',
+  ['Calcola il carico di oggi', "Work out today's volume"],
+  ['Progressione per Front Lever', 'Front lever progression'],
+  ['Routine mobilità polsi', 'Wrist mobility routine'],
+  ['Che piano fa per me?', 'Which membership suits me?'],
 ] as const;
 
 export type SthenoxIntent =

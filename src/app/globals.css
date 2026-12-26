@@ -206,6 +206,19 @@
   letter-spacing: -0.02em;
 }
 
+/* Parola scritta con la magnesite (ChalkText). La grana copre l'inchiostro col colore del fondo: solo su zinc-950. */
+@utility chalk-ink {
+  color: transparent;
+  background: url("/Img/chalk.png") 0 0 / 200px, var(--color-zinc-50);
+  background-clip: text;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  @media (forced-colors: active) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
 @utility meta-mono {
   @apply text-[13px] tabular-nums text-zinc-600 dark:text-zinc-400;
 }
@@ -229,7 +242,7 @@
 
 /* ──────────────────────────────────────────────────────────────
    Movimento: una curva sola. `transition-smooth` per ogni stato hover/focus.
-   Lo scroll muove soltanto la figura 3D (SkillScene).
+   Lo scroll muove soltanto le scene 3D e la magnesite.
    ────────────────────────────────────────────────────────────── */
 @utility transition-smooth {
   transition-property: color, background-color, border-color, opacity, transform, box-shadow;

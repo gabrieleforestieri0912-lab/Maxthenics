@@ -799,7 +799,7 @@ const Chat: React.FC = () => {
                     onPlus={startNewChat}
                     plusLabel={t("Nuova conversazione", "New conversation")}
                     showSuggestions
-                    suggestions={QUICK_SUGGESTIONS.map((s) => t(s, s))}
+                    suggestions={QUICK_SUGGESTIONS.map(([it, en]) => t(it, en))}
                     onSuggestionClick={(suggestion) => {
                       if (isLoading || isStreaming || isOffline) return;
                       setShowFollowUps(false);
