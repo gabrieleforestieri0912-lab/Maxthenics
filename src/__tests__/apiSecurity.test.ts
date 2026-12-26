@@ -233,7 +233,7 @@ describe('checkout', () => {
     expect((await buy(['303', 'room-6m'])).status).toBe(200);
     const { line_items, metadata, customer } = stripe.createSession.mock.calls[0][0];
     expect(line_items.map((i: { price_data: { unit_amount: number } }) => i.price_data.unit_amount)).toEqual([3900, 29700]);
-    expect(metadata).toEqual({ userId: USER_ID, items: '[{"id":"303"},{"id":"room-6m"}]' });
+    expect(metadata).toEqual({ app: 'maxthenics', userId: USER_ID, items: '[{"id":"303"},{"id":"room-6m"}]' });
     expect(customer).toBe('cus_1');
   });
 
@@ -327,7 +327,7 @@ describe('Stripe webhook', () => {
   const post = () =>
     webhook(new Request('https://app.test/api/stripe/webhook', { method: 'POST', body: '{}', headers: { 'stripe-signature': 's' } }));
   const completed = (mode: string, metadata: object) => ({
-    id: 'evt', type: 'checkout.session.completed', data: { object: { mode, metadata: { userId: USER_ID, ...metadata } } },
+    id: 'evt', type: 'checkout.session.completed', data: { object: { mode, metadata: { app: 'maxthenics', userId: USER_ID, ...metadata } } },
   });
 
   it('keeps the subscription tier when a subscriber buys a program', async () => {
@@ -335,6 +335,17 @@ describe('Stripe webhook', () => {
     user.findById.mockResolvedValue({ id: USER_ID, purchases: ['101'] });
     expect((await post()).status).toBe(200);
     expect(user.findByIdAndUpdate).toHaveBeenCalledWith(USER_ID, { purchases: ['101', '201'] });
+  });
+
+  it('ignores the orders of the other projects on the same Stripe account', async () => {
+    stripe.constructEvent.mockReturnValue(completed('payment', { app: undefined, items: '[{"id":"201"}]' }));
+    expect((await post()).status).toBe(200);
+    stripe.constructEvent.mockReturnValue({
+      id: 'evt', type: 'customer.subscription.updated', data: { object: { customer: 'cus_9', metadata: { userId: USER_ID, tier: 'pro' } } },
+    });
+    expect((await post()).status).toBe(200);
+    expect(user.findById).not.toHaveBeenCalled();
+    expect(user.findByIdAndUpdate).not.toHaveBeenCalled();
   });
 
   it('answers 500 when saving fails, so Stripe retries', async () => {

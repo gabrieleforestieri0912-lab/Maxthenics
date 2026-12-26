@@ -4,7 +4,7 @@ import User from '@/models/User';
 import { getStripe } from '@/lib/clients';
 import { getUserId } from '@/lib/auth';
 import { roomAccessUntil } from '@/lib/access';
-import { getCustomerId } from '@/lib/fulfillment';
+import { STRIPE_APP, getCustomerId } from '@/lib/fulfillment';
 import { PAYMENTS_ENABLED } from '@/config/beta';
 import { getProgramByIdList } from '@/data/programs';
 import { roomPlans } from '@/data/room';
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       })),
       success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${products.some((p) => p.id.startsWith('room-')) ? '/calisthenics-room' : '/cart'}`,
-      metadata: { userId, items: JSON.stringify(products.map((p) => ({ id: p.id }))) },
+      metadata: { app: STRIPE_APP, userId, items: JSON.stringify(products.map((p) => ({ id: p.id }))) },
     });
 
     return NextResponse.json({ url: session.url });

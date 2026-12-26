@@ -6,6 +6,9 @@ import { escHtml } from '@/lib/exportProgram';
 import { hasActivePlan } from '@/lib/access';
 import { roomPlans, roomPurchase } from '@/data/room';
 
+/** Segna gli ordini di questo sito: l'account Stripe è condiviso con altri progetti. */
+export const STRIPE_APP = 'maxthenics';
+
 const idOf = (ref: string | { id: string } | null | undefined) => (typeof ref === 'string' ? ref : ref?.id);
 
 /** Rilegge da Stripe se il cliente ha un abbonamento attivo: l'ordine degli eventi e i doppioni non contano. */

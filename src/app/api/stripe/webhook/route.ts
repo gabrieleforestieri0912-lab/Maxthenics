@@ -3,7 +3,7 @@ import type Stripe from 'stripe';
 import dbConnect from '@/lib/db';
 import { getEnv } from '@/lib/env';
 import { getStripe } from '@/lib/clients';
-import { fulfillCheckout, syncSubscription } from '@/lib/fulfillment';
+import { STRIPE_APP, fulfillCheckout, syncSubscription } from '@/lib/fulfillment';
 
 const endpointSecret = getEnv().STRIPE_WEBHOOK_SECRET;
 
@@ -31,14 +31,14 @@ export async function POST(request: Request) {
 
     switch (event.type) {
       case 'checkout.session.completed':
-        await fulfillCheckout(event.data.object);
+        if (event.data.object.metadata?.app === STRIPE_APP) await fulfillCheckout(event.data.object);
         break;
 
       case 'customer.subscription.created':
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
         const { customer, metadata } = event.data.object;
-        if (metadata?.userId) {
+        if (metadata?.app === STRIPE_APP && metadata.userId) {
           await syncSubscription(metadata.userId, typeof customer === 'string' ? customer : customer.id);
         }
         break;

@@ -5,7 +5,7 @@ import { PAYMENTS_ENABLED } from '@/config/beta';
 import { subscriptionPlans } from '@/config/plans';
 import { getStripe } from '@/lib/clients';
 import { getUserId } from '@/lib/auth';
-import { getCustomerId } from '@/lib/fulfillment';
+import { STRIPE_APP, getCustomerId } from '@/lib/fulfillment';
 
 export async function POST(request: Request) {
   if (!PAYMENTS_ENABLED) {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const metadata = { userId, tier: plan.id };
+    const metadata = { app: STRIPE_APP, userId, tier: plan.id };
     // Si torna sul dominio da cui si è partiti: il cookie di accesso vale solo lì
     const { origin } = new URL(request.url);
     const session = await getStripe().checkout.sessions.create({
