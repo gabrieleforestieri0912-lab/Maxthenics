@@ -1,39 +1,42 @@
 import {
-  BoxGeometry, CanvasTexture, Color, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Fog, Group, Matrix4, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, PlaneGeometry, PointLight, Points, PointsMaterial, BufferGeometry, RepeatWrapping, Shape, SRGBColorSpace, TorusGeometry,
+  AdditiveBlending, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Fog, Group, Matrix4, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, PlaneGeometry, PointLight, Points, PointsMaterial, BufferGeometry, RepeatWrapping, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry,
   type Material,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BACKGROUND, clamp, createMaterials, plateGeometry, Spring, sun, type Build } from './scrollScene';
+import { BACKGROUND, clamp, createMaterials, plateGeometry, smooth, Spring, sun, type Build } from './scrollScene';
 
 type Vec = [number, number, number];
 
 /**
  * Il volo: tappa, posizione della camera, punto guardato. A ogni tappa intera l'attrezzo e' davanti alla camera,
- * a meta' strada la camera ci passa in mezzo. Le tappe intere sono i blocchi di testo di RigScroll.
+ * a meta' strada la camera ci passa in mezzo: sotto la sbarra, dentro un anello, fra le parallele.
+ * Le tappe intere sono i blocchi di testo di RigScroll; dopo l'ultima la camera si tuffa verso i dischi.
  */
 export const RIG_PATH: [t: number, from: Vec, to: Vec][] = [
-  [0, [-3.7, 1.55, -3.1], [2.6, 1.6, 0.1]],
-  [0.5, [-1.6, 1.6, -0.9], [3, 1.9, 0]],
-  [1, [0.9, 1.58, -0.12], [3.3, 2.1, 0.05]],
-  [1.5, [2.75, 1.6, 0], [6.4, 2, 0]],
-  [2, [4.05, 1.5, -0.12], [6.5, 1.95, 0.05]],
-  [2.5, [6.1, 1.62, 0], [8.8, 1.74, 0]],
-  [3, [7.1, 1.72, -0.08], [9, 1.74, 0.04]],
-  [3.5, [9.4, 1.45, 0], [12, 0.85, 0]],
-  [4, [11.9, 0.85, -0.06], [13.8, 0.4, 0.06]],
-  [4.5, [14, 1.15, -0.55], [17, 0.65, 0.15]],
-  [5, [15.5, 1.2, -0.75], [17.1, 0.5, 0.2]],
-  [5.4, [19, 1.4, -0.75], [21.6, 0.8, 0]],
-  [5.7, [21.1, 1.5, -2.1], [21.8, 0.75, 0]],
-  [6, [23.9, 1.5, -1.5], [21.8, 0.72, 0]],
+  [0, [-4.9, 2.05, -2.7], [2.4, 1.5, 0.2]],
+  [0.5, [-1.7, 1.35, -1.15], [3, 2, 0]],
+  [1, [1.35, 1.22, -0.45], [3.3, 2.32, 0.1]],
+  [1.5, [3.25, 2.02, 0.12], [5.6, 2.3, 0]],
+  [2, [4.75, 1.32, -0.5], [6.5, 1.98, 0.12]],
+  [2.5, [6.55, 1.72, 0.05], [8.7, 1.76, 0.24]],
+  [3, [7.45, 1.7, 0.06], [8.8, 1.74, 0.16]],
+  [3.35, [8.5, 1.735, 0.27], [10.6, 1.45, 0.12]],
+  [3.7, [10.1, 1.5, 0.05], [12.4, 0.95, 0]],
+  [4, [11.75, 0.98, -0.02], [13.85, 0.38, 0.06]],
+  [4.5, [13.95, 0.6, -0.62], [16.9, 0.62, 0.15]],
+  [5, [15.6, 0.95, -0.85], [17.15, 0.5, 0.22]],
+  [5.4, [18.5, 1.6, -0.55], [21.5, 0.9, 0]],
+  [5.7, [20.9, 1.95, -1.75], [21.8, 0.8, 0]],
+  [6, [23.7, 1.55, -1.6], [21.8, 0.72, 0]],
+  [6.7, [22.3, 2.3, 0.35], [21.8, 0.5, 0]],
 ];
-const LAST = RIG_PATH[RIG_PATH.length - 1][0];
+const END = RIG_PATH[RIG_PATH.length - 1][0];
 
 /** Punto della curva alla tappa `t`: passa per ogni tappa senza fermarsi ne' cambiare velocita' di colpo. */
 export function flight(t: number, end: 1 | 2): Vec {
-  const at = clamp(t, 0, LAST);
+  const at = clamp(t, 0, END);
   const i = clamp(RIG_PATH.findIndex(([k]) => k >= at) - 1, 0, RIG_PATH.length - 2);
   const slope = (j: number, a: number) => {
     const [p, n] = [RIG_PATH[Math.max(j - 1, 0)], RIG_PATH[Math.min(j + 1, RIG_PATH.length - 1)]];
@@ -87,11 +90,58 @@ const punched = () => canvasTexture(128, (g) => {
   }
 });
 
+/** Un fascio di luce: pieno alla finestra, sfumato verso terra e sui bordi. */
+const beamOfLight = () => canvasTexture(128, (g) => {
+  const pixels = g.createImageData(128, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    const k = (y * 128 + x) * 4;
+    const v = (1 - x / 127) ** 1.5 * Math.sin((y / 127) * Math.PI) ** 0.8 * 255;
+    pixels.data.set([v, v, v, 255], k);
+  }
+  g.putImageData(pixels, 0, 0);
+});
+
+/** Muro di blocchi dipinti: scuro in basso, piu' chiaro in alto, con le fughe e lo sporco di magnesite. */
+const blocks = () => canvasTexture(1024, (g) => {
+  for (let row = 0; row < 16; row++) for (let col = -1; col < 8; col++) {
+    const tone = 40 + Math.random() * 9;
+    g.fillStyle = `rgb(${tone + 5},${tone + 1},${tone - 5})`;
+    g.fillRect(col * 128 + (row % 2) * 64 + 2, row * 64 + 2, 124, 60);
+  }
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = Math.random() < 0.4 ? 'rgba(230,220,205,0.05)' : 'rgba(0,0,0,0.12)';
+    g.fillRect(Math.random() * 1024, Math.random() * 1024, 1 + Math.random() * 9, 1 + Math.random() * 3);
+  }
+}, [12, 2]);
+
+/** Il nome della palestra dipinto a rullo sul muro. */
+function sign(family: string) {
+  const c = document.createElement('canvas');
+  c.width = 2048;
+  c.height = 256;
+  const g = c.getContext('2d')!;
+  g.font = `600 expanded 210px ${family}`;
+  g.fillStyle = '#e9e2d6';
+  g.textAlign = 'center';
+  g.fillText('MAXTHENICS', 1024, 204, 2000);
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = `rgba(0,0,0,${Math.random() * 0.5})`;
+    g.fillRect(Math.random() * 2048, Math.random() * 256, 2 + Math.random() * 16, 1 + Math.random() * 3);
+  }
+  const map = new CanvasTexture(c);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 8;
+  return map;
+}
+
 const FRAMES = [0, 3.2, 6.4, 9.6, 12.8, 16, 19.2];
 const HALF = 1.25; // meta' larghezza della struttura
 const TOP = 3.05;
 const RINGS = 8.5; // dove pendono gli anelli
 const PIN = 21.8; // dove sta la zavorra
+const HALL = 5.4; // distanza dei muri dal centro
+const ROOF = 5.6;
 
 /** Una struttura di allenamento lunga venti metri. La camera ci vola in mezzo: sotto le sbarre, fra gli anelli, lungo le parallele. */
 export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
@@ -100,7 +150,10 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
   post.map = punched();
   const lamp = new MeshBasicMaterial({ color: new Color(0xffe9c8).multiplyScalar(2.2) });
   const pad = new MeshStandardMaterial({ color: 0x6d1212, roughness: 0.62 });
-  scene.fog = new Fog(BACKGROUND, 6, 27);
+  const wall = new MeshStandardMaterial({ map: blocks(), roughness: 0.96 });
+  scene.fog = new Fog(BACKGROUND, 5, 26);
+  camera.near = 0.04;
+  camera.far = 48;
   const light = sun(scene, [-2, 6.5, -4.5], 2.8, 7.5);
   const glow = new PointLight(0xffe9c8, 7, 9, 1.8);
   scene.add(glow);
@@ -231,15 +284,81 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
   // Box per i salti, in fondo
   for (const [side, at, z] of [[0.75, 25.6, 1.3], [0.6, 25.3, 0.2], [0.5, 25.9, -1.1]]) box(side, side * 0.8, side, m.wood, [at, side * 0.4, z]);
 
+  // Quello che sfiora l'obiettivo: corda per salire, elastici appesi alla sbarra, sacco, kettlebell
+  rod(0.019, 2.7, m.rope, [4.95, 1.7, 0.72]);
+  put(new CylinderGeometry(0.04, 0.03, 0.16, 16), m.rope, [4.95, 0.36, 0.72]);
+  for (const [z, color] of [[0.62, m.red], [0.78, m.black], [-0.88, m.red]] as const) {
+    for (const dx of [-0.02, 0.02]) box(0.004, 0.86, 0.032, color, [FRAMES[1] + dx, 1.99, z]);
+    put(new TorusGeometry(0.02, 0.003, 6, 16, Math.PI).rotateZ(Math.PI), color, [FRAMES[1], 1.56, z]);
+  }
+  rod(0.19, 1.15, pad, [11.2, 1.35, 2.5]);
+  rod(0.012, 1.1, m.steel, [11.2, 2.48, 2.5]);
+  const kettlebell = (x: number, z: number, r: number, material: Material) => {
+    put(new SphereGeometry(r, 28, 20).scale(1, 0.94, 1), material, [x, r * 0.92, z]);
+    put(new TorusGeometry(r * 0.62, r * 0.15, 12, 32, Math.PI * 1.3).rotateZ(-Math.PI * 0.15), m.iron, [x, r * 1.86, z]);
+  };
+  for (const [k, r] of [0.13, 0.12, 0.11, 0.1].entries()) kettlebell(0.7 + k * 0.42, 1.72, r, k % 2 ? m.red : m.iron);
+  kettlebell(12.95, -0.95, 0.12, m.red);
+  kettlebell(13.3, -1.05, 0.1, m.iron);
+  // Rastrelliera con i dischi, dietro la spalliera
+  for (const x of [16.6, 18.4]) box(0.06, 1.3, 0.06, m.black, [x, 0.65, 2.7]);
+  for (const y of [0.45, 1.1]) {
+    rod(0.02, 1.8, m.steel, [17.5, y, 2.7], 'x');
+    for (let k = 0; k < 7; k++) put(plateGeometry(y > 1 ? 0.18 : 0.3), k % 3 ? m.iron : m.red, [16.85 + k * 0.21, y, 2.7], alongX());
+  }
+
   for (const [material, pieces] of fixed) {
     const mesh = new Mesh(mergeGeometries(pieces), material);
     for (const piece of pieces) piece.dispose();
-    mesh.castShadow = material !== lamp;
+    mesh.castShadow = material !== lamp && material !== wall;
     mesh.receiveShadow = true;
     scene.add(mesh);
   }
 
-  // Anelli appesi nella terza campata: si aprono quando la camera ci passa in mezzo
+  /** La sala: muri, soffitto con le travi, finestroni da cui entra la luce. */
+  function hall() {
+    const plane = (w: number, h: number, material: Material, at: Vec, turn: Vec) => {
+      const mesh = new Mesh(new PlaneGeometry(w, h), material);
+      mesh.position.set(...at);
+      mesh.rotation.set(...turn);
+      scene.add(mesh);
+      return mesh;
+    };
+    for (const side of [-1, 1]) {
+      plane(44, ROOF, wall, [10, ROOF / 2, side * HALL], [0, side > 0 ? Math.PI : 0, 0]).receiveShadow = true;
+      plane(44, 0.1, m.red, [10, 1.25, side * (HALL - 0.01)], [0, side > 0 ? Math.PI : 0, 0]);
+    }
+    plane(HALL * 2, ROOF, wall, [31, ROOF / 2, 0], [0, -Math.PI / 2, 0]);
+    plane(44, HALL * 2, m.black, [10, ROOF, 0], [Math.PI / 2, 0, 0]);
+    const paint = new MeshStandardMaterial({ map: sign(getComputedStyle(canvas).fontFamily), transparent: true, roughness: 1, depthWrite: false });
+    plane(10, 1.25, paint, [8.4, 2.75, HALL - 0.03], [0, Math.PI, 0]);
+    plane(8, 1, paint, [30.9, 2.9, 0], [0, -Math.PI / 2, 0]);
+
+    // I fasci stanno di taglio rispetto al muro: guardando lungo la sala si vedono pieni
+    const glass = new MeshBasicMaterial({ color: new Color(0xffdfb0).multiplyScalar(1.25) });
+    const ray = new MeshBasicMaterial({ map: beamOfLight(), color: 0xffd9a6, transparent: true, opacity: 0.075, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false });
+    const rays: BufferGeometry[] = [];
+    for (let x = -1.6; x < 26; x += 3.2) {
+      plane(1.7, 1.25, glass, [x, 4.05, -HALL + 0.02], [0, 0, 0]);
+      for (const dx of [-0.58, 0, 0.58]) plane(0.05, 1.25, m.black, [x + dx, 4.05, -HALL + 0.04], [0, 0, 0]);
+      plane(1.7, 0.05, m.black, [x, 4.05, -HALL + 0.04], [0, 0, 0]);
+      for (const dx of [-0.6, -0.2, 0.2, 0.6]) {
+        const g = new BufferGeometry();
+        const [top, low, back, front] = [[x + dx, 4.67, -HALL], [x + dx, 3.43, -HALL], [x + dx, 0, 1.6], [x + dx, 0, -0.9]];
+        g.setAttribute('position', new Float32BufferAttribute([...top, ...low, ...back, ...low, ...front, ...back], 3));
+        g.setAttribute('uv', new Float32BufferAttribute([0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1], 2));
+        rays.push(g);
+      }
+      const truss = new Mesh(new BoxGeometry(0.16, 0.3, HALL * 2), m.black);
+      truss.position.set(x + 1.6, ROOF - 0.3, 0);
+      scene.add(truss);
+    }
+    const light = new Mesh(mergeGeometries(rays), ray);
+    light.renderOrder = 10;
+    scene.add(light);
+  }
+
+  // Anelli appesi nella terza campata: uno si scosta, nell'altro la camera ci passa dentro
   const rings = [-0.27, 0.27].map((z, i) => {
     const swing = new Group();
     const hold = new Group();
@@ -269,10 +388,12 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
     return { mesh, landed: false };
   });
 
+  hall();
+
   // Pulviscolo sospeso: fermo nell'aria, e' la camera che ci passa attraverso
   const motes = new BufferGeometry();
   motes.setAttribute('position', new Float32BufferAttribute(
-    Array.from({ length: 700 }, () => [-4 + Math.random() * 30, 0.2 + Math.random() * 3, (Math.random() - 0.5) * 5]).flat(), 3
+    Array.from({ length: 1500 }, () => [-6 + Math.random() * 32, 0.1 + Math.random() * 3.6, (Math.random() - 0.5) * 6]).flat(), 3
   ));
   const grain = canvasTexture(32, (g) => {
     const soft = g.createRadialGradient(16, 16, 0, 16, 16, 16);
@@ -281,28 +402,43 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
     g.fillStyle = soft;
     g.fillRect(0, 0, 32, 32);
   });
-  scene.add(new Points(motes, new PointsMaterial({ map: grain, color: 0xefe6d6, size: 0.014, transparent: true, opacity: 0.5, depthWrite: false })));
+  const air = new Points(motes, new PointsMaterial({ map: grain, color: 0xefe6d6, size: 0.016, transparent: true, opacity: 0.6, depthWrite: false }));
+  scene.add(air);
 
-  return ({ t, speed, dt, wide }) => {
-    // Il centro del volo sta nella zona libera dal testo: a destra su desktop, in alto sul telefono
+  let roll = 0;
+  return ({ t, speed, dt, wide, time, look }) => {
+    // Il centro del volo sta nella zona libera dal testo: a destra su desktop, in alto sul telefono. Fra un testo e l'altro torna in mezzo
     const { clientWidth: w, clientHeight: h } = canvas;
-    camera.fov = wide ? 54 : 70;
-    camera.setViewOffset(w, h, wide ? -w * 0.16 : 0, h * (wide ? 0.02 : 0.14), w, h);
+    const text = t > 6 ? 1 - smooth(t, 6.1, 6.5) : 1 - smooth(Math.abs(t - Math.round(t)), 0.16, 0.46);
+    camera.fov = (wide ? 58 : 72) + Math.abs(speed) * 9;
+    camera.setViewOffset(w, h, wide ? -w * 0.15 * text : 0, h * (wide ? 0.02 : 0.03 + 0.11 * text), w, h);
     const [x, y, z] = flight(t, 1);
     const [tx, ty, tz] = flight(t, 2);
-    camera.position.set(x, y, z);
+    // Un respiro leggero quando ci si ferma, e la testa che segue il mouse
+    const breath = wide ? 1 : 0;
+    camera.position.set(x, y + Math.sin(time * 0.9) * 0.012 * breath, z + Math.sin(time * 0.55) * 0.016 * breath);
+    const reach = Math.hypot(tx - x, tz - z);
     camera.lookAt(tx, ty, tz);
+    camera.rotateY(-look.x * 0.13);
+    camera.rotateX(-look.y * 0.08);
+    // In curva ci si inclina, come in volo
+    const ahead = flight(t + 0.08, 1);
+    const side = ((ahead[2] - z) * (tx - x) - (ahead[0] - x) * (tz - z)) / (reach * 0.08);
+    roll += (clamp(side * speed * 0.055, -0.16, 0.16) - roll) * (1 - Math.exp(-dt * 4));
+    camera.rotateZ(-roll);
     light.position.set(x - 0.5, 6.5, -4.5);
     light.target.position.set(x + 2, 0, 0);
     glow.position.set(x + (tx - x) * 0.45, 2.5, z - 0.5);
+    air.position.set(Math.sin(time * 0.07) * 0.3, Math.sin(time * 0.11) * 0.12, Math.cos(time * 0.09) * 0.25);
 
-    let moving = false;
-    // Piu' la camera e' vicina, piu' gli anelli si scostano
-    const part = Math.exp(-(((x - RINGS) / 0.75) ** 2)) * 0.3;
+    let moving = wide;
+    // Quello di sinistra si scosta; quello di destra si mette dritto davanti alla camera
+    const close = Math.exp(-(((x - RINGS) / 0.9) ** 2));
     for (const { swing, hold, spring, side } of rings) {
-      moving = spring.step(speed * 5, dt) || moving;
-      swing.rotation.set(-side * part, 0, spring.value);
-      hold.rotation.set(0, Math.PI / 2 - side * 0.5 + spring.value * 1.2, spring.value * 0.35);
+      moving = spring.step(speed * 3.2 + Math.sin(time * 1.3 + side) * 0.12 * breath, dt) || moving;
+      const through = side > 0 ? 1 - close : 1;
+      swing.rotation.set(side < 0 ? close * 0.22 : 0, 0, spring.value * through);
+      hold.rotation.set(0, Math.PI / 2 - side * 0.5 * through + spring.value * 1.2 * through, spring.value * 0.35 * through);
     }
     // Chi passa veloce sotto la sbarra si prende la magnesite addosso
     if (t > 0.5 && t < 1.6 && Math.abs(speed) > 0.12) {
@@ -313,7 +449,7 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
       }
     }
     plates.forEach((plate, k) => {
-      const drop = clamp((t - LAST + 0.62 - k * 0.08) / 0.2, 0, 1);
+      const drop = clamp((t - 5.38 - k * 0.08) / 0.2, 0, 1);
       const rest = 0.11 + k * 0.115;
       plate.mesh.visible = drop > 0;
       plate.mesh.position.y = rest + (1 - drop * drop) * (2.6 + k * 0.2);

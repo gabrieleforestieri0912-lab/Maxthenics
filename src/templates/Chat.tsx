@@ -879,7 +879,7 @@ const Chat: React.FC = () => {
                                 <>
                                   <div
                                     className={`card p-4 text-sm leading-relaxed ${msg.role === "user"
-                                      ? "bg-red-600 dark:bg-red-600 border-transparent text-white"
+                                      ? "bg-red-600 dark:bg-red-600 border-transparent text-white [&_p]:text-inherit"
                                       : "text-zinc-700 dark:text-zinc-200"
                                       }`}
                                   >

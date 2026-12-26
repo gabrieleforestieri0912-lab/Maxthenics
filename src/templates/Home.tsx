@@ -47,9 +47,10 @@ const Home: React.FC = () => {
         )}
       />
 
+      {/* Un fondo nero solo: il volo si spegne e il rullo nasce nello stesso punto */}
+      <div className="dark relative bg-zinc-950 text-zinc-200">
       <RigScroll
         label={t("Gli attrezzi e cosa ci alleni", "The equipment and what you train on it")}
-        steps={[t("Struttura", "Rig"), t("Sbarra", "Bar"), t("Leve", "Levers"), t("Anelli", "Rings"), t("Parallele", "Parallettes"), t("Panca", "Bench"), t("Zavorra", "Weight")]}
         blocks={[
           <React.Fragment key="hero">
             <h1 className="page-title sm:text-5xl lg:text-6xl">
@@ -145,6 +146,7 @@ const Home: React.FC = () => {
       />
 
       <SkillDrum />
+      </div>
       <ProgramShowcase />
       <AiSection />
 

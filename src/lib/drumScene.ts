@@ -1,7 +1,7 @@
 import {
   CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
-import { clamp, createMaterials, holdStep, mix, plateGeometry, sun, type Build } from './scrollScene';
+import { clamp, createMaterials, mix, plateGeometry, sun, type Build } from './scrollScene';
 
 const RADIUS = 1.62;
 const WIDTH = 6.3;
@@ -23,7 +23,6 @@ function grain() {
 export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, dust }) => {
   const m = createMaterials();
   sun(scene, [-2, 4, 6], 2.2, 6);
-  const last = words.length - 1;
   const angle = (Math.PI * 2) / words.length;
   const height = angle * RADIUS * 0.84;
   const texH = Math.round((TEXTURE * height) / WIDTH);
@@ -95,7 +94,7 @@ export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, d
 
   const near = new Color(0xfaf8f4);
   const far = new Color(0x3a352f);
-  let front = -1;
+  let front = 0;
   const shed = (count: number, push: number) => {
     const { ink } = items[front];
     for (let k = 0; k < count && ink.length; k++) {
@@ -105,24 +104,19 @@ export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, d
   };
 
   return ({ t, speed, wide }) => {
-    const held = holdStep(t, last);
     const q = clamp(speed, -1, 1);
-    const now = Math.round(held);
-    if (now !== front) {
-      const first = front < 0;
-      front = now;
-      if (!first) shed(150, Math.sign(q) || 1);
-    } else if (Math.abs(q) > 0.15) shed(3, q);
+    front = clamp(Math.round(t), 0, words.length - 1);
+    if (Math.abs(q) > 0.08) shed(Math.ceil(Math.abs(q) * 7), q);
 
-    drum.rotation.x = barbell.rotation.x = -held * angle;
+    drum.rotation.x = barbell.rotation.x = -t * angle;
     drum.scale.set(1, 1 + Math.abs(q) * 0.2, 1 + Math.abs(q) * 0.2);
     items.forEach(({ mesh }, k) => {
-      const facing = Math.cos((k - held) * angle);
+      const facing = Math.cos((k - t) * angle);
       const f = clamp((facing - 0.76) / 0.23, 0, 1);
       mesh.material.color.lerpColors(far, near, f * f);
       mesh.material.opacity = mix(facing < 0 ? 0.28 : 0.75, 1, f);
       mesh.renderOrder = facing * 10;
-      mesh.position.x = q * (k % 2 ? 0.5 : -0.5) * (1 - f * 0.6);
+      mesh.position.x = q * (k % 2 ? 0.3 : -0.3) * (1 - f * 0.6);
     });
     const fit = (WIDTH + (wide ? 0.5 : 0.1)) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) + RADIUS;
     camera.position.set(0, 0.25, Math.max(8.2, fit));

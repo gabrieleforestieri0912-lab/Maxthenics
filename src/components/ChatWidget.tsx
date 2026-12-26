@@ -422,7 +422,7 @@ const ChatWidgetContent = () => {
                               <>
                                 <div className={`px-4 py-3 text-[13px] leading-relaxed break-words ${
                                   msg.role === "user"
-                                    ? "bg-red-600 text-white rounded-2xl rounded-tr-md"
+                                    ? "bg-red-600 text-white [&_p]:text-inherit rounded-2xl rounded-tr-md"
                                     : "bg-zinc-900/[0.04] dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-zinc-700 dark:text-zinc-200 rounded-2xl rounded-tl-md"
                                 }`}>
                                   {msg.role === "assistant" && (msg.isNew || msg.isStreaming) ? (

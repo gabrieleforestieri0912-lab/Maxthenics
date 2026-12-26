@@ -3,6 +3,7 @@ import {
   MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Points, Scene, ShaderMaterial, Vector2, WebGLRenderer,
   type Object3D,
 } from 'three';
+import { Glide } from './glide';
 
 /** Fondo delle sezioni 3D: lo stesso di `bg-zinc-950`. */
 export const BACKGROUND = 0x131210;
@@ -13,6 +14,10 @@ export interface Frame {
   speed: number;
   dt: number;
   wide: boolean;
+  /** Secondi passati da quando la scena e' stata montata */
+  time: number;
+  /** Dove guarda il mouse, da -1 a 1 su ogni asse. Sempre 0 al tocco. */
+  look: Vector2;
 }
 
 export interface Stage {
@@ -29,19 +34,18 @@ export interface MountOptions {
   build: Build;
   /** Tappa richiesta dallo scroll */
   progress: () => number;
+  /** Chiamata a ogni fotogramma con la tappa disegnata: il testo si muove insieme alla scena */
+  onFrame: (t: number) => void;
   reducedMotion: boolean;
 }
 
 export const clamp = (x: number, min: number, max: number) => Math.min(Math.max(x, min), max);
 export const mix = (a: number, b: number, f: number) => a + (b - a) * f;
 
-/** Passa da una tappa alla successiva lasciando un tratto fermo su ognuna. */
-export function holdStep(t: number, last: number): number {
-  const c = clamp(t, 0, last);
-  const i = Math.floor(c);
-  const f = clamp((c - i - 0.18) / 0.64, 0, 1);
-  return i + f * f * f * (f * (6 * f - 15) + 10);
-}
+export const smooth = (x: number, from: number, to: number) => {
+  const f = clamp((x - from) / (to - from), 0, 1);
+  return f * f * (3 - 2 * f);
+};
 
 /** Molla smorzata: gli anelli dondolano e si fermano da soli. */
 export class Spring {
@@ -150,6 +154,7 @@ export const createMaterials = () => ({
   wood: metal(0xb98650, 0, 0.55),
   chalk: metal(0xefeae0, 0, 1),
   strap: metal(0x1a1713, 0, 0.85),
+  rope: metal(0x9a7b52, 0, 0.95),
 });
 
 /** Profilo di un disco in ghisa di raggio `r`, con mozzo e bordo in rilievo. */
@@ -205,7 +210,7 @@ function disposeTree(root: Object3D) {
 }
 
 /** Monta una scena nel canvas. `wake` va chiamata allo scroll: quando tutto e' fermo non si disegna nulla. */
-export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progress, reducedMotion }: MountOptions) {
+export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progress, onFrame, reducedMotion }: MountOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
@@ -220,30 +225,48 @@ export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progr
   scene.add(dust.points);
   const update = build({ scene, camera, canvas, dust });
 
-  let shown = progress();
-  let before = shown;
-  let speed = 0;
+  const glide = new Glide(progress());
+  const pointer = new Vector2();
+  const look = new Vector2();
+  let ratio = 0;
+  let slow = 0;
+  let time = 0;
   let last = 0;
   let frame = 0;
+  let visible = true;
   const draw = (dt: number) => {
     const h = canvas.clientHeight;
     if (!h) return false;
-    const moving = update({ t: shown, speed: reducedMotion ? 0 : speed, dt, wide: canvas.clientWidth >= 1024 });
+    onFrame(glide.value);
+    const speed = reducedMotion ? 0 : clamp(glide.velocity / 1.6, -1.4, 1.4);
+    const moving = update({ t: glide.value, speed, dt, wide: canvas.clientWidth >= 1024, time, look });
     const dusty = dust.step(dt, renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360)));
     renderer.render(scene, camera);
     return moving || dusty;
   };
   const tick = (now: number) => {
     frame = 0;
-    const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
+    const real = last ? (now - last) / 1000 : 1 / 60;
+    const dt = clamp(real, 0.001, 0.05);
     last = now;
-    const goal = reducedMotion ? Math.round(progress()) : progress();
-    speed += (clamp((goal - before) / dt / 2.2, -1.4, 1.4) - speed) * Math.min(1, dt * 12);
-    before = goal;
-    shown = reducedMotion || Math.abs(goal - shown) < 0.0015 ? goal : shown + (goal - shown) * (1 - Math.exp(-dt * 9));
+    time += dt;
+    let going = false;
+    if (reducedMotion) glide.value = progress();
+    else {
+      going = glide.step(progress(), dt);
+      look.lerp(pointer, 1 - Math.exp(-dt * 3));
+      going = look.distanceTo(pointer) > 0.002 || going;
+    }
     const moving = draw(dt);
-    if ((moving && !reducedMotion) || shown !== goal || Math.abs(speed) > 0.004) wake();
-    else last = speed = 0;
+    // Se il dispositivo non regge, meglio meno nitido che a scatti
+    slow = real > 0.026 && real < 0.2 ? slow + 1 : Math.max(slow - 1, 0);
+    if (slow > 24 && ratio > 0.8) {
+      ratio *= 0.78;
+      slow = 0;
+      layout();
+    }
+    if (going || (moving && !reducedMotion && visible)) wake();
+    else last = 0;
   };
   const wake = () => {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -252,22 +275,36 @@ export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progr
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, w >= 1024 ? 1.75 : 1.5));
+    ratio ||= Math.min(window.devicePixelRatio, w >= 1024 ? 1.75 : 1.5);
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     draw(0.001);
   };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !visible) return;
+    pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    wake();
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) wake();
+  });
   // Gli shader si compilano in parallelo, senza fermare la pagina
   await renderer.compileAsync(scene, camera);
   const resize = new ResizeObserver(layout);
   resize.observe(canvas);
+  seen.observe(canvas);
+  if (!reducedMotion) window.addEventListener('pointermove', onPointer, { passive: true });
 
   return {
     wake,
     dispose() {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      seen.disconnect();
+      window.removeEventListener('pointermove', onPointer);
       disposeTree(scene);
       environment.dispose();
       renderer.dispose();
