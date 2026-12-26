@@ -11,6 +11,7 @@ C = {
  301: ('lean', 'low', INK, RED, 58, 8, 60, None),           302: ('pl_strad', 'par', INK, RED, 34, 13, 50, None),       303: ('pl_full', 'par', INK, RED, 66, 1, 60, None),
  401: ('hs', 'par', STONE, RED, 28, -10, 34, None),         402: ('back', 'bar', STONE, RED, 58, 6, 60, None),          403: ('flag', 'pole', STONE, RED, 14, -4, 55, None),
  404: ('dragon', 'bench', STONE, RED, 68, 6, 60, None),     405: ('squat', 'stick', STONE, RED, 40, 5, 60, None),       406: ('dip', 'dipbars', STONE, RED, 38, -6, 55, 'upper'),
+ 407: ('cross', 'rings', STONE, RED, 18, -4, 60, 'upper'),
  1: ('hang', 'bar', INK, RED, 30, -6, 50, None),
 }
 ids = [int(i) for i in arg[1].split(',')] if len(arg) > 1 and arg[1] else [i for i in C if i > 1]
@@ -59,6 +60,13 @@ for i in ids:
         for h in (gl, gr):
             tube(sc, h - [0, 0, .20], h + [0, 0, .20], .0165, steel)
             for z in (-.16, .16): tube(sc, h + [0, 0, z], [h[0], floor, h[2] + z], .013, steel); tube(sc, [h[0] - .09, floor + .012, h[2] + z], [h[0] + .09, floor + .012, h[2] + z], .013, steel)
+    if prop == 'rings':
+        for h in (gl, gr):                                         # l'anello poggia sotto il palmo, la cinghia sale verso il centro
+            sx = np.sign(h[0]); lean = math.radians(11) * -sx; up = np.array([math.sin(lean), math.cos(lean), 0]); c = h + up * .118
+            bpy.ops.mesh.primitive_torus_add(major_radius=.118, minor_radius=.0155, major_segments=96, minor_segments=24, location=V(c), rotation=(0, math.pi / 2 + lean, 0))
+            o = bpy.context.object; o.data.materials.append(mat('#c79a5e', .55)); bpy.ops.object.shade_smooth()
+            a, b = h + up * .225, h + up * 3.2; bpy.ops.mesh.primitive_cube_add(size=1, location=V((a + b) / 2), rotation=(0, lean, 0))
+            o = bpy.context.object; o.scale = (.006, .034, 2.975); o.data.materials.append(mat('#1d1b1a', .8))
     if prop == 'pole': floor = low - .75; tube(sc, [g[0], floor, g[2]], [g[0], g[1] + 3, g[2]], .021, steel)
     if prop == 'bench':
         o = Bn['chest'][1]; m = (abs(p[:, 2] - (o[2] - .16)) < .06); top = p[m][:, 1].min(); z0, z1 = o[2] + .10, g[2] - .02; floor = top - .46

@@ -51,7 +51,7 @@ const Home: React.FC = () => {
 
       <RigScroll
         label={t("Gli attrezzi e cosa ci alleni", "The equipment and what you train on it")}
-        steps={[t("Struttura", "Rig"), t("Sbarra", "Bar"), t("Anelli", "Rings"), t("Parallele", "Parallettes"), t("Panca", "Bench"), t("Zavorra", "Weight")]}
+        steps={[t("Struttura", "Rig"), t("Sbarra", "Bar"), t("Leve", "Levers"), t("Anelli", "Rings"), t("Parallele", "Parallettes"), t("Panca", "Bench"), t("Zavorra", "Weight")]}
         blocks={[
           <React.Fragment key="hero">
             <h1 className="page-title sm:text-5xl lg:text-6xl">
@@ -59,8 +59,8 @@ const Home: React.FC = () => {
             </h1>
             <p className="body-copy mt-5 max-w-xl text-zinc-300">
               {t(
-                "Quindici programmi di calisthenics settimana per settimana, una scheda generata dall'AI e un coach in chat per i dubbi. Inizi gratis.",
-                "Fifteen week-by-week calisthenics programs, an AI-generated plan and a chat coach for your questions. You start for free."
+                "Sedici programmi di calisthenics settimana per settimana, una scheda generata dall'AI e un coach in chat per i dubbi. Inizi gratis.",
+                "Sixteen week-by-week calisthenics programs, an AI-generated plan and a chat coach for your questions. You start for free."
               )}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -86,7 +86,7 @@ const Home: React.FC = () => {
             ]}
           />,
           <Station
-            key="rings"
+            key="levers"
             title={t("Front lever e back lever", "Front lever and back lever")}
             text={t(
               "Più allontani le gambe dalle spalle, più la leva si allunga. Tuck, advanced tuck, straddle, full: passi alla successiva quando tieni bene quella che hai.",
@@ -97,6 +97,15 @@ const Home: React.FC = () => {
               { to: "/program/203", label: "Full front lever" },
               { to: "/program/402", label: "Back lever" },
             ]}
+          />,
+          <Station
+            key="rings"
+            title={<>{t("Dagli anelli fermi all'", "From still rings to the ")}<ChalkText>iron cross</ChalkText></>}
+            text={t(
+              "Gli anelli si muovono e sei tu a tenerli fermi. Si comincia dal support a braccia tese, poi L-sit, dip, muscle-up e le prime croci con l'elastico.",
+              "The rings move and it's your job to keep them still. You start with a straight-arm support, then L-sit, dips, muscle-ups and your first band-assisted crosses."
+            )}
+            links={[{ to: "/program/407", label: t("Il corso completo sugli anelli", "The full rings course") }]}
           />,
           <Station
             key="parallettes"

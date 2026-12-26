@@ -22,5 +22,6 @@ P = {
  'dragon':    dict(pitch=-122, lum=0, tho=4, hand=(-.05, .02, -.25), pole=(.35, 1, .1), palm=(0, 1, 0), hdir=(0, -.35, -1), nk=16, hd=14, hf=0, ha=1, an=66),
  'squat':     dict(pitch=22, lum=4, tho=-10, flex=186, abd=-22, twist=70, palm=(0, 0, 1), scapup=.02, nk=-4, hd=-4, hf=128, ha=20, hr=18, kn=136, an=-26),
  'dip':       dict(pitch=26, lum=2, tho=2, hand=(.05, -.20, -.02), pole=(.15, .4, -1), palm=IN, hdir=(0, -1, .05), scapup=-.02, nk=-8, hd=-8, hf=10, ha=3, kn=82, an=40),
+ 'cross':     dict(pitch=0, lum=2, tho=0, flex=0, abd=88, twist=0, palm=(0, -1, 0), scapup=-.03, nk=2, hd=2, hf=2, ha=1, an=66),
  'rest':      dict(pitch=0, flex=115, abd=3, twist=40, palm=(-.7, -.6, .3), hf=35, ha=12, kn=45, an=35),
 }

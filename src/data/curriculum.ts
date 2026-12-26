@@ -51,7 +51,7 @@ export const PROGRAM_WEEKS: Record<number, number> = {
   101: 4, 102: 3, 103: 6,
   201: 8, 202: 10, 203: 12,
   301: 8, 302: 10, 303: 14,
-  401: 8, 402: 10, 403: 12, 404: 6, 405: 12, 406: 12,
+  401: 8, 402: 10, 403: 12, 404: 6, 405: 12, 406: 12, 407: 12,
 };
 
 export const sessionsPerWeek = (programId: number) => (programId === 406 ? 5 : 4);
@@ -60,6 +60,8 @@ export const sessionsPerWeek = (programId: number) => (programId === 406 ? 5 : 4
 interface SkillMeta {
   skill1: string; skill1En: string;
   skill2: string; skill2En: string;
+  /** Altre skill del programma, oltre alle prime due: [it, en] */
+  more?: [string, string][];
   exerciseIds: string[];
 }
 
@@ -139,6 +141,12 @@ const SKILL_META: Record<number, SkillMeta> = {
     skill2: 'Ipertrofia Pull', skill2En: 'Pull hypertrophy',
     exerciseIds: ['bw-027', 'bw-004', 'sk-029', 'bw-024'],
   },
+  407: {
+    skill1: 'Support agli anelli', skill1En: 'Ring Support',
+    skill2: 'L-sit agli anelli', skill2En: 'Ring L-sit',
+    more: [['Muscle-up agli anelli', 'Ring Muscle-up'], ['Iron Cross', 'Iron Cross']],
+    exerciseIds: ['ring-002', 'ring-008', 'ring-006', 'ring-012', 'ring-013', 'ring-014', 'ring-015', 'ring-017'],
+  },
 };
 
 const DEFAULT_META: SkillMeta = SKILL_META[101]!;
@@ -151,7 +159,7 @@ export function getCurriculum(programId: number): ProgramCurriculum {
   const weeks = PROGRAM_WEEKS[programId] ?? 8;
   const sessions = sessionsPerWeek(programId);
   const routines = weeks * sessions;
-  const { skill1, skill1En, skill2, skill2En } = meta;
+  const { skill1, skill1En, skill2, skill2En, more = [] } = meta;
 
   const sections: CurriculumSection[] = [
     {
@@ -208,8 +216,8 @@ export function getCurriculum(programId: number): ProgramCurriculum {
         {
           id: `${programId}-l08`, kind: 'anatomy',
           title: 'Muscoli e leve', titleEn: 'Muscles and levers',
-          description: `Muscoli e leve di ${skill1} e ${skill2}.`,
-          descriptionEn: `Muscles and levers of ${skill1En} and ${skill2En}.`,
+          description: `Muscoli e leve di ${[skill1, skill2, ...more.map(([it]) => it)].join(', ').replace(/, ([^,]*)$/, ' e $1')}.`,
+          descriptionEn: `Muscles and levers of ${[skill1En, skill2En, ...more.map(([, en]) => en)].join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
         },
         {
           id: `${programId}-l09`, kind: 'anatomy',
@@ -236,6 +244,12 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           description: `Setup, esecuzione e respirazione per ${skill2}, passo dopo passo.`,
           descriptionEn: `Setup, execution and breathing for ${skill2En}, step by step.`,
         },
+        ...more.map(([it, en], i) => ({
+          id: `${programId}-l11-${i + 3}`, kind: 'technique' as const,
+          title: `Tecnica: ${it}`, titleEn: `${en} technique`,
+          description: `Setup, esecuzione e respirazione per ${it}, passo dopo passo.`,
+          descriptionEn: `Setup, execution and breathing for ${en}, step by step.`,
+        })),
         {
           id: `${programId}-l12`, kind: 'technique',
           title: 'Errori comuni e correzioni', titleEn: 'Common mistakes & fixes',
@@ -267,6 +281,12 @@ export function getCurriculum(programId: number): ProgramCurriculum {
           description: `La scala completa delle propedeutiche verso ${skill2}: standard e test di passaggio.`,
           descriptionEn: `The full progression ladder to ${skill2En}: standards and gate tests.`,
         },
+        ...more.map(([it, en], i) => ({
+          id: `${programId}-l15-${i + 3}`, kind: 'plan' as const,
+          title: `Progressioni: ${it}`, titleEn: `${en} progressions`,
+          description: `La scala completa delle propedeutiche verso ${it}: quando avanzare e quando fermarsi.`,
+          descriptionEn: `The full progression ladder to ${en}: when to move up and when to hold.`,
+        })),
         {
           id: `${programId}-l16`, kind: 'plan',
           title: 'Come strutturare ogni seduta', titleEn: 'How to structure each session',

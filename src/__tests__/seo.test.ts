@@ -7,8 +7,8 @@ import {
 } from '@/lib/seo';
 
 describe('seo helpers', () => {
-  it('getAllPrograms returns the 15 catalog programs', () => {
-    expect(getAllPrograms()).toHaveLength(15);
+  it('getAllPrograms returns the 16 catalog programs', () => {
+    expect(getAllPrograms()).toHaveLength(16);
   });
 
   it('getProgramById resolves static and skills programs', () => {

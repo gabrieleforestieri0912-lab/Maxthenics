@@ -12,11 +12,11 @@ export const faqs: FAQItemData[] = [
   {
     question: "Cos'è Maxthenics?",
     answer:
-      "Una piattaforma di calisthenics: 15 programmi settimana per settimana, un generatore di schede con AI, Sthenox (un coach AI in chat) e la Calisthenics Room, il coaching 1:1 con una persona.",
+      "Una piattaforma di calisthenics: 16 programmi settimana per settimana, un generatore di schede con AI, Sthenox (un coach AI in chat) e la Calisthenics Room, il coaching 1:1 con una persona.",
     tag: "Piattaforma",
     questionEn: "What is Maxthenics?",
     answerEn:
-      "A calisthenics platform: 15 week-by-week programs, an AI plan generator, Sthenox (an AI chat coach) and the Calisthenics Room, 1:1 coaching with a person.",
+      "A calisthenics platform: 16 week-by-week programs, an AI plan generator, Sthenox (an AI chat coach) and the Calisthenics Room, 1:1 coaching with a person.",
     tagEn: "Platform",
   },
   {

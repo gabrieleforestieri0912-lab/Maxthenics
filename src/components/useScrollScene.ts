@@ -28,6 +28,8 @@ export function useScrollScene(last: number, load: () => Promise<Build>) {
     const onScroll = () => {
       const p = progress();
       setStep(Math.round(p));
+      // 0 su una tappa, 1 a meta' strada: le ombre dietro al testo si tolgono quando il testo non c'e'
+      el.style.setProperty("--between", (Math.abs(p - Math.round(p)) * 2).toFixed(3));
       if (bar.current) bar.current.style.transform = `scaleX(${p / last})`;
       scene?.wake();
     };

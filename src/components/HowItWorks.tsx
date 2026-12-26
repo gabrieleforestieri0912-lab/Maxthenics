@@ -16,8 +16,8 @@ const HowItWorks = () => {
     {
       title: t("Scegli un programma o genera una scheda", "Pick a program or generate a plan"),
       desc: t(
-        "Quindici programmi già scritti, oppure una scheda dell'AI su sette stili di allenamento.",
-        "Fifteen ready-made programs, or an AI plan across seven training styles."
+        "Sedici programmi già scritti, oppure una scheda dell'AI su sette stili di allenamento.",
+        "Sixteen ready-made programs, or an AI plan across seven training styles."
       ),
     },
     {

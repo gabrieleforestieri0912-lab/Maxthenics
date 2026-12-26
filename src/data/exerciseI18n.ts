@@ -194,6 +194,17 @@ export const EXERCISE_TERM_EN: Record<string, string> = {
   'Straddle Planche Push-up con elastico': 'Band-Assisted Straddle Planche Push-up',
   'Front Lever con elastico': 'Band-Assisted Front Lever',
   'Dislocate al Bastone': 'Stick Dislocates',
+  'Iron Cross con piedi a terra': 'Feet-Assisted Iron Cross',
+  'Iron Cross con elastico': 'Band-Assisted Iron Cross',
+  'busto più in piedi': 'more upright torso',
+  'più spinta dalle gambe': 'more help from your legs',
+  'togli peso dai piedi': 'take weight off your feet',
+  'dip con anelli ruotati in fuori': 'dips with rings turned out',
+  'L-sit con anelli ruotati in fuori': 'L-sit with rings turned out',
+  'Muscle-up in L-sit': 'L-sit muscle-up',
+  'abbassa gli anelli': 'lower the rings',
+  'piedi più avanti': 'feet further forward',
+  'una gamba per volta': 'one leg at a time',
 };
 
 /** Translate one term (muscle, progression item...). Unknown terms pass through. */

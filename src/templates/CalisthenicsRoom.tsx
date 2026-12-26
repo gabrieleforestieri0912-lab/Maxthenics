@@ -66,7 +66,7 @@ const CalisthenicsRoom: React.FC = () => {
       },
       {
         title: t("Apri i programmi", "Open the programs"),
-        desc: t("Con la Room hai aperti tutti i 15 programmi.", "Your Room access opens all 15 programs."),
+        desc: t("Con la Room hai aperti tutti i 16 programmi.", "Your Room access opens all 16 programs."),
         to: "/programs",
         cta: t("Vedi i programmi", "See the programs"),
       },

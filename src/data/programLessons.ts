@@ -197,6 +197,34 @@ const SKILLS: Record<string, SkillContent> = {
     ladder: ['Negative 4×5 → trazioni 4×6 → 4×8 → presa larga → archer. Australian 4×12 → piedi rialzati 4×12.', 'Negatives 4×5 → pull-ups 4×6 → 4×8 → wide grip → archer. Australian pull-ups 4×12 → feet elevated 4×12.'],
     tip: ['Mangia abbastanza: senza un leggero surplus calorico e 1,6-2 g di proteine per kg, la crescita rallenta.', 'Eat enough: without a small calorie surplus and 1.6-2 g of protein per kg, growth slows down.'],
   },
+  'Support agli anelli': {
+    mechanics: ['Tricipiti e petto tengono i gomiti tesi, dorso e trapezio basso tengono giù le spalle. A differenza delle parallele, gli anelli scappano in fuori: devi stringerli al corpo per tutta la tenuta.', 'Your triceps and chest keep your elbows locked while your lats and lower traps hold your shoulders down. Unlike parallel bars, rings drift outward: you have to squeeze them in for the whole hold.'],
+    technique: ['Regola gli anelli all\'altezza dei fianchi e sali con un piccolo salto. Blocca i gomiti, abbassa le spalle, tieni gli anelli a contatto con le cosce e il corpo in leggera hollow. Quando sei stabile, ruotali in fuori finché i palmi guardano avanti.', 'Set the rings at hip height and hop up. Lock your elbows, push your shoulders down, keep the rings touching your thighs and your body slightly hollow. Once you are steady, turn them out until your palms face forward.'],
+    mistakes: ['Gomiti piegati, spalle alle orecchie, braccia appoggiate alle cinghie. Se succede scendi: 10 secondi puliti valgono più di 30 storti.', 'Bent elbows, shoulders at your ears, arms resting on the straps. If that happens, step down: 10 clean seconds beat 30 crooked ones.'],
+    ladder: ['Piedi a terra 3×20" → support 5×15" → 3×30" → anelli ruotati in fuori 5×8" → 5×15". Non passare ai dip prima di tenere 20 secondi fermi.', 'Feet down 3×20" → support 5×15" → 3×30" → rings turned out 5×8" → 5×15". Don\'t start dips before you can hold 20 steady seconds.'],
+    tip: ['Il tremolio diminuisce in due o tre settimane di pratica frequente. Chiudi ogni riscaldamento con due tenute brevi.', 'The shaking fades after two or three weeks of frequent practice. Finish every warm-up with two short holds.'],
+  },
+  'L-sit agli anelli': {
+    mechanics: ['Flessori dell\'anca e quadricipiti alzano le gambe, l\'addome tiene il bacino, tricipiti e dorso reggono il support. Gambe tese vuol dire leva più lunga: piegare le ginocchia la dimezza quasi.', 'Your hip flexors and quads lift your legs, your abs hold your pelvis, your triceps and lats hold the support. Straight legs mean a longer lever: bending your knees cuts it almost in half.'],
+    technique: ['Parti da un support fermo con gli anelli ruotati in fuori. Porta le ginocchia al petto, stabilizza, poi distendi una gamba e infine l\'altra. Punte tese, spalle basse, respiri corti.', 'Start from a steady support with the rings turned out. Bring your knees to your chest, settle, then extend one leg and finally the other. Toes pointed, shoulders down, short breaths.'],
+    mistakes: ['Spalle che salgono, busto che cade indietro, gambe che calano senza che te ne accorga. Torna alla tuck appena le gambe scendono sotto l\'orizzontale.', 'Shoulders rising, torso falling back, legs dropping without you noticing. Go back to the tuck as soon as your legs fall below horizontal.'],
+    ladder: ['Tuck alle parallele 4×10" → tuck agli anelli 4×10" → una gamba tesa 4×8" per lato → L-sit agli anelli 4×6" → 4×12".', 'Tuck on bars 4×10" → tuck on rings 4×10" → one leg straight 4×8" per side → ring L-sit 4×6" → 4×12".'],
+    tip: ['Se i crampi ai quadricipiti ti fermano, fai due serie di sollevamenti a gambe tese da seduto prima delle tenute.', 'If quad cramps stop you, do two sets of seated straight-leg lifts before your holds.'],
+  },
+  'Muscle-up agli anelli': {
+    mechanics: ['È una trazione alta che diventa un dip. Il punto duro è la transizione: la false grip accorcia il tragitto del polso e ti fa passare sopra le mani senza slancio.', 'It is a high pull-up that becomes a dip. The hard part is the transition: the false grip shortens the path of your wrist and lets you get over your hands without swinging.'],
+    technique: ['Prendi la false grip con le braccia tese. Tira gli anelli allo sterno tenendoli vicini, porta il petto in avanti e i gomiti indietro, poi spingi come in un dip fino a braccia tese.', 'Take a false grip with straight arms. Pull the rings to your sternum keeping them close, bring your chest forward and your elbows back, then press like a dip to straight arms.'],
+    mistakes: ['Presa che si perde a metà, anelli lontani dal corpo, calcio con le gambe, un gomito che passa prima dell\'altro. Quest\'ultimo irrita la spalla: torna alla transizione con i piedi a terra.', 'Losing the grip halfway, rings far from your body, kicking, one elbow going over before the other. The last one irritates your shoulder: go back to the transition with your feet down.'],
+    ladder: ['False grip 4×15" → rematore in false grip 4×8 → transizione con piedi a terra 4×6 → negative 4×3 da 5 secondi → muscle-up 5×1. Prima della ripetizione completa servono circa 12 trazioni di fila e 8 dip agli anelli.', 'False grip 4×15" → false grip rows 4×8 → feet-assisted transition 4×6 → 5-second negatives 4×3 → muscle-up 5×1. Before the full rep you need about 12 pull-ups in a row and 8 ring dips.'],
+    tip: ['La false grip dà fastidio ai polsi nelle prime settimane: tienila per poco e spesso, e usa la magnesite.', 'The false grip feels uncomfortable on your wrists for the first weeks: hold it briefly and often, and use chalk.'],
+  },
+  'Iron Cross': {
+    mechanics: ['Petto e dorso tirano le braccia tese verso il basso con la leva più lunga possibile. Il gomito riceve un carico enorme, e i tendini si adattano in mesi: per questo il corso arriva alla croce con elastico, non a quella libera.', 'Your chest and lats pull your straight arms down with the longest possible lever. Your elbows take a huge load, and tendons adapt over months: that is why this course gets you to the band-assisted cross, not the free one.'],
+    technique: ['Passa l\'elastico negli anelli e appoggiaci i piedi. Dal support ruota i palmi verso il basso, apri le braccia tese fino all\'altezza delle spalle e tieni. Spalle basse, petto aperto, corpo fermo. Per uscire riporta le mani ai fianchi, non lasciarti cadere.', 'Loop the band through the rings and stand on it. From support turn your palms down, open your straight arms to shoulder height and hold. Shoulders down, chest open, body still. To come out bring your hands back to your hips, don\'t drop.'],
+    mistakes: ['Gomiti piegati, elastico troppo leggero, allenarla più di una volta a settimana, continuare con il gomito che tira.', 'Bent elbows, a band that is too light, training it more than once a week, carrying on with a sore elbow.'],
+    ladder: ['Support con anelli in fuori 5×15" → croce con piedi a terra 4×10" → con elastico forte 4×8" → elastico più leggero 5×8". La croce libera viene dopo, con mesi di lavoro su questo schema.', 'Rings-turned-out support 5×15" → feet-assisted cross 4×10" → strong band 4×8" → lighter band 5×8". The free cross comes later, after months on this scheme.'],
+    tip: ['Cambia elastico solo quando completi tutte le serie per due settimane senza fastidi il giorno dopo.', 'Change band only after completing every set for two weeks with no discomfort the next day.'],
+  },
 };
 
 // ─── Lezioni comuni a tutti i programmi ───
@@ -264,19 +292,20 @@ const SHARED: Record<string, Text[]> = {
 /** Paragrafi di ogni lezione, per id (`201-l03`). */
 export function getLessonBodies(programId: number, locale: Locale): Record<string, string[]> {
   const lang = locale === 'en' ? 1 : 0;
-  const { skill1, skill2 } = getSkillNames(programId);
-  const first = SKILLS[skill1];
-  const second = SKILLS[skill2];
+  const { skill1, skill2, more = [] } = getSkillNames(programId);
+  const skills = [skill1, skill2, ...more.map(([it]) => it)].map((name) => SKILLS[name]);
+  const [first, second, ...others] = skills;
 
   const bodies: Record<string, Text[]> = {
     ...SHARED,
-    l08: [first.mechanics, second.mechanics],
+    l08: skills.map((s) => s.mechanics),
     l10: [first.technique],
     l11: [second.technique],
-    l12: [first.mistakes, second.mistakes],
+    l12: skills.map((s) => s.mistakes),
     l14: [first.ladder],
     l15: [second.ladder],
-    t1: [first.tip, second.tip],
+    t1: skills.map((s) => s.tip),
+    ...Object.fromEntries(others.flatMap((s, i) => [[`l11-${i + 3}`, [s.technique]], [`l15-${i + 3}`, [s.ladder]]])),
   };
   return Object.fromEntries(
     Object.entries(bodies).map(([id, body]) => [`${programId}-${id}`, body.map((paragraph) => paragraph[lang])]),

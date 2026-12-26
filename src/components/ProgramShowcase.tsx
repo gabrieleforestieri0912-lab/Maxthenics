@@ -21,7 +21,7 @@ const ProgramShowcase = () => {
             )}
           />
           <Button to="/programs" variant="secondary" size="lg" className="shrink-0">
-            {t("Tutti e 15 i programmi", "All 15 programs")}
+            {t("Tutti e 16 i programmi", "All 16 programs")}
             <ArrowRight size={16} aria-hidden />
           </Button>
         </div>

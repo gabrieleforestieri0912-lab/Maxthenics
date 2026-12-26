@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     siteName: "Maxthenics",
     title: "Maxthenics - Programmi di calisthenics",
     description:
-      "Quindici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
+      "Sedici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
     images: [
       {
         url: "/Img/programs/203.jpg",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Maxthenics - Programmi di calisthenics",
     description:
-      "Quindici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
+      "Sedici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
     images: ["/Img/programs/203.jpg"],
   },
   icons: {

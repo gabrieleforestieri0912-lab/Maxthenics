@@ -86,8 +86,8 @@ function Programs() {
       <SEO
         title={t("Programmi di allenamento", "Training programs")}
         description={t(
-          "Quindici programmi di calisthenics settimana per settimana: basi, front lever, planche e altre skill. Tre sono gratuiti.",
-          "Fifteen week-by-week calisthenics programs: foundations, front lever, planche and other skills. Three are free."
+          "Sedici programmi di calisthenics settimana per settimana: basi, front lever, planche, anelli e altre skill. Tre sono gratuiti.",
+          "Sixteen week-by-week calisthenics programs: foundations, front lever, planche, rings and other skills. Three are free."
         )}
       />
 

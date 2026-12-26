@@ -7,14 +7,14 @@ import {
   type ProgramDataItem,
 } from '@/data/programs';
 
-const ALL_IDS = [101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403, 404, 405, 406];
+const ALL_IDS = [101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403, 404, 405, 406, 407];
 
 describe('program catalog', () => {
-  it('contains all 15 programs', () => {
-    expect(getAllProgramsList()).toHaveLength(15);
+  it('contains all 16 programs', () => {
+    expect(getAllProgramsList()).toHaveLength(16);
   });
 
-  it('finds every program by id (incl. skills 401-406)', () => {
+  it('finds every program by id (incl. skills 401-407)', () => {
     for (const id of ALL_IDS) {
       expect(getProgramByIdList(id)?.id, `id ${id}`).toBe(id);
     }

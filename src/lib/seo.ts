@@ -324,7 +324,7 @@ export function homeCrawlable(): CrawlableContent {
     paragraphs: [
       SITE_DESCRIPTION,
       "Scegli uno dei tre programmi base gratuiti, oppure fatti scrivere una scheda dall'AI in base a livello, obiettivo, attrezzatura e giorni. Il coach AI Sthenox risponde in chat su tecnica, varianti e volume.",
-      "Ci sono programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, ipertrofia e prehab.",
+      "Ci sono programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, anelli, ipertrofia e prehab.",
     ],
     list: faqs.map((f) => `${f.question} ${f.answer}`),
   };

@@ -11,10 +11,11 @@ const SKILLS: { it: string; en: string; textIt: string; textEn: string; to: stri
   { it: "Back lever", en: "Back lever", textIt: "German hang, tuck, straddle e full", textEn: "German hang, tuck, straddle and full", to: "/program/402" },
   { it: "Dragon flag", en: "Dragon flag", textIt: "Dalla tuck alle prime complete", textEn: "From tuck to your first full reps", to: "/program/404" },
   { it: "Handstand", en: "Handstand", textIt: "Dal muro alla verticale libera", textEn: "From the wall to a freestanding hold", to: "/program/401" },
-  { it: "L-sit", en: "L-sit", textIt: "Tra gli esercizi della scheda AI", textEn: "Among the exercises of the AI plan", to: "/create" },
+  { it: "L-sit", en: "L-sit", textIt: "Dal tuck a gambe tese, agli anelli", textEn: "From tuck to straight legs, on rings", to: "/program/407" },
   { it: "Planche", en: "Planche", textIt: "Dalla lean al full, in tre programmi", textEn: "From lean to full, in three programs", to: "/program/301" },
   { it: "Trazioni", en: "Pull-ups", textIt: "Dalla tecnica alle prime serie, gratis", textEn: "From technique to your first full sets, free", to: "/program/103" },
   { it: "Muscle-up", en: "Muscle-up", textIt: "Le prime ripetizioni, insieme allo straddle", textEn: "Your first reps, alongside the straddle", to: "/program/202" },
+  { it: "Iron cross", en: "Iron cross", textIt: "Dal support alle prime croci con l'elastico", textEn: "From support to your first band crosses", to: "/program/407" },
   { it: "Forza", en: "Strength", textIt: "Trazioni zavorrate e in leva", textEn: "Weighted and lever pull-ups", to: "/program/203" },
   { it: "Ipertrofia", en: "Hypertrophy", textIt: "Cinque sedute a settimana a corpo libero", textEn: "Five bodyweight sessions a week", to: "/program/406" },
 ];
@@ -51,7 +52,7 @@ export default function SkillDrum() {
                 <span className={state === "ready" ? "sr-only" : "page-title mb-[14svh]"}>{t(s.it, s.en)}</span>
                 <span className="text-lg text-zinc-200">{t(s.textIt, s.textEn)}</span>
                 <span className="inline-flex items-center gap-2 font-semibold text-white underline decoration-red-500 decoration-2 underline-offset-8 transition-smooth group-hover:text-zinc-300">
-                  {s.to === "/create" ? t("Genera la scheda", "Generate the plan") : t("Vedi il programma", "See the program")}
+                  {t("Vedi il programma", "See the program")}
                   <ArrowRight size={16} aria-hidden />
                 </span>
               </Link>

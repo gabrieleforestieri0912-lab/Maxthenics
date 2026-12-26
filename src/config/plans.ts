@@ -53,13 +53,13 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     descriptionEn: 'Every program while you are subscribed',
     features: [
       'Tutto quello che c\'è in Free',
-      'Tutti i 15 programmi: Front Lever, Planche, skill e ipertrofia',
+      'Tutti i 16 programmi: Front Lever, Planche, anelli, skill e ipertrofia',
       '10 schede AI ogni 30 giorni',
       'Disdici dalla dashboard quando vuoi',
     ],
     featuresEn: [
       'Everything in Free',
-      'All 15 programs: Front Lever, Planche, skills and hypertrophy',
+      'All 16 programs: Front Lever, Planche, rings, skills and hypertrophy',
       '10 AI plans every 30 days',
       'Cancel from your dashboard anytime',
     ],

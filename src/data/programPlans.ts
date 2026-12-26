@@ -85,7 +85,7 @@ const ROLES: Record<string, { rest: string; tempo: string }> = {
   M: { rest: '30s', tempo: '3/1/3/1' }, // mobilità e controllo
 };
 
-const WARM_UPS: Record<'base' | 'pull' | 'push' | 'handstand', { it: string[]; en: string[] }> = {
+const WARM_UPS: Record<'base' | 'pull' | 'push' | 'handstand' | 'rings', { it: string[]; en: string[] }> = {
   base: {
     it: ['Corda o jumping jack: 2 min', 'Cat-Cow: 10 respiri lenti', 'Cerchi di polsi e braccia: 10 per direzione', 'Scapular push-up: 2×10', 'Squat lento: 2×8', 'Respirazione diaframmatica da supino: 10 respiri'],
     en: ['Jump rope or jumping jacks: 2 min', 'Cat-Cow: 10 slow breaths', 'Wrist and arm circles: 10 each way', 'Scapular push-ups: 2×10', 'Slow squats: 2×8', 'Diaphragmatic breathing lying down: 10 breaths'],
@@ -101,6 +101,10 @@ const WARM_UPS: Record<'base' | 'pull' | 'push' | 'handstand', { it: string[]; e
   handstand: {
     it: ['Corda o jumping jack: 2 min', 'Cerchi di polsi: 10 per direzione', 'Oscillazioni a terra, dita avanti e indietro: 2×10', 'Sollevamenti del palmo: 2×10', 'Dislocazioni con bastone o elastico: 2×10', 'Wall slides: 2×10', 'Hollow body: 2×20"', 'Verticale al muro facile: 2×15"'],
     en: ['Jump rope or jumping jacks: 2 min', 'Wrist circles: 10 each way', 'Wrist rocks, fingers forward and back: 2×10', 'Palm raises: 2×10', 'Stick or band dislocates: 2×10', 'Wall slides: 2×10', 'Hollow body: 2×20"', 'Easy wall handstand: 2×15"'],
+  },
+  rings: {
+    it: ['Corda o jumping jack: 2 min', 'Cerchi di polsi e gomiti: 10 per direzione', 'Dislocazioni con elastico: 2×10', 'Extrarotazioni con elastico: 2×12 per lato', 'Curl con elastico leggero: 2×15', 'Pulldown a braccia tese con elastico: 2×12', 'Scapular pull-up: 2×8', 'Scapular push-up: 2×12', 'Hollow body: 2×20"', 'Support agli anelli con i piedi a terra: 2×15"'],
+    en: ['Jump rope or jumping jacks: 2 min', 'Wrist and elbow circles: 10 each way', 'Band dislocates: 2×10', 'Band external rotations: 2×12 per side', 'Light band curls: 2×15', 'Straight-arm band pulldowns: 2×12', 'Scapular pull-ups: 2×8', 'Scapular push-ups: 2×12', 'Hollow body: 2×20"', 'Ring support with feet on the floor: 2×15"'],
   },
 };
 
@@ -215,6 +219,27 @@ const CUES: Record<string, Text> = {
   'sk-050': ['Mani rialzate, corpo in linea. Abbassa l\'appoggio quando diventa facile.', 'Hands elevated, body in line. Lower the support when it gets easy.'],
   'sk-051': ['Tallone a terra, ginocchio al muro senza ruotare il piede.', 'Heel down, knee to the wall without turning your foot.'],
   'sk-053': ['Un respiro per posizione, muovi tutta la colonna.', 'One breath per position, move your whole spine.'],
+  'ring-001': ['Gomiti bloccati, spalle basse, anelli che sfiorano i fianchi. Se tremano è normale: accorcia la tenuta, non piegare le braccia.', 'Elbows locked, shoulders down, rings brushing your hips. Shaking is normal: shorten the hold, don\'t bend your arms.'],
+  'ring-002': ['Ruota gli anelli in fuori finché i palmi guardano avanti, poi allontanali di poco dai fianchi. Gomiti tesi.', 'Turn the rings out until your palms face forward, then move them slightly off your hips. Elbows straight.'],
+  'ring-003': ['Corpo in linea, porta gli anelli alle costole e stringi le scapole per 1".', 'Body in line, bring the rings to your ribs and squeeze your shoulder blades for 1".'],
+  'ring-004': ['Anelli bassi, gomiti vicini al busto. In alto ruota gli anelli in fuori.', 'Rings low, elbows close to your torso. Turn the rings out at the top.'],
+  'ring-005': ['Palmi avanti dall\'inizio alla fine. Se gli anelli si chiudono, torna alla versione normale.', 'Palms forward from start to finish. If the rings turn in, go back to the regular version.'],
+  'ring-006': ['Anelli attaccati al corpo, scendi con le spalle appena sotto i gomiti, chiudi ogni ripetizione a braccia tese.', 'Rings tight to your body, lower until your shoulders are just below your elbows, lock out every rep.'],
+  'ring-007': ['Scendi in 4-5" con gli anelli vicini, risali con i piedi a terra.', 'Lower for 4-5" with the rings close, step back up with your feet.'],
+  'ring-008': ['Prima fissa il support, poi alza le gambe. Se gli anelli si aprono, piega le ginocchia.', 'Lock the support first, then lift your legs. If the rings drift apart, bend your knees.'],
+  'ring-009': ['La base del palmo poggia sull\'anello, polso piegato. Con i piedi a terra scarichi quanto serve.', 'The heel of your palm sits on the ring, wrist bent. Keep your feet down to take off as much weight as you need.'],
+  'ring-010': ['Porta gli anelli al petto senza perdere la presa. Quando il polso scivola, la serie è finita.', 'Pull the rings to your chest without losing the grip. When your wrist slips, the set is over.'],
+  'ring-011': ['Tira gli anelli verso lo sterno, non verso il mento. Scendi fin dove tieni la presa.', 'Pull the rings to your sternum, not your chin. Lower as far as you can keep the grip.'],
+  'ring-012': ['Anelli all\'altezza del petto, false grip. Porta il petto sopra le mani tenendo gli anelli attaccati al corpo.', 'Rings at chest height, false grip. Bring your chest over your hands with the rings tight to your body.'],
+  'ring-013': ['Dal support scendi in 5". Rallenta nella transizione e finisci con la false grip ancora salda.', 'Lower from support for 5". Slow down through the transition and finish with the false grip still solid.'],
+  'ring-014': ['Tira gli anelli allo sterno, porta avanti il petto e spingi. Se non fai ancora 12 trazioni di fila, resta sulle negative.', 'Pull to your sternum, bring your chest forward and press. If you can\'t do 12 pull-ups in a row yet, stay on negatives.'],
+  'ring-015': ['Ginocchia raccolte, braccia tese, giro lento. Fermati prima se la spalla tira.', 'Knees tucked, straight arms, slow rotation. Stop earlier if your shoulder pulls.'],
+  'ring-016': ['Anelli all\'altezza delle spalle, piedi a terra. Apri le braccia tese e carica poco per volta: niente dolore al gomito.', 'Rings at shoulder height, feet down. Open your straight arms and load little by little: no elbow pain.'],
+  'ring-017': ['Elastico robusto, braccia tese all\'altezza delle spalle, palmi verso il basso. Al primo fastidio al gomito la seduta di croce è finita.', 'Strong band, straight arms at shoulder height, palms down. At the first elbow discomfort your cross work is done for the day.'],
+  'ring-018': ['Gomiti appena piegati e fermi. Apri solo quanto riesci a richiudere senza slancio.', 'Elbows slightly bent and still. Open only as far as you can close without momentum.'],
+  'ring-019': ['Braccia tese, bacino in retroversione. Torna indietro prima che la schiena si inarchi.', 'Straight arms, pelvis tucked. Come back before your lower back arches.'],
+  'ring-020': ['Gomiti alti, mani ai lati della fronte, discesa di 3".', 'Elbows high, hands beside your forehead, 3" descent.'],
+  'ring-021': ['Bacino alto per tutta la serie, tira i talloni verso i glutei.', 'Hips high for the whole set, pull your heels toward your glutes.'],
 };
 
 interface DayDef {
@@ -702,6 +727,42 @@ const PLANS: Record<number, PlanDef> = {
         C bw-031 3x30s | bw-031 3x40s | bw-002 3x20
         C bw-003 3x30s | sk-026 3x30s/l | bw-016 4x12s
         C sk-030 3x10/l | cd-001 3x30s | bw-035 3x15` },
+    ],
+  },
+  407: {
+    weeks: 12,
+    tagline: ['Dal primo support stabile al muscle-up agli anelli, con L-sit, dip e le prime croci con l\'elastico.', 'From your first steady support to the ring muscle-up, with L-sits, dips and your first band-assisted crosses.'],
+    warmUp: 'rings',
+    test: ['Nell\'ultima seduta misura i secondi di support con gli anelli ruotati in fuori, i secondi di L-sit agli anelli e i muscle-up puliti di fila. La croce libera richiede molti mesi, spesso anni: usa il test per scegliere l\'elastico del prossimo ciclo.', 'In the last session measure your seconds of support with the rings turned out, your ring L-sit seconds and your clean muscle-ups in a row. The free cross takes many months, often years: use the test to choose the band for your next cycle.'],
+    days: [
+      { focus: ['Support e L-sit', 'Support and L-sit'], rows: `
+        S ring-001 5x15s | ring-002 5x8s | ring-002 5x12s
+        S bw-016 4x10s | ring-008 4x6s | ring-008 4x10s
+        F ring-007 4x3 | ring-006 4x4 | ring-006 4x6
+        F ring-004 3x8 | ring-005 3x5 | ring-005 3x8
+        C ring-019 3x6
+        M sk-020 2x12/l` },
+      { focus: ['Muscle-up', 'Muscle-up'], rows: `
+        S ring-009 4x10s | ring-009 4x15s | ring-009 3x20s
+        S ring-012 4x4 | ring-013 4x2 | ring-014 5x1
+        F ring-010 4x6 | ring-011 4x3 | ring-011 4x5
+        F bw-004 3x6 | sk-033 4x4 | sk-015 4x4
+        C bw-034 3x15
+        M mob-006 2x12` },
+      { focus: ['Iron cross e spalle', 'Iron cross and shoulders'], rows: `
+        S ring-015 3x3
+        S ring-016 4x8s | ring-017 4x5s | ring-017 5x7s
+        F ring-003 4x8
+        C ring-018 3x6
+        C ring-020 3x12
+        C sk-044 3x12` },
+      { focus: ['Gambe e recupero', 'Legs and recovery'], rows: `
+        F sk-029 4x8/l | bw-025 4x4/l
+        F ring-021 3x6
+        C sk-028 3x15
+        S ring-001 3x15s | ring-002 3x10s
+        M bw-020-german 3x15s
+        M mob-010 2x10` },
     ],
   },
 };
