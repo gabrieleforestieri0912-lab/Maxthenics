@@ -100,6 +100,26 @@ export function safeNextPath(raw: string | null): string {
   return raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/welcome") ? raw : "/dashboard";
 }
 
+const NEXT_KEY = "maxthenics_next_v1";
+
+/** Con Google si esce dal sito: la destinazione aspetta qui il ritorno su /auth/callback. */
+export function rememberNextPath(next: string | null | undefined) {
+  try {
+    if (next) sessionStorage.setItem(NEXT_KEY, next);
+    else sessionStorage.removeItem(NEXT_KEY);
+  } catch {
+    /* storage bloccato: dopo l'accesso si va alla dashboard */
+  }
+}
+
+export function recallNextPath(): string {
+  try {
+    return safeNextPath(sessionStorage.getItem(NEXT_KEY));
+  } catch {
+    return "/dashboard";
+  }
+}
+
 const LEVEL_MATCH: Record<OnboardingLevel, string[]> = {
   principiante: ["principiante"],
   intermedio: ["intermedio"],

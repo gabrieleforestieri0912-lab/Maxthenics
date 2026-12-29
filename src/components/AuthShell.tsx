@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import SEO from "./SEO";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { rememberNextPath } from "../lib/onboarding";
+import { getSupabaseBrowser } from "../lib/supabase-browser";
 
 interface AuthShellProps {
   seoTitle: string;
-  seoDescription: string;
-  seoKeywords?: string;
   /** Short line above the title, e.g. "Bentornato su" */
   titleLead: string;
   titleAccent?: string;
@@ -129,27 +130,49 @@ export function AuthDivider({ label }: { label?: string }) {
   );
 }
 
-export function GoogleButton({
-  loading,
-  onClick,
-  label,
-}: {
-  loading: boolean;
-  onClick: () => void;
-  label: string;
-}) {
+/** Accesso e registrazione con Google: stesso flusso, cambia solo l'etichetta. */
+export function GoogleButton({ label, next }: { label: string; next?: string | null }) {
   const { t } = useLanguage();
+  const { addNotification } = useAuth();
+  const [loading, setLoading] = useState(false);
+
+  // Tornando indietro da Google il browser ripristina la pagina com'era: il bottone va riattivato
+  useEffect(() => {
+    const reset = () => setLoading(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  const handleClick = async () => {
+    setLoading(true);
+    try {
+      rememberNextPath(next);
+      // In caso di successo e' supabase-js a portare il browser su Google
+      const { error } = await getSupabaseBrowser().auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+    } catch {
+      setLoading(false);
+      addNotification(t("Accesso con Google non riuscito. Riprova.", "Google sign-in failed. Please try again."));
+    }
+  };
+
   return (
-    <button type="button" onClick={onClick} disabled={loading} className="btn-secondary w-full bg-white hover:bg-zinc-200 text-zinc-950 border-transparent dark:bg-white dark:hover:bg-zinc-200">
+    <button type="button" onClick={handleClick} disabled={loading} aria-busy={loading || undefined} className="btn-secondary w-full py-3">
       <GoogleMark />
-      {loading ? t("Reindirizzamento…", "Redirecting…") : label}
+      {loading ? t("Apro Google…", "Opening Google…") : label}
     </button>
   );
 }
 
 function GoogleMark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
       <path
         fill="#4285F4"
         d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"
@@ -172,8 +195,6 @@ function GoogleMark() {
 
 export default function AuthShell({
   seoTitle,
-  seoDescription,
-  seoKeywords,
   titleLead,
   titleAccent = "Maxthenics",
   description,
@@ -185,7 +206,7 @@ export default function AuthShell({
   const { t } = useLanguage();
   return (
     <>
-      <SEO title={seoTitle} description={seoDescription} keywords={seoKeywords} />
+      <SEO title={seoTitle} />
 
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-20 sm:px-6">
         <Link

@@ -236,11 +236,7 @@ const MyWorkouts: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={t("I Miei Allenamenti", "My Workouts")}
-        description={t("Tutti i tuoi programmi di allenamento personalizzati, raccolti in un unico spazio.", "All your personalized training programs, gathered in one place.")}
-        keywords={t("miei allenamenti, programmi personalizzati, workout, calisthenics", "my workouts, personalized programs, workout, calisthenics")}
-      />
+      <SEO title={t("I Miei Allenamenti", "My Workouts")} />
 
       <div className="page-shell px-6 lg:px-8">
         {/* Background atmosphere */}

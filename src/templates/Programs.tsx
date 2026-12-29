@@ -10,6 +10,7 @@ import SectionHeading from "../components/SectionHeading";
 import ProgramCard from "../components/ProgramCard";
 import SEO from "../components/SEO";
 import { hasProgramAccess } from "../lib/access";
+import { SEO_TITLES } from "../lib/seo";
 
 interface ProgramGroup {
   key: keyof typeof programData;
@@ -83,17 +84,11 @@ function Programs() {
 
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO
-        title={t("Programmi di allenamento", "Training programs")}
-        description={t(
-          "Sedici programmi di calisthenics settimana per settimana: basi, front lever, planche, anelli e altre skill. Tre sono gratuiti.",
-          "Sixteen week-by-week calisthenics programs: foundations, front lever, planche, rings and other skills. Three are free."
-        )}
-      />
+      <SEO title={t(SEO_TITLES.programs, "Calisthenics programs for every level")} />
 
       <div className="container-max">
         <PageHeader
-          title={t("Programmi di allenamento", "Training programs")}
+          title={t("Programmi di calisthenics", "Calisthenics programs")}
           description={t(
             "I tre programmi base sono gratuiti. Gli altri si comprano una volta sola o si aprono tutti con un piano mensile.",
             "The three foundation programs are free. Buy the others once, or open them all with a monthly plan."

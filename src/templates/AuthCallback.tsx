@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getSupabaseBrowser } from "../lib/supabase-browser";
-import { postAuthPath } from "../lib/onboarding";
+import { postAuthPath, recallNextPath } from "../lib/onboarding";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 
@@ -15,55 +15,39 @@ const AuthCallback: React.FC = () => {
   const navigate = useNavigate();
   const { fetchCurrentUser } = useAuth();
   const [status, setStatus] = useState<"syncing" | "error">("syncing");
-  const attempts = useRef(0);
 
   useEffect(() => {
-    const supabase = getSupabaseBrowser();
+    let active = true;
 
-    const handleCallback = async (): Promise<boolean> => {
-      try {
-        // PKCE flow returns ?code=: exchange it for a session first.
-        const code = new URL(window.location.href).searchParams.get("code");
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) return false;
-        }
+    const finish = async () => {
+      // Google o Supabase segnalano rifiuti e scadenze nell'indirizzo, in query o nel frammento
+      const { search, hash } = window.location;
+      if (new URLSearchParams(search).has("error") || new URLSearchParams(hash.slice(1)).has("error")) throw new Error("oauth");
 
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
+      // Il client scambia da solo ?code= con la sessione appena nasce, e getSession lo aspetta:
+      // un secondo scambio a mano fallirebbe perche' il codice vale una volta sola.
+      const { data, error } = await getSupabaseBrowser().auth.getSession();
+      if (error || !data.session) throw error ?? new Error("no session");
 
-        if (error || !session?.access_token) return false;
+      const res = await fetch("/api/auth/supabase-callback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken: data.session.access_token }),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error(`callback ${res.status}`);
 
-        const res = await fetch("/api/auth/supabase-callback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accessToken: session.access_token }),
-          credentials: "include",
-        });
-
-        if (!res.ok) return false;
-
-        await fetchCurrentUser();
-        navigate(postAuthPath(session.user?.email, "/dashboard"), { replace: true });
-        return true;
-      } catch {
-        return false;
-      }
+      await fetchCurrentUser();
+      if (active) navigate(postAuthPath(data.session.user.email, recallNextPath()), { replace: true });
     };
 
-    const tryCallback = async () => {
-      attempts.current++;
-      const ok = await handleCallback();
-      if (!ok && attempts.current < 5) {
-        setTimeout(tryCallback, 500);
-      } else if (!ok) {
-        setStatus("error");
-      }
+    finish().catch((error) => {
+      console.error("Google sign-in:", error instanceof Error ? error.message : error);
+      if (active) setStatus("error");
+    });
+    return () => {
+      active = false;
     };
-
-    tryCallback();
   }, [navigate, fetchCurrentUser]);
 
   if (status === "error") {

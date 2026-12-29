@@ -10,10 +10,6 @@ const PrivacyPolicyPage: React.FC = () => {
   return (
     <LegalPage
       seoTitle={t("Privacy Policy", "Privacy Policy")}
-      seoDescription={t(
-        "Politica sulla privacy di Maxthenics.",
-        "Maxthenics privacy policy."
-      )}
       eyebrow={t("Legale", "Legal")}
       title={t("Informativa sulla Privacy", "Privacy Policy")}
       intro={t(

@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { Locale } from "../data/programs";
+import { useHydrated } from "../lib/useHydrated";
 
 interface LanguageContextValue {
   locale: Locale;
@@ -30,16 +31,18 @@ function detectInitialLocale(): Locale {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => detectInitialLocale());
+  const [saved, setLocaleState] = useState<Locale>(() => detectInitialLocale());
+  // Il server scrive in italiano: la lingua salvata entra appena finita l'idratazione
+  const locale = useHydrated() ? saved : "it";
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, locale);
+      window.localStorage.setItem(STORAGE_KEY, saved);
     } catch {
       /* ignore */
     }
-    document.documentElement.lang = locale === "en" ? "en" : "it";
-  }, [locale]);
+    document.documentElement.lang = saved;
+  }, [saved]);
 
   const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
   const t = useCallback((it: string, en: string) => (locale === "en" ? en : it), [locale]);

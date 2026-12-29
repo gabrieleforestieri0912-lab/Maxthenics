@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => clearTimeout(timer);
   }, [fetchCurrentUser]);
 
-  const addNotification = (message: string, type: "success" | "error" = "error") => {
+  const addNotification = useCallback((message: string, type: "success" | "error" = "error") => {
     const id = Math.random().toString(36).substring(2, 11);
     setNotifications((prev) => [...prev, { id, message, type }]);
 
@@ -85,7 +85,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setTimeout(() => {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
     }, 5000);
-  };
+  }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {

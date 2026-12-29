@@ -1,63 +1,18 @@
-import { MetadataRoute } from 'next';
-import { getAllPrograms, SITE_URL } from '@/lib/seo';
+import type { MetadataRoute } from "next";
+import { PAYMENTS_ENABLED } from "@/config/beta";
+import { absoluteUrl, getAllPrograms } from "@/lib/seo";
 
-type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
-
-// Stable lastmod: content changes rarely, keep the sitemap cacheable.
-const LAST_MOD = '2026-12-25T00:00:00.000Z';
-
-interface SitemapEntry {
-  url: string;
-  changefreq: ChangeFrequency;
-  priority: number;
-  lastmod: string;
-}
-
-// Static public pages (exclude auth-protected and noindex pages)
-const staticPages: SitemapEntry[] = [
-  {
-    url: '/',
-    changefreq: 'daily',
-    priority: 1.0,
-    lastmod: LAST_MOD,
-  },
-  {
-    url: '/programs',
-    changefreq: 'weekly',
-    priority: 0.9,
-    lastmod: LAST_MOD,
-  },
-  {
-    url: '/guide',
-    changefreq: 'weekly',
-    priority: 0.8,
-    lastmod: LAST_MOD,
-  },
-  {
-    url: '/calisthenics-room',
-    changefreq: 'monthly',
-    priority: 0.6,
-    lastmod: LAST_MOD,
-  },
-];
-
-// Dynamic program pages generated from programData (all categories)
-function generateProgramPages(): SitemapEntry[] {
-  return getAllPrograms().map((program) => ({
-    url: `/program/${program.id}`,
-    changefreq: 'weekly',
-    priority: 0.8,
-    lastmod: LAST_MOD,
-  }));
-}
-
-const allUrls = [...staticPages, ...generateProgramPages()];
+// Da aggiornare quando cambiano i contenuti: una data sempre nuova Google impara a ignorarla
+const LAST_MOD = "2026-12-29";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return allUrls.map((page) => ({
-    url: `${SITE_URL}${page.url}`,
-    lastModified: page.lastmod,
-    changeFrequency: page.changefreq,
-    priority: page.priority,
-  }));
+  const pages = ["/", "/programs", "/guide", ...(PAYMENTS_ENABLED ? ["/calisthenics-room"] : [])];
+  return [
+    ...pages.map((path) => ({ url: absoluteUrl(path), lastModified: LAST_MOD })),
+    ...getAllPrograms().map((program) => ({
+      url: absoluteUrl(`/program/${program.id}`),
+      lastModified: LAST_MOD,
+      images: [absoluteUrl(program.image)],
+    })),
+  ];
 }

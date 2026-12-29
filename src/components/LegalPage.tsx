@@ -8,7 +8,6 @@ interface LegalSection {
 
 interface LegalPageProps {
   seoTitle: string;
-  seoDescription: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -18,7 +17,6 @@ interface LegalPageProps {
 
 export default function LegalPage({
   seoTitle,
-  seoDescription,
   eyebrow,
   title,
   intro,
@@ -27,7 +25,7 @@ export default function LegalPage({
 }: LegalPageProps) {
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO title={seoTitle} description={seoDescription} />
+      <SEO title={seoTitle} />
 
       <div className="container-max max-w-3xl">
         <header className="mb-10">

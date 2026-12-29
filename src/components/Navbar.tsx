@@ -76,7 +76,6 @@ function Navbar() {
   };
 
   const navLinks: NavLink[] = [
-    { name: "AI", to: "/#ai" },
     ...(PAYMENTS_ENABLED ? [{ name: t("Piani", "Plans"), to: "/#pricing" }] : []),
     { name: t("Programmi", "Programs"), to: "/programs" },
     { name: t("Guida", "Guide"), to: "/guide" },

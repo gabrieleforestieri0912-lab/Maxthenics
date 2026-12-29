@@ -1,6 +1,6 @@
 # Maxthenics
 
-> Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.
+> Sedici programmi di calisthenics settimana per settimana: trazioni, front lever, planche, handstand e anelli. Tre sono gratuiti e adatti a chi inizia.
 
 Sono gratuiti tre programmi base, la chat con il coach AI Sthenox e tre schede AI ogni 30 giorni. Gli altri programmi si comprano una volta sola oppure si aprono tutti con un piano mensile da 4,99 €. I prezzi sono in euro.
 

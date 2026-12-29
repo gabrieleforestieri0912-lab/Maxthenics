@@ -84,10 +84,7 @@ const Feedback: React.FC = () => {
   if (submitted) {
     return (
       <>
-        <SEO
-          title={t("Feedback inviato", "Feedback submitted")}
-          description={t("Grazie per il tuo contributo.", "Thanks for your contribution.")}
-        />
+        <SEO title={t("Feedback inviato", "Feedback submitted")} />
         <div className="page-shell flex items-center justify-center px-6">
           <div className="w-full max-w-md">
             <EmptyState
@@ -110,13 +107,7 @@ const Feedback: React.FC = () => {
 
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO
-        title={t("Invia Feedback", "Send Feedback")}
-        description={t(
-          "Aiutaci a migliorare Maxthenics inviando i tuoi suggerimenti.",
-          "Help us improve Maxthenics by sending your suggestions."
-        )}
-      />
+      <SEO title={t("Invia Feedback", "Send Feedback")} />
 
       <div className="container-max max-w-2xl">
         <Link

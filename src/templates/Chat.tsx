@@ -13,42 +13,6 @@ import ChatMarkdown from "../components/ChatMarkdown";
 import { QUICK_SUGGESTIONS } from "../lib/sthenox";
 import Image from 'next/image';
 
-interface TypewriterProps {
-  text: string;
-  speed?: number;
-  onComplete?: () => void;
-  isStreaming?: boolean;
-}
-
-const Typewriter: React.FC<TypewriterProps> = ({ text, speed = 20, onComplete, isStreaming }) => {
-  const [displayedText, setDisplayedText] = useState("");
-  const indexRef = useRef(0);
-  const prevTextRef = useRef(text);
-
-  useEffect(() => {
-    if (text !== prevTextRef.current) {
-      prevTextRef.current = text;
-    }
-
-    if (indexRef.current >= text.length) {
-      if (onComplete && !isStreaming) onComplete();
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      indexRef.current += 1;
-      setDisplayedText(text.slice(0, indexRef.current));
-    }, speed);
-    return () => clearTimeout(timeout);
-  }, [displayedText, text, speed, onComplete, isStreaming]);
-
-  return <ChatMarkdown content={displayedText} />;
-};
-
-const RenderContent: React.FC<{ content: string }> = ({ content }) => {
-  return <ChatMarkdown content={content} />;
-};
-
 type IMessage = ChatMessage;
 
 function groupMessagesByDate(
@@ -89,7 +53,7 @@ const Chat: React.FC = () => {
     sendMessage, stopGeneration, editMessage, regenerate,
     clearChat, history, loadChat, deleteChat, renameChat,
     exportChat, copyChatToClipboard, searchMessages,
-    retry, lastError, isOffline,
+    lastError, isOffline,
   } = useChatContext();
   const navigate = useNavigate();
   const [input, setInput] = useState("");
@@ -148,7 +112,7 @@ const Chat: React.FC = () => {
   useEffect(() => {
     if (messages.length > 0) {
       const lastMsg = messages[messages.length - 1];
-      if (lastMsg.role === "assistant" && !lastMsg.isNew && !lastMsg.isStreaming) {
+      if (lastMsg.role === "assistant" && !lastMsg.isStreaming) {
         setShowFollowUps(true);
       } else {
         setShowFollowUps(false);
@@ -197,11 +161,7 @@ const Chat: React.FC = () => {
     const text = input;
     setInput("");
     setShowFollowUps(false);
-    const ok = await sendMessage(text);
-    if (!ok) {
-      // Restore the text so nothing is lost on error.
-      setInput(text);
-    }
+    await sendMessage(text);
     inputRef.current?.focus();
   };
 
@@ -228,9 +188,9 @@ const Chat: React.FC = () => {
 
   const confirmDelete = async () => {
     if (deleteConfirmId) {
-      await deleteChat(deleteConfirmId);
       setDeleteConfirmId(null);
-      addNotification(t("Chat eliminata correttamente", "Chat deleted successfully"), "success");
+      if (await deleteChat(deleteConfirmId)) addNotification(t("Chat eliminata", "Chat deleted"), "success");
+      else addNotification(t("Chat non eliminata. Riprova.", "Chat not deleted. Try again."));
     }
   };
 
@@ -298,9 +258,8 @@ const Chat: React.FC = () => {
 
   const saveEdit = async () => {
     if (editingMessageIndex === null || !editingMessageContent.trim()) return;
+    cancelEdit();
     await editMessage(editingMessageIndex, editingMessageContent);
-    setEditingMessageIndex(null);
-    setEditingMessageContent("");
   };
 
   const handleEditKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -426,14 +385,7 @@ const Chat: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={t("Chat AI", "AI Chat")}
-        description={t(
-          "Chatta con Sthenox, l'AI coach di calisthenics, per ricevere consigli personalizzati sul tuo allenamento a corpo libero.",
-          "Chat with Sthenox, the calisthenics AI coach, for personalized advice on your bodyweight training."
-        )}
-        keywords="AI chat calisthenics, coaching fitness, assistente allenamento"
-      />
+      <SEO title={t("Chat AI", "AI Chat")} />
       <div className="h-screen bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-white flex overflow-hidden relative">
 
         {/* ── Deletion Modal ── */}
@@ -883,17 +835,7 @@ const Chat: React.FC = () => {
                                       : "text-zinc-700 dark:text-zinc-200"
                                       }`}
                                   >
-                                    {msg.role === "assistant" && (msg.isNew || msg.isStreaming) ? (
-                                      <Typewriter
-                                        text={msg.content}
-                                        isStreaming={msg.isStreaming}
-                                        onComplete={() => {
-                                          setMessages(prev => prev.map((m, idx) => idx === globalIdx ? { ...m, isNew: false } : m));
-                                        }}
-                                      />
-                                    ) : (
-                                      <RenderContent content={msg.content} />
-                                    )}
+                                    <ChatMarkdown content={msg.content} />
                                   </div>
 
                                   {/* Message actions */}
@@ -1010,7 +952,7 @@ const Chat: React.FC = () => {
                 )}
 
                 {/* Loading / Streaming indicator */}
-                {isLoading && (
+                {isLoading && !messages[messages.length - 1]?.isStreaming && (
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -1061,15 +1003,13 @@ const Chat: React.FC = () => {
                 )}
                 {lastError && !isLoading && (
                   <div role="alert" className="card flex items-center justify-between gap-3 border-red-500/30 px-4 py-3 text-sm">
-                    <span className="font-medium text-red-600 dark:text-red-400">{lastError}</span>
-                    <button
-                      type="button"
-                      onClick={() => retry()}
-                      className="btn-primary-sm shrink-0"
-                    >
-                      <RefreshCw size={12} aria-hidden />
-                      {t("Riprova", "Retry")}
-                    </button>
+                    <span className="font-medium text-red-600 dark:text-red-400">{lastError.text}</span>
+                    {lastError.retryable && (
+                      <button type="button" onClick={() => regenerate()} className="btn-primary-sm shrink-0">
+                        <RefreshCw size={12} aria-hidden />
+                        {t("Riprova", "Retry")}
+                      </button>
+                    )}
                   </div>
                 )}
                 <div ref={messagesEndRef} />

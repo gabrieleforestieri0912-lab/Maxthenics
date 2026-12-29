@@ -243,3 +243,34 @@ export function validateMessages(input: unknown): ValidatedMessage[] {
     return { role, content: clean };
   });
 }
+
+/** Un evento della risposta di /api/chat. */
+export interface ChatStreamEvent {
+  token?: string;
+  done?: boolean;
+  chatId?: string;
+  error?: boolean;
+  code?: string;
+  message?: string;
+}
+
+/** Legge gli eventi `data: {...}` di /api/chat, anche quando arrivano spezzati a meta' riga. */
+export async function* readChatStream(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatStreamEvent> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines) {
+        if (line.startsWith('data: ')) yield JSON.parse(line.slice(6)) as ChatStreamEvent;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}

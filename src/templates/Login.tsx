@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { getSupabaseBrowser } from "../lib/supabase-browser";
 import { postAuthPath } from "../lib/onboarding";
 import AuthShell, {
   AuthDivider,
@@ -20,70 +19,24 @@ const Login: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { login, addNotification } = useAuth();
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   // Read redirect destination from query string (?redirect=/cart)
-  const redirectTo = new URLSearchParams(location.search).get("redirect") || "/";
-
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true);
-    try {
-      const sb = getSupabaseBrowser();
-      const { data, error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (error) {
-        addNotification(
-          error.message ||
-            t("Accesso Google non riuscito. Riprova.", "Google sign-in failed. Please try again."),
-          "error"
-        );
-        return;
-      }
-      if (data?.url) {
-        window.location.href = data.url;
-      } else {
-        addNotification(
-          t("Accesso Google non riuscito. Riprova.", "Google sign-in failed. Please try again."),
-          "error"
-        );
-      }
-    } catch {
-      addNotification(
-        t("Accesso Google non riuscito. Riprova.", "Google sign-in failed. Please try again."),
-        "error"
-      );
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
+  const redirectTo = new URLSearchParams(location.search).get("redirect");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const success = await login(email, password);
     if (success) {
-      navigate(postAuthPath(email, redirectTo), { replace: true });
+      navigate(postAuthPath(email, redirectTo || "/"), { replace: true });
     }
   };
 
   return (
     <AuthShell
       seoTitle={t("Accedi", "Sign in")}
-      seoDescription={t(
-        "Accedi al tuo account Maxthenics per riprendere i tuoi programmi di calisthenics e il tuo piano di allenamento.",
-        "Sign in to your Maxthenics account to resume your calisthenics programs and training plan."
-      )}
-      seoKeywords={t(
-        "login calisthenics, accedi maxthenics",
-        "calisthenics login, maxthenics sign in"
-      )}
       titleLead={t("Bentornato su", "Welcome back to")}
       description={t(
         "Inserisci le tue credenziali per accedere al tuo profilo.",
@@ -135,9 +88,8 @@ const Login: React.FC = () => {
       <AuthDivider />
 
       <GoogleButton
-        loading={googleLoading}
-        onClick={handleGoogleLogin}
         label={t("Accedi con Google", "Sign in with Google")}
+        next={redirectTo}
       />
     </AuthShell>
   );

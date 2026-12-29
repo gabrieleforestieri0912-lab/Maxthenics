@@ -90,7 +90,7 @@ const Success: React.FC = () => {
 
   return (
     <div className="page-shell flex items-center justify-center px-6">
-      <SEO title={t("Esito del pagamento", "Payment result")} description={t("Esito del pagamento su Maxthenics.", "Your Maxthenics payment result.")} />
+      <SEO title={t("Esito del pagamento", "Payment result")} />
       <div className="card p-8 md:p-12 text-center w-full max-w-lg" aria-live="polite">
         <Icon className={`w-10 h-10 mx-auto mb-6 ${view.tone}`} aria-hidden />
         <h1 className="page-title text-3xl md:text-4xl">{view.title}</h1>

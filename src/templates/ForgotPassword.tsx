@@ -37,7 +37,6 @@ const ForgotPassword: React.FC = () => {
   return (
     <AuthShell
       seoTitle={t("Password dimenticata", "Forgot password")}
-      seoDescription={t("Reimposta la password del tuo account Maxthenics.", "Reset your Maxthenics account password.")}
       titleLead={t("Reimposta la", "Reset your")}
       titleAccent="password"
       description={t(

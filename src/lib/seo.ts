@@ -6,10 +6,17 @@ import { programData, type ProgramDataItem } from "@/data/programs";
 // Indirizzo pubblico del sito. Quando maxthenics.com sarà registrato e collegato a Vercel basta cambiarlo qui e in public/llms.txt
 export const SITE_URL = "https://maxthenics.vercel.app";
 export const SITE_NAME = "Maxthenics";
-export const SITE_TITLE = "Maxthenics - Calisthenics Mastery";
+/** Titoli scritti come si cerca su Google, sotto i 60 caratteri compreso "| Maxthenics". */
+export const SEO_TITLES = {
+  home: "Programmi di calisthenics e schede gratis",
+  programs: "Programmi di calisthenics per ogni livello",
+  guide: "Guida al calisthenics: come iniziare",
+  room: "Coaching calisthenics online 1:1",
+} as const;
+export const SITE_TITLE = `${SEO_TITLES.home} | ${SITE_NAME}`;
 export const DEFAULT_IMAGE = `${SITE_URL}/maxthenics.png`;
 export const SITE_DESCRIPTION =
-  "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.";
+  "Sedici programmi di calisthenics settimana per settimana: trazioni, front lever, planche, handstand e anelli. Tre sono gratuiti e adatti a chi inizia.";
 
 const CATEGORIES = ["workout", "frontLever", "planche", "skills"] as const;
 
@@ -30,6 +37,30 @@ export function getProgramCategory(id: string | number): CategoryName | undefine
     if (programData[c].some((p) => p.id === numeric)) return c;
   }
   return undefined;
+}
+
+/** I nomi del catalogo sono evocativi: qui c'e' la skill con le parole di chi la cerca. */
+const PROGRAM_SEO_TITLES: Record<number, string> = {
+  101: "Calisthenics per principianti, gratis",
+  102: "Allenamento core a corpo libero, gratis",
+  103: "Prime trazioni, piegamenti e dip, gratis",
+  201: "Tuck front lever: programma di 8 settimane",
+  202: "Straddle front lever e primi muscle-up",
+  203: "Full front lever: programma completo",
+  301: "Planche lean e tuck planche: programma",
+  302: "Straddle planche: programma completo",
+  303: "Full planche: programma di 14 settimane",
+  401: "Handstand: dal muro alla verticale libera",
+  402: "Back lever e german hang: programma",
+  403: "Human flag: programma e progressioni",
+  404: "Dragon flag: programma e progressioni",
+  405: "Prehab per spalle, gomiti, polsi e schiena",
+  406: "Ipertrofia a corpo libero: scheda completa",
+  407: "Calisthenics agli anelli: programma",
+};
+
+export function programSeoTitle(program: Pick<ProgramDataItem, "id" | "title">): string {
+  return PROGRAM_SEO_TITLES[program.id] ?? program.title;
 }
 
 export function absoluteUrl(path: string): string {
@@ -61,7 +92,8 @@ interface MetaOptions {
 
 function makeMetadata(opts: MetaOptions): Metadata {
   const url = absoluteUrl(opts.path);
-  const image = absoluteImage(opts.image ?? "/maxthenics.png");
+  // Il logo e' quadrato: nelle anteprime social va una copertina, tutte 1280x960
+  const image = absoluteImage(opts.image ?? "/Img/covers/203.jpg");
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
@@ -86,7 +118,7 @@ function makeMetadata(opts: MetaOptions): Metadata {
       siteName: SITE_NAME,
       title: opts.title,
       description: opts.description,
-      images: [{ url: image, width: 1200, height: 630, alt: SITE_NAME }],
+      images: [{ url: image, width: 1280, height: 960, alt: opts.title }],
     },
     twitter: {
       card: "summary_large_image",
@@ -98,30 +130,30 @@ function makeMetadata(opts: MetaOptions): Metadata {
 }
 
 export function homeMetadata(): Metadata {
-  return makeMetadata({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    path: "/",
-    absoluteTitle: true,
-  });
+  return makeMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/", absoluteTitle: true });
 }
 
 export function programsMetadata(): Metadata {
   return makeMetadata({
-    title: "Programmi Calisthenics",
+    title: SEO_TITLES.programs,
     description:
-      "Programmi di calisthenics: tre percorsi base gratuiti, poi Front Lever, Planche, Handstand, Back Lever, Dragon Flag, ipertrofia e prehab.",
+      "Front lever, planche, handstand, back lever, human flag, anelli e ipertrofia: 16 programmi di calisthenics con serie, ripetizioni e recuperi. Tre sono gratis.",
     path: "/programs",
   });
 }
 
 export function programDetailMetadata(program: ProgramDataItem): Metadata {
   return makeMetadata({
-    title: `${program.title} | Protocollo`,
-    description: program.description,
+    title: programSeoTitle(program),
+    description: `${program.description} Calisthenics, ${program.duration.toLowerCase()}, livello ${program.level.toLowerCase()}, ${priceLabel(program)}.`,
     path: `/program/${program.id}`,
     image: program.image,
   });
+}
+
+function priceLabel(program: ProgramDataItem): string {
+  if (program.price === 0) return "gratuito";
+  return PAYMENTS_ENABLED ? `${program.price} €` : "in arrivo";
 }
 
 export function programContentMetadata(program: ProgramDataItem): Metadata {
@@ -136,9 +168,9 @@ export function programContentMetadata(program: ProgramDataItem): Metadata {
 
 export function guideMetadata(): Metadata {
   return makeMetadata({
-    title: "Guida Calisthenics",
+    title: SEO_TITLES.guide,
     description:
-      "Guida completa al calisthenics: tecniche, progressioni, esercizi e programmi per principianti e atleti avanzati. Impara Front Lever, Planche e molto altro.",
+      "Come iniziare il calisthenics: intensità e volume, come imparare una skill, forza, ipertrofia, programmazione, alimentazione, recupero e scarico.",
     path: "/guide",
     type: "article",
   });
@@ -146,7 +178,7 @@ export function guideMetadata(): Metadata {
 
 export function coachingMetadata(): Metadata {
   return makeMetadata({
-    title: "Calisthenics Room - Coaching 1:1",
+    title: SEO_TITLES.room,
     description:
       "Coaching di calisthenics con una videochiamata 1:1 a settimana, una di gruppo e un programma scritto per te.",
     path: "/calisthenics-room",
@@ -157,12 +189,13 @@ export function legalMetadata(title: string, description: string, path: string):
   return makeMetadata({ title, description, path, noindex: true });
 }
 
-export function noindexMetadata(): Metadata {
+export function noindexMetadata(path: string): Metadata {
   return makeMetadata({
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    path: "/",
+    path,
     noindex: true,
+    absoluteTitle: true,
   });
 }
 
@@ -177,7 +210,7 @@ export function organizationJsonLd(): JsonLd {
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: { "@type": "ImageObject", url: DEFAULT_IMAGE, width: 1200, height: 630 },
+    logo: { "@type": "ImageObject", url: DEFAULT_IMAGE, width: 1024, height: 1024 },
     image: DEFAULT_IMAGE,
     description: SITE_DESCRIPTION,
     sameAs: [],
@@ -245,6 +278,7 @@ export function programJsonLd(program: ProgramDataItem, category?: CategoryName)
       "@type": "Product",
       "@id": `${SITE_URL}${url}#product`,
       name: program.title,
+      alternateName: programSeoTitle(program),
       description: program.description,
       image: absoluteImage(program.image),
       brand: { "@type": "Brand", name: SITE_NAME },
@@ -278,7 +312,7 @@ export function guideJsonLd(): JsonLd[] {
     {
       "@context": "https://schema.org",
       "@type": "Article",
-      headline: "Guida Completa al Calisthenics",
+      headline: SEO_TITLES.guide,
       description: guideMetadata().description,
       image: DEFAULT_IMAGE,
       url: `${SITE_URL}/guide`,
@@ -288,16 +322,6 @@ export function guideJsonLd(): JsonLd[] {
       mainEntityOfPage: `${SITE_URL}/guide`,
     },
   ];
-}
-
-/* ------------------------------------------------------------------ */
-/* Crawler-readable content snapshot (sr-only, server-rendered)        */
-/* ------------------------------------------------------------------ */
-
-export interface CrawlableContent {
-  h1: string;
-  paragraphs: string[];
-  list?: string[];
 }
 
 export const PROGRAM_FAQS = [
@@ -318,47 +342,6 @@ export const PROGRAM_FAQS = [
   },
 ];
 
-export function homeCrawlable(): CrawlableContent {
-  return {
-    h1: SITE_TITLE,
-    paragraphs: [
-      SITE_DESCRIPTION,
-      "Scegli uno dei tre programmi base gratuiti, oppure fatti scrivere una scheda dall'AI in base a livello, obiettivo, attrezzatura e giorni. Il coach AI Sthenox risponde in chat su tecnica, varianti e volume.",
-      "Ci sono programmi per Front Lever, Planche, Handstand, Back Lever, Dragon Flag, Human Flag, anelli, ipertrofia e prehab.",
-    ],
-    list: faqs.map((f) => `${f.question} ${f.answer}`),
-  };
-}
-
-export function programsCrawlable(): CrawlableContent {
-  return {
-    h1: "Programmi Calisthenics",
-    paragraphs: [
-      "I tre programmi base sono gratuiti. Gli altri si comprano singolarmente o si aprono con un piano mensile.",
-    ],
-    list: getAllPrograms().map((p) => {
-      return `${p.title} (${p.level}, ${p.duration}, ${priceLabel(p)}): ${p.description}`;
-    }),
-  };
-}
-
-function priceLabel(program: ProgramDataItem): string {
-  if (program.price === 0) return "Gratuito";
-  return PAYMENTS_ENABLED ? `${program.price} €` : "in arrivo";
-}
-
-export function programCrawlable(program: ProgramDataItem): CrawlableContent {
-  return {
-    h1: program.title,
-    paragraphs: [
-      program.description,
-      `Livello: ${program.level}. Durata: ${program.duration}. Intensità: ${program.intensity}. Prezzo: ${priceLabel(program)}.`,
-      "Il programma alterna fasi di accumulo e di intensificazione, con settimane di scarico per recuperare.",
-    ],
-    list: program.features,
-  };
-}
-
 /* ------------------------------------------------------------------ */
 /* Route resolution for the catch-all page                             */
 /* ------------------------------------------------------------------ */
@@ -366,26 +349,7 @@ export function programCrawlable(program: ProgramDataItem): CrawlableContent {
 export interface ResolvedRoute {
   metadata: Metadata;
   jsonLd: JsonLd | JsonLd[];
-  crawlable?: CrawlableContent;
 }
-
-const STATIC_NOINDEX_PATHS = new Set([
-  "/cart",
-  "/create",
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-  "/dashboard",
-  "/my-program",
-  "/my-workouts",
-  "/purchase-history",
-  "/chat",
-  "/auth/callback",
-  "/success",
-  "/feedback",
-  "/welcome",
-]);
 
 export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
   const path = `/${slug.join("/")}`;
@@ -398,7 +362,6 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
       return {
         metadata: programDetailMetadata(program),
         jsonLd: programJsonLd(program, getProgramCategory(second)),
-        crawlable: programCrawlable(program),
       };
     }
   }
@@ -410,7 +373,6 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
       return {
         metadata: programContentMetadata(program),
         jsonLd: [],
-        crawlable: undefined,
       };
     }
   }
@@ -425,12 +387,11 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
             { name: "Programmi Calisthenics", path: "/programs" },
           ]),
         ],
-        crawlable: programsCrawlable(),
       };
     case "guide":
-      return { metadata: guideMetadata(), jsonLd: guideJsonLd(), crawlable: undefined };
+      return { metadata: guideMetadata(), jsonLd: guideJsonLd() };
     case "calisthenics-room":
-      return { metadata: coachingMetadata(), jsonLd: [], crawlable: undefined };
+      return { metadata: coachingMetadata(), jsonLd: [] };
     case "privacy":
       return {
         metadata: legalMetadata(
@@ -439,7 +400,6 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
           "/privacy"
         ),
         jsonLd: [],
-        crawlable: undefined,
       };
     case "terms":
       return {
@@ -449,13 +409,8 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
           "/terms"
         ),
         jsonLd: [],
-        crawlable: undefined,
       };
     default:
-      if (STATIC_NOINDEX_PATHS.has(path)) {
-        return { metadata: noindexMetadata(), jsonLd: [], crawlable: undefined };
-      }
-      // Unknown route → soft 404: keep noindex so crawlers drop it.
-      return { metadata: noindexMetadata(), jsonLd: [], crawlable: undefined };
+      return { metadata: noindexMetadata(path), jsonLd: [] };
   }
 }

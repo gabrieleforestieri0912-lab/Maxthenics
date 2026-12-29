@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useHydrated } from "../lib/useHydrated";
 
 type Theme = "dark" | "light";
 
@@ -30,18 +31,19 @@ function detectInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => detectInitialTheme());
+  const [saved, setThemeState] = useState<Theme>(() => detectInitialTheme());
+  const theme = useHydrated() ? saved : "dark";
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
+      window.localStorage.setItem(STORAGE_KEY, saved);
     } catch {
       /* ignore */
     }
     const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.style.colorScheme = theme;
-  }, [theme]);
+    root.classList.toggle("dark", saved === "dark");
+    root.style.colorScheme = saved;
+  }, [saved]);
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
   const toggleTheme = useCallback(

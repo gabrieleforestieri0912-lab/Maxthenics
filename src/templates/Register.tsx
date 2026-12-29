@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { getSupabaseBrowser } from "../lib/supabase-browser";
 import { postAuthPath } from "../lib/onboarding";
 import AuthShell, {
   AuthDivider,
@@ -27,7 +26,6 @@ const Register: React.FC = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,57 +48,9 @@ const Register: React.FC = () => {
     });
   };
 
-  const handleGoogleRegister = async () => {
-    setGoogleLoading(true);
-    try {
-      const sb = getSupabaseBrowser();
-      const { data, error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (error) {
-        addNotification(
-          error.message ||
-            t(
-              "Registrazione Google non riuscita. Riprova.",
-              "Google sign-up failed. Please try again."
-            ),
-          "error"
-        );
-        return;
-      }
-      if (data?.url) {
-        window.location.href = data.url;
-      } else {
-        addNotification(
-          t("Registrazione Google non riuscita. Riprova.", "Google sign-up failed. Please try again."),
-          "error"
-        );
-      }
-    } catch {
-      addNotification(
-        t("Registrazione Google non riuscita. Riprova.", "Google sign-up failed. Please try again."),
-        "error"
-      );
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
   return (
     <AuthShell
       seoTitle={t("Registrazione", "Sign up")}
-      seoDescription={t(
-        "Crea il tuo account Maxthenics e inizia il tuo percorso nel calisthenics con programmi gratuiti e una scheda su misura.",
-        "Create your Maxthenics account and start your calisthenics journey with free programs and a tailored plan."
-      )}
-      seoKeywords={t(
-        "registrazione calisthenics, account fitness, iscrizione programma allenamento",
-        "calisthenics sign-up, fitness account, training program enrollment"
-      )}
       titleLead={t("Unisciti a", "Join")}
       description={t(
         "Crea il tuo account e inizia ad allenarti. È gratis.",
@@ -185,11 +135,7 @@ const Register: React.FC = () => {
 
       <AuthDivider />
 
-      <GoogleButton
-        loading={googleLoading}
-        onClick={handleGoogleRegister}
-        label={t("Registrati con Google", "Sign up with Google")}
-      />
+      <GoogleButton label={t("Registrati con Google", "Sign up with Google")} />
       <p className="mt-3 text-center text-xs text-zinc-500">
         {t("Con Google accetti gli stessi termini e la stessa informativa.", "With Google you accept the same terms and policy.")}
       </p>

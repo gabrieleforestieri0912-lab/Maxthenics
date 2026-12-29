@@ -53,10 +53,7 @@ const Cart: React.FC = () => {
   if (!user) {
     return (
       <>
-        <SEO
-          title={t("Carrello", "Cart")}
-          description={t("Accedi per visualizzare il carrello.", "Log in to view your cart.")}
-        />
+        <SEO title={t("Carrello", "Cart")} />
         <div className="page-shell flex flex-col items-center justify-center px-6 relative">
           <div className="absolute top-6 left-6">
             <CartBackLink />
@@ -117,14 +114,7 @@ const Cart: React.FC = () => {
   if (cartItems.length === 0) {
     return (
       <>
-        <SEO
-          title={t("Carrello Vuoto", "Empty Cart")}
-          description={t(
-            "Il tuo carrello è vuoto. Esplora i programmi di calisthenics su Maxthenics e inizia il tuo allenamento.",
-            "Your cart is empty. Explore Maxthenics calisthenics programs and start training."
-          )}
-          keywords="carrello programmi calisthenics, acquista allenamento"
-        />
+        <SEO title={t("Carrello Vuoto", "Empty Cart")} />
         <div className="page-shell flex flex-col items-center justify-center px-6 relative">
           <div className="absolute top-6 left-6">
             <CartBackLink />
@@ -152,14 +142,7 @@ const Cart: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={t("Carrello", "Cart")}
-        description={t(
-          "Gestisci il tuo carrello di programmi di calisthenics su Maxthenics. Acquista programmi per Front Lever, Planche e altro.",
-          "Manage your Maxthenics calisthenics program cart. Buy programs for Front Lever, Planche and more."
-        )}
-        keywords="carrello calisthenics, acquisto programmi, checkout fitness"
-      />
+      <SEO title={t("Carrello", "Cart")} />
 
       <div className="page-shell px-6 lg:px-8">
         <div className="container-max">

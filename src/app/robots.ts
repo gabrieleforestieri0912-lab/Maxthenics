@@ -1,52 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 
-const PRIVATE_PATHS = [
-  "/api/",
-  "/_next/",
-  "/dashboard",
-  "/create",
-  "/my-program",
-  "/my-workouts",
-  "/purchase-history",
-  "/chat",
-  "/cart",
-  "/auth/",
-  "/success",
-  "/feedback",
-];
-
+// Niente /_next/ qui: senza script, stili e immagini Google non riesce a vedere le pagine.
+// Le pagine personali restano leggibili, altrimenti il loro noindex non verrebbe mai visto.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      // AI / LLM crawlers are explicitly welcome: they discover Maxthenics
-      // for answer engines and chat assistants.
-      {
-        userAgent: [
-          "GPTBot",
-          "OAI-SearchBot",
-          "ChatGPT-User",
-          "ClaudeBot",
-          "Claude-SearchBot",
-          "PerplexityBot",
-          "Google-Extended",
-          "Googlebot",
-          "Bingbot",
-          "Applebot",
-          "cohere-ai",
-          "Bytespider",
-          "Amazonbot",
-          "facebookexternalhit",
-        ],
-        allow: ["/", "/programs", "/program", "/guide", "/calisthenics-room"],
-        disallow: PRIVATE_PATHS,
-      },
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: PRIVATE_PATHS,
-      },
-    ],
+    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };

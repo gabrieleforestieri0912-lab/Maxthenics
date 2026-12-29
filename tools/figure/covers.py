@@ -1,9 +1,10 @@
 """Copertine dei programmi. Uso: blender -b --python tools/figure/covers.py -- <cartella> [id,id,...] [scala]"""
-import sys, os, math; sys.path.insert(0, os.path.dirname(__file__))
+import sys, os, math, heapq; sys.path.insert(0, os.path.dirname(__file__))
 import bpy, numpy as np, body, poses
 from mathutils import Matrix, Vector
 arg = sys.argv[sys.argv.index('--') + 1:]; out = arg[0]; scale = float(arg[2]) if len(arg) > 2 else 1
-CHALK, RED, INK, STONE = '#d8d2c6', '#b51a1a', '#1d1b1a', '#75706a'
+CHALK, RED, INK, STONE = '#d8d2c6', '#b51a1a', '#3b3633', '#8b857d'
+DISC = {CHALK: '#f7f3ea', RED: '#d6462f', INK: RED, STONE: CHALK}         # il disco dietro la figura, per fondale
 # id: posa, attrezzo, fondale, pantaloncini, azimut, elevazione, focale, ritaglio
 C = {
  101: ('active', 'bar', CHALK, RED, 205, 4, 70, 'upper'),   102: ('hollow', 'floor', CHALK, RED, 62, 10, 60, None),     103: ('pullup', 'bar', CHALK, RED, 32, -4, 60, 'upper'),
@@ -14,6 +15,7 @@ C = {
  407: ('cross', 'rings', STONE, RED, 18, -4, 60, 'upper'),
  1: ('hang', 'bar', INK, RED, 30, -6, 50, None),
 }
+SHORTS = {CHALK: RED, RED: CHALK, INK: CHALK, STONE: RED}         # sempre staccati dal disco e dal corpo
 ids = [int(i) for i in arg[1].split(',')] if len(arg) > 1 and arg[1] else [i for i in C if i > 1]
 lin = lambda h: [(lambda v: v / 12.92 if v < .04045 else ((v + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)]
 V = lambda p: Vector((p[0], -p[2], p[1]))
@@ -29,10 +31,35 @@ def mat(c, r=.8, metal=0, bump=0):
         t = nt.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 220; t.inputs['Detail'].default_value = 6; u = nt.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = bump; u.inputs['Distance'].default_value = .002
         g = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(g.outputs['Object'], t.inputs['Vector']); nt.links.new(t.outputs['Fac'], u.inputs['Height']); nt.links.new(u.outputs['Normal'], b.inputs['Normal'])
     return m
+def chalk(p, q, hands, reach=.34):
+    """Distanza dalla presa camminando sulla pelle: cosi' il gesso non salta sul busto quando la mano ci passa vicino."""
+    near = [[] for _ in p]
+    for f in q.tolist():
+        for a, b in zip(f, f[1:] + f[:1]): near[a].append(b); near[b].append(a)
+    d = np.full(len(p), reach); heap = []
+    for h in hands: k = int(((p - h) ** 2).sum(1).argmin()); d[k] = 0; heap.append((0., k))
+    while heap:
+        e, a = heapq.heappop(heap)
+        if e > d[a]: continue
+        for b in near[a]:
+            n = e + math.dist(p[a], p[b])
+            if n < d[b]: d[b] = n; heapq.heappush(heap, (n, b))
+    return d
+def chalked():
+    """Pelle scura con il gesso sulle mani, che sfuma sul polso."""
+    m = mat('#2c2623', .5, 0, .12); nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes['Principled BSDF']
+    at = N('ShaderNodeAttribute'); at.attribute_name = 'chalk'; g = N('ShaderNodeNewGeometry')
+    t = N('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 38; t.inputs['Detail'].default_value = 8; L(g.outputs['Position'], t.inputs['Vector'])
+    ad = N('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; L(t.outputs['Fac'], ad.inputs[0]); ad.inputs[1].default_value = .16; L(at.outputs['Fac'], ad.inputs[2])
+    w = N('ShaderNodeMapRange'); w.interpolation_type = 'SMOOTHSTEP'; L(ad.outputs[0], w.inputs['Value']); w.inputs['From Min'].default_value = .24; w.inputs['From Max'].default_value = .34; w.inputs['To Min'].default_value = 1; w.inputs['To Max'].default_value = 0
+    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(w.outputs['Result'], mx.inputs['Factor']); mx.inputs[6].default_value = (*lin('#2c2623'), 1); mx.inputs[7].default_value = (*lin('#ece7dd'), 1); L(mx.outputs[2], b.inputs['Base Color'])
+    ro = N('ShaderNodeMapRange'); L(w.outputs['Result'], ro.inputs['Value']); ro.inputs['To Min'].default_value = .5; ro.inputs['To Max'].default_value = .95; L(ro.outputs['Result'], b.inputs['Roughness'])
+    return m
 def obj(sc, me, m, smooth=True):
     me.materials.append(m); me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons)); o = bpy.data.objects.new('o', me); sc.collection.objects.link(o); return o
-def skin(sc, p, q, m, it=3):
+def skin(sc, p, q, m, it=3, dust=None):
     me = bpy.data.meshes.new('a'); me.from_pydata(np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1).tolist(), [], q.tolist()); o = obj(sc, me, m)
+    if dust is not None: me.attributes.new('chalk', 'FLOAT', 'POINT').data.foreach_set('value', dust)
     s = o.modifiers.new('s', 'SMOOTH'); s.iterations = it; s.factor = .5
 def tube(sc, a, b, r, m):
     a, b = V(a), V(b); bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=(b - a).length, location=(a + b) / 2, vertices=48, rotation=(b - a).to_track_quat('Z', 'Y').to_euler())
@@ -49,8 +76,9 @@ for i in ids:
             else: lo = P['pitch']
     Bn = body.fk(P); T, G, f = body.build(Bn, .0052 if scale >= 1 else .007)
     p, q = body.mesh(T, f); p2, q2 = body.mesh(G, f); it = 3 if scale >= 1 else 2
-    skin(sc, p, q, mat('#d6d0c5', .86, 0, .25), it); skin(sc, p2, q2, mat(sh, .7), it)
-    gl, gr = body.grip_point(Bn, 'L'), body.grip_point(Bn, 'R'); g = (gl + gr) / 2; low = p[:, 1].min(); steel = mat('#2a2826' if bg != INK else '#8f8a83', .38, .9); floor = low - .55
+    gl, gr = body.grip_point(Bn, 'L'), body.grip_point(Bn, 'R'); g = (gl + gr) / 2
+    skin(sc, p, q, chalked(), it, chalk(p, q, (gl, gr))); skin(sc, p2, q2, mat(SHORTS[bg], .75), it)
+    low = p[:, 1].min(); steel = mat('#2a2826' if bg != INK else '#8f8a83', .38, .9); floor = low - .55
     if prop == 'bar': tube(sc, g - [8, 0, 0], g + [8, 0, 0], .0155, steel)
     if prop == 'stick': tube(sc, g - [.95, 0, 0], g + [.95, 0, 0], .0145, mat('#c79a5e', .55)); floor = low
     if prop == 'floor': floor = low
@@ -85,9 +113,12 @@ for i in ids:
         w = D - (loc[:, 2] - c[2]); X = (loc[:, 0] - c[0]) / w / tx; Y = (loc[:, 1] - c[1]) / w / ty
         c[0] += (X.max() + X.min()) / 2 * D * tx; c[1] += (Y.max() + Y.min()) / 2 * D * ty; D *= max((X.max() - X.min()) / 2, (Y.max() - Y.min()) / 2) / m
     cam.matrix_world = Matrix.Translation(Vector(M @ (c + [0, 0, D]))) @ rot.to_4x4()
+    # disco dietro la figura, sempre rivolto alla camera
+    em = bpy.data.materials.new('d'); em.use_nodes = True; nt = em.node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*lin(DISC[bg]), 1); e.inputs[1].default_value = 1; nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    back = 1.9; bpy.ops.mesh.primitive_circle_add(vertices=256, radius=.36 * (D + back) * 2 * ty, fill_type='NGON', location=Vector(M @ c) - rot @ Vector((0, 0, back)), rotation=rot.to_euler()); bpy.context.object.data.materials.append(em)
     # luci: chiave dura di lato, riempimento tenue, controluce
     tgt = Vector(M @ c); wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[0].default_value = (1, .97, .93, 1); wd.node_tree.nodes['Background'].inputs[1].default_value = .17 if bg != INK else .09
     right = rot @ Vector((1, 0, 0)); up = Vector((0, 0, 1))
-    for off, en, sz in ((d * 1.6 - right * 2.4 + up * 3.0, 145, .7), (d * 1.2 + right * 3.2 + up * .6, 9, 2.5), (-d * 1.7 + right * 1.6 + up * 2.0, 60, .8)):
-        l = bpy.data.lights.new('l', 'AREA'); l.energy = en; l.size = sz; lo = bpy.data.objects.new('l', l); sc.collection.objects.link(lo); lo.location = tgt + off; lo.rotation_euler = (-off).to_track_quat('-Z', 'Y').to_euler()
+    for off, en, sz in ((d * 1.6 - right * 2.4 + up * 3.0, 165, .7), (d * 1.2 + right * 3.2 + up * .6, 9, 2.5), (-d * 1.7 + right * 1.6 + up * 2.0, 130, 1.0), (-d * 1.2 - right * 2.4 + up * 1.2, 70, 1.0)):
+        l = bpy.data.lights.new('l', 'AREA'); l.energy = en * (.5 if prop == 'floor' else 1); l.size = sz; lo = bpy.data.objects.new('l', l); sc.collection.objects.link(lo); lo.location = tgt + off; lo.rotation_euler = (-off).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = f'{out}/{i}.png'; bpy.ops.render.render(write_still=True); print('OK', i, flush=True)

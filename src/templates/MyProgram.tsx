@@ -685,11 +685,7 @@ const MyProgram: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={t("Mio Programma", "My Program")}
-        description={t("Il tuo programma di calisthenics personalizzato su Maxthenics. Visualizza e gestisci il tuo piano di allenamento settimanale.", "Your personalized calisthenics program on Maxthenics. View and manage your weekly training plan.")}
-        keywords={t("mio programma calisthenics, piano allenamento personalizzato, settimana workout", "my calisthenics program, personalized training plan, workout week")}
-      />
+      <SEO title={t("Mio Programma", "My Program")} />
       <div className="page-shell px-6 lg:px-8">
         <div className="container-max flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10">
           <div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import AppShell from "../../components/AppShell";
-import CrawlableContent from "../../components/CrawlableContent";
 import StructuredData from "../../components/StructuredData";
 import { PAYMENTS_ENABLED } from "../../config/beta";
 import { getAllPrograms, resolveCatchAllRoute } from "../../lib/seo";
@@ -9,6 +8,11 @@ import { getAllPrograms, resolveCatchAllRoute } from "../../lib/seo";
 interface PageProps {
   params: Promise<{ slug: string[] }>;
 }
+
+/** Gli indirizzi sono tutti in generateStaticParams: gli altri rispondono 404 invece di una pagina vuota. */
+export const dynamicParams = false;
+
+const PUBLIC_PAGES = new Set(["programs", "program", "guide", "calisthenics-room"]);
 
 const STATIC_SLUGS = [
   ["programs"],
@@ -52,7 +56,7 @@ export default async function CatchAll({ params }: PageProps) {
   const { slug } = await params;
   // Backwards compatibility: /programs/:id → /program/:id
   if (slug[0] === "programs" && slug[1]) {
-    redirect(`/program/${slug[1]}`);
+    permanentRedirect(`/program/${slug[1]}`);
   }
   // Pagamenti spenti: carrello, piani e coaching non sono aperti
   if (!PAYMENTS_ENABLED && ["cart", "pricing", "calisthenics-room"].includes(slug[0])) {
@@ -62,8 +66,7 @@ export default async function CatchAll({ params }: PageProps) {
   return (
     <>
       <StructuredData data={route.jsonLd} />
-      {route.crawlable && <CrawlableContent content={route.crawlable} />}
-      <AppShell />
+      <AppShell ssr={PUBLIC_PAGES.has(slug[0]) && slug[2] !== "content"} />
     </>
   );
 }

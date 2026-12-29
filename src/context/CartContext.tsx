@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { safeJsonParse } from '../lib/safeJson';
+import { useHydrated } from '../lib/useHydrated';
 import { getProgramByIdList } from '../data/programs';
 
 export interface CartItem {
@@ -27,12 +28,15 @@ interface CartContextType {
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+  const [saved, setCartItems] = useState<CartItem[]>(() => {
     if (typeof window !== 'undefined') {
       const parsed = safeJsonParse<unknown>(localStorage.getItem('cart'), []);
-      // Il carrello può essere vecchio: il prezzo da mostrare è quello che verrà addebitato.
+      // Il carrello può essere vecchio: prezzo e copertina sono quelli di oggi.
       return Array.isArray(parsed)
-        ? (parsed as CartItem[]).map((item) => ({ ...item, price: getProgramByIdList(item.id)?.price ?? item.price }))
+        ? (parsed as CartItem[]).map((item) => {
+            const program = getProgramByIdList(item.id);
+            return { ...item, price: program?.price ?? item.price, image: program?.image ?? item.image };
+          })
         : [];
     }
     return [];
@@ -40,9 +44,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('cart', JSON.stringify(cartItems));
+      localStorage.setItem('cart', JSON.stringify(saved));
     }
-  }, [cartItems]);
+  }, [saved]);
+
+  // Il server non conosce il carrello: compare appena finita l'idratazione
+  const hydrated = useHydrated();
+  const cartItems = hydrated ? saved : [];
 
   // I programmi sono beni digitali unici: un articolo già presente non viene duplicato.
   const addToCart = (item: Omit<CartItem, 'quantity'>) => {

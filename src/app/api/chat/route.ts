@@ -150,8 +150,9 @@ function setGuestCookie(response: NextResponse, guestId: string) {
   });
 }
 
-function withTimeout(): { signal: AbortSignal; cancel: () => void } {
+function withTimeout(client?: AbortSignal): { signal: AbortSignal; cancel: () => void } {
   const controller = new AbortController();
+  client?.addEventListener('abort', () => controller.abort(), { once: true });
   const timer = setTimeout(() => controller.abort(), CHAT_LIMITS.MODEL_TIMEOUT_MS);
   return {
     signal: controller.signal,
@@ -225,7 +226,8 @@ export async function POST(request: NextRequest) {
       const writer = writable.getWriter();
 
       const writeEvent = (data: Record<string, unknown>) => {
-        writer.write(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        // Chi ha premuto Interrompi non legge piu': la scrittura fallita non e' un errore
+        writer.write(encoder.encode(`data: ${JSON.stringify(data)}\n\n`)).catch(() => {});
       };
 
       const response = new NextResponse(readable, {
@@ -245,7 +247,7 @@ export async function POST(request: NextRequest) {
 
       if (guestId) setGuestCookie(response, guestId);
 
-      const { signal, cancel } = withTimeout();
+      const { signal, cancel } = withTimeout(request.signal);
 
       (async () => {
         try {
@@ -265,17 +267,12 @@ export async function POST(request: NextRequest) {
             return;
           }
 
-          const savedChat = await saveOrCreateChat(messages, fullContent, chatId, userId, guestId);
-
-          if (!savedChat) {
-            writeEvent({ error: true, message: 'Errore nel salvataggio della chat.', done: true });
-          } else {
-            writeEvent({
-              token: '',
-              done: true,
-              chatId: savedChat._id.toString(),
-            });
-          }
+          // La risposta e' gia' arrivata intera: se il salvataggio fallisce non diventa un errore per chi legge
+          const savedChat = await saveOrCreateChat(messages, fullContent, chatId, userId, guestId).catch((error) => {
+            console.error('Chat save error:', error instanceof Error ? error.message : 'Unknown error');
+            return null;
+          });
+          writeEvent({ token: '', done: true, chatId: savedChat?._id.toString() });
         } catch (error) {
           console.error('Stream error:', error instanceof Error ? error.message : 'Unknown error');
           const isAbort =
@@ -290,7 +287,7 @@ export async function POST(request: NextRequest) {
           });
         } finally {
           cancel();
-          writer.close();
+          writer.close().catch(() => {});
         }
       })();
 

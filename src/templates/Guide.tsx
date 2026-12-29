@@ -4,6 +4,7 @@ import PageHeader from "../components/PageHeader";
 import SectionHeading from "../components/SectionHeading";
 import SEO from "../components/SEO";
 import { useLanguage } from "../context/LanguageContext";
+import { SEO_TITLES } from "../lib/seo";
 
 interface Subsection {
   id: string;
@@ -142,14 +143,7 @@ const Guide: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={t("Guida Calisthenics", "Calisthenics Guide")}
-        description={t(
-          "Guida completa al calisthenics: tecniche, progressioni, esercizi e programmi per principianti e atleti avanzati. Impara Front Lever, Planche e molto altro.",
-          "Complete calisthenics guide: techniques, progressions, exercises and programs for beginners and advanced athletes. Learn Front Lever, Planche and more."
-        )}
-        keywords="guida calisthenics, progressioni calisthenics, tecniche bodyweight, front lever tutorial, planche progression"
-      />
+      <SEO title={t(SEO_TITLES.guide, "Calisthenics guide: getting started and progressing")} />
 
       <div className="page-shell px-6 lg:px-8">
         <div className="container-max">

@@ -41,7 +41,6 @@ const ResetPassword: React.FC = () => {
   return (
     <AuthShell
       seoTitle={t("Nuova password", "New password")}
-      seoDescription={t("Scegli una nuova password per il tuo account Maxthenics.", "Choose a new password for your Maxthenics account.")}
       titleLead={t("Scegli una nuova", "Choose a new")}
       titleAccent="password"
       description={t("Almeno 8 caratteri.", "At least 8 characters.")}

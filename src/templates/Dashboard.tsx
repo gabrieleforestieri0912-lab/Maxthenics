@@ -77,10 +77,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO
-        title={t("Dashboard", "Dashboard")}
-        description={t("Gestisci i tuoi programmi e il tuo profilo Maxthenics.", "Manage your Maxthenics programs and profile.")}
-      />
+      <SEO title={t("Dashboard", "Dashboard")} />
 
       <div className="container-max space-y-10">
         <header>

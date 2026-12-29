@@ -16,7 +16,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center px-6 lg:px-8">
+    <main className="flex min-h-screen items-center px-6 lg:px-8">
       {mounted && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -44,6 +44,6 @@ export default function NotFound() {
           </div>
         </motion.div>
       )}
-    </div>
+    </main>
   );
 }

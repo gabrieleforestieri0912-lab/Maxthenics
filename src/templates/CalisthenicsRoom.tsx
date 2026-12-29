@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { roomPlans } from "../data/room";
 import { roomAccessUntil } from "../lib/access";
+import { SEO_TITLES } from "../lib/seo";
 
 const CalisthenicsRoom: React.FC = () => {
   const { user } = useAuth();
@@ -46,13 +47,7 @@ const CalisthenicsRoom: React.FC = () => {
   };
 
   const seo = (
-    <SEO
-      title={t("Calisthenics Room - Coaching 1:1", "Calisthenics Room - 1:1 Coaching")}
-      description={t(
-        "Coaching di calisthenics con una videochiamata 1:1 a settimana, una di gruppo e un programma scritto per te.",
-        "Calisthenics coaching with a weekly 1:1 video call, a weekly group call and a program written for you."
-      )}
-    />
+    <SEO title={t(SEO_TITLES.room, "Online 1:1 calisthenics coaching")} />
   );
 
   if (until) {

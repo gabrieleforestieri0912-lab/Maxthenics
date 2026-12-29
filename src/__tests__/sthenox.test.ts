@@ -6,6 +6,7 @@ import {
   detectIntent,
   extractProfileHints,
   validateMessages,
+  readChatStream,
 } from '@/lib/sthenox';
 
 describe('detectIntent', () => {
@@ -56,5 +57,21 @@ describe('profile', () => {
     expect(prompt).toContain('Zero');
     expect(STHENOX_SYSTEM_PROMPT).toContain('Non fare mai diagnosi mediche');
     expect(buildIntentGuidance('abbonamento')).toContain('/programs');
+  });
+});
+
+describe('readChatStream', () => {
+  it('rebuilds events split across chunks', async () => {
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode('data: {"token":"Più "}\n\ndata: {"token":"serie"}\n\ndata: {"done":true,"chatId":"x"}\n\n');
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(new Uint8Array([byte]));
+        controller.close();
+      },
+    });
+    const events = [];
+    for await (const event of readChatStream(body)) events.push(event);
+    expect(events).toEqual([{ token: 'Più ' }, { token: 'serie' }, { done: true, chatId: 'x' }]);
   });
 });

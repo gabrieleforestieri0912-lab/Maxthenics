@@ -1,269 +1,137 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
-import { useChatContext } from "../context/ChatContext";
+import { MessageCircle, X } from "lucide-react";
+import { useChatContext, type Corner } from "../context/ChatContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { MessageCircle, X } from "lucide-react";
-
-type Corner = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
 const BTN_SIZE = 56;
 const GAP = 20;
+/** Navbar (64px) piu' un po' d'aria: negli angoli alti la chat sta sotto il menu. */
+const TOP_GAP = 76;
 
-function cornerStyles(corner: Corner): React.CSSProperties {
-  switch (corner) {
-    case "bottom-right":
-      return { bottom: GAP, right: GAP, top: "auto", left: "auto" };
-    case "bottom-left":
-      return { bottom: GAP, left: GAP, top: "auto", right: "auto" };
-    case "top-right":
-      return { top: GAP, right: GAP, bottom: "auto", left: "auto" };
-    case "top-left":
-      return { top: GAP, left: GAP, bottom: "auto", right: "auto" };
-  }
+/** Distanza dal bordo di cio' che si apre accanto al bottone. */
+export const besideToggle = (corner: Corner) => (corner.startsWith("bottom") ? GAP : TOP_GAP) + BTN_SIZE + 8;
+
+/** Angolo dello schermo; `offset` allontana dal bordo alto o basso. */
+export function cornerStyle(corner: Corner, offset = corner.startsWith("bottom") ? GAP : TOP_GAP): React.CSSProperties {
+  const [vertical, side] = corner.split("-");
+  return { [vertical]: offset, [side]: GAP };
 }
-
-function snapCorner(x: number, y: number, w: number, h: number): Corner {
-  const corners: { corner: Corner; cx: number; cy: number }[] = [
-    { corner: "bottom-right", cx: w - BTN_SIZE / 2 - GAP, cy: h - BTN_SIZE / 2 - GAP },
-    { corner: "bottom-left", cx: BTN_SIZE / 2 + GAP, cy: h - BTN_SIZE / 2 - GAP },
-    { corner: "top-right", cx: w - BTN_SIZE / 2 - GAP, cy: BTN_SIZE / 2 + GAP },
-    { corner: "top-left", cx: BTN_SIZE / 2 + GAP, cy: BTN_SIZE / 2 + GAP },
-  ];
-  let best = corners[0];
-  let bestDist = Infinity;
-  for (const c of corners) {
-    const d = (x - c.cx) ** 2 + (y - c.cy) ** 2;
-    if (d < bestDist) {
-      bestDist = d;
-      best = c;
-    }
-  }
-  return best.corner;
-}
-
-// Section-aware assistant messages
-const getSectionMessages = (
-  userName: string | null,
-  t: (it: string, en: string) => string
-): Record<string, string[]> => ({
-  "how-it-works": [
-    t("Dubbi su come funziona? Chiedi", "Not sure how it works? Ask"),
-    t("Posso adattare una scheda ai tuoi giorni", "I can adapt a plan to your days"),
-  ],
-  "programs": [
-    t("Planche o front lever? Dimmi a che punto sei", "Planche or front lever? Tell me where you are"),
-    t("Non sai quale programma scegliere?", "Not sure which program to pick?"),
-    t("Tre programmi sono gratuiti", "Three programs are free"),
-  ],
-  "pricing": [
-    t("Vuoi capire quale piano fa per te?", "Want to know which plan fits you?"),
-  ],
-  "coaching": [
-    t("Nella Room ti segue una persona", "In the Room a person follows you"),
-  ],
-  "about": [
-    t("Hai una domanda sull'allenamento?", "Got a training question?"),
-  ],
-  "default": userName
-    ? [
-        t(`Ciao ${userName}! Sono Sthenox, il tuo Coach`, `Hi ${userName}! I'm Sthenox, your Coach`),
-        t(`Bentornato ${userName}! Come posso aiutarti?`, `Welcome back ${userName}! How can I help?`),
-        t(`${userName}, hai domande sul tuo allenamento?`, `${userName}, any questions about your training?`),
-      ]
-    : [
-        t("Ciao! Sono Sthenox AI, il tuo Coach", "Hi! I'm Sthenox AI, your Coach"),
-        t("Come posso aiutarti oggi?", "How can I help you today?"),
-        t("Hai domande sul tuo allenamento?", "Any questions about your training?"),
-      ],
-});
 
 export default function ChatToggle() {
-  const { isChatOpen, setIsChatOpen, chatCorner: corner, setChatCorner: setCorner } = useChatContext();
+  const { isChatOpen, setIsChatOpen, chatCorner: corner, setChatCorner } = useChatContext();
   const { user } = useAuth();
   const { t } = useLanguage();
-  const [dragging, setDragging] = useState(false);
-  const [snapping, setSnapping] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [showPreview, setShowPreview] = useState(false);
-  const [previewMsg, setPreviewMsg] = useState("");
-  const [activeSection, setActiveSection] = useState<string>("default");
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const previewShown = useRef(false);
 
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const dragStart = useRef({ mx: 0, my: 0, ox: 0, oy: 0 });
-  const hasMoved = useRef(false);
-  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewShownRef = useRef(false);
-
-  // Page section awareness (drives proactive messages)
+  // Un invito solo: uno che torna ogni mezzo minuto disturba chi legge
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ["how-it-works", "programs", "pricing", "coaching", "about"];
-      let found = "default";
+    if (isChatOpen || previewShown.current) return;
+    const timer = setTimeout(() => {
+      previewShown.current = true;
+      setShowPreview(true);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [isChatOpen]);
 
-      for (const sec of sections) {
-        const el = document.getElementById(sec);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= window.innerHeight * 0.6 && rect.bottom >= window.innerHeight * 0.2) {
-            found = sec;
-            break;
-          }
-        }
-      }
-      setActiveSection(found);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Proactive Speech Bubble scheduler
   useEffect(() => {
-    if (isChatOpen || dragging) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShowPreview(false);
-      if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    if (!showPreview) return;
+    const timer = setTimeout(() => setShowPreview(false), 4500);
+    return () => clearTimeout(timer);
+  }, [showPreview]);
+
+  // Un solo tipo di evento per mouse, dito e penna
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    moved.current = false;
+    if (e.button !== 0) return;
+    start.current = { x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    const x = e.clientX - start.current.x;
+    const y = e.clientY - start.current.y;
+    if (!moved.current && Math.hypot(x, y) < 6) return;
+    moved.current = true;
+    setDrag({ x, y });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (start.current && moved.current) {
+      const vertical = e.clientY < window.innerHeight / 2 ? "top" : "bottom";
+      setChatCorner(`${vertical}-${e.clientX < window.innerWidth / 2 ? "left" : "right"}`);
+    }
+    start.current = null;
+    setDrag(null);
+  };
+
+  const handlePointerCancel = () => {
+    start.current = null;
+    setDrag(null);
+  };
+
+  // Il click arriva anche da tastiera; dopo un trascinamento va ignorato
+  const handleClick = () => {
+    if (moved.current) {
+      moved.current = false;
       return;
     }
+    setShowPreview(false);
+    setIsChatOpen((open) => !open);
+  };
 
-    const triggerBubble = () => {
-      const SECTION_MESSAGES = getSectionMessages(user?.name || null, t);
-      const messages = SECTION_MESSAGES[activeSection] || SECTION_MESSAGES["default"];
-      const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-      setPreviewMsg(randomMsg);
-      setShowPreview(true);
-      previewShownRef.current = true;
-      previewTimerRef.current = setTimeout(() => setShowPreview(false), 4500);
-    };
-
-    // Una volta sola: un invito che torna ogni mezzo minuto disturba chi legge
-    if (previewShownRef.current) return;
-    const timer = setTimeout(triggerBubble, 6000);
-    return () => clearTimeout(timer);
-  }, [isChatOpen, dragging, activeSection, user?.name]);
-
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    hasMoved.current = false;
-    dragStart.current = { mx: e.clientX, my: e.clientY, ox: dragOffset.x, oy: dragOffset.y };
-    setDragging(true);
-  }, [dragOffset]);
-
-  useEffect(() => {
-    if (!dragging) return;
-
-    const handleMove = (e: MouseEvent) => {
-      const dx = Math.abs(e.clientX - dragStart.current.mx);
-      const dy = Math.abs(e.clientY - dragStart.current.my);
-      if (dx > 4 || dy > 4) hasMoved.current = true;
-      setDragOffset({
-        x: dragStart.current.ox + (e.clientX - dragStart.current.mx),
-        y: dragStart.current.oy + (e.clientY - dragStart.current.my),
-      });
-    };
-
-    const handleUp = () => {
-      setDragging(false);
-      if (hasMoved.current) {
-        const rect = btnRef.current?.getBoundingClientRect();
-        if (rect) {
-          const cx = rect.left + BTN_SIZE / 2;
-          const cy = rect.top + BTN_SIZE / 2;
-          const newCorner = snapCorner(cx, cy, window.innerWidth, window.innerHeight);
-
-          setSnapping(true);
-          setDragOffset({ x: 0, y: 0 });
-          setCorner(newCorner);
-          requestAnimationFrame(() => requestAnimationFrame(() => setSnapping(false)));
-        }
-      } else {
-        setIsChatOpen((s: boolean) => !s);
-      }
-    };
-
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleUp);
-    return () => {
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleUp);
-    };
-  }, [dragging, setIsChatOpen, corner, setCorner]);
-
-  const pathname = usePathname();
-  const authPaths = ['/login', '/register', '/welcome'];
-
-  const isCornerBottom = corner.startsWith("bottom");
-  const isCornerRight = corner.endsWith("right");
-
-  if (authPaths.includes(pathname)) return null;
+  const isBottom = corner.startsWith("bottom");
 
   return (
     <>
-      {/* Proactive message bubble */}
       <AnimatePresence>
-        {showPreview && !isChatOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: isCornerBottom ? 10 : -10, scale: 0.97 }}
+        {showPreview && !isChatOpen && !drag && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: isBottom ? 10 : -10, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: isCornerBottom ? 10 : -10, scale: 0.97 }}
+            exit={{ opacity: 0, y: isBottom ? 10 : -10, scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className="fixed z-50 cursor-pointer select-none"
-            onClick={() => setIsChatOpen(true)}
-            style={{
-              [isCornerBottom ? "bottom" : "top"]: GAP + BTN_SIZE + 8,
-              [isCornerRight ? "right" : "left"]: GAP,
-            }}
+            className="fixed z-50 max-w-[260px] rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm leading-snug text-zinc-700 shadow-lg dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200"
+            onClick={handleClick}
+            style={cornerStyle(corner, besideToggle(corner))}
           >
-            <div className="relative max-w-[260px] rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm shadow-lg dark:border-white/10 dark:bg-zinc-900">
-              <span className="leading-snug text-zinc-700 dark:text-zinc-200">{previewMsg}</span>
-
-              {/* Tail Arrow Pointer */}
-              <div
-                className={`absolute w-3 h-3 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/10 rotate-45 ${
-                  isCornerBottom ? "-bottom-1.5 border-r border-b" : "-top-1.5 border-l border-t"
-                } ${isCornerRight ? "right-6" : "left-6"}`}
-              />
-            </div>
-          </motion.div>
+            {user?.name
+              ? t(`${user.name}, hai domande sul tuo allenamento?`, `${user.name}, any questions about your training?`)
+              : t("Hai domande sul tuo allenamento? Chiedi a Sthenox", "Questions about your training? Ask Sthenox")}
+          </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Floating chat button */}
-      <motion.button
-        ref={btnRef}
-        onMouseDown={handleMouseDown}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="fixed z-50 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-red-500/40 transition-colors duration-300 ease-out select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
+      <button
+        id="chat-toggle"
+        type="button"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onClick={handleClick}
+        className="fixed z-50 flex touch-none select-none items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-[0_8px_30px_rgba(0,0,0,0.15)] transition-colors duration-300 ease-out hover:border-red-500/40 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] dark:hover:text-red-500 dark:focus-visible:ring-offset-zinc-950"
         style={{
           width: BTN_SIZE,
           height: BTN_SIZE,
-          ...cornerStyles(corner),
-          transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`,
-          transition: dragging || snapping ? "none" : "transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1)",
-          cursor: dragging ? "grabbing" : "grab",
+          ...cornerStyle(corner),
+          transform: drag ? `translate(${drag.x}px, ${drag.y}px)` : undefined,
+          cursor: drag ? "grabbing" : undefined,
         }}
-        aria-label={isChatOpen ? t("Chiudi chat", "Close chat") : t("Apri chat con Sthenox AI", "Open chat with Sthenox AI")}
+        aria-expanded={isChatOpen}
+        aria-label={isChatOpen ? t("Chiudi chat", "Close chat") : t("Apri la chat con Sthenox", "Open the chat with Sthenox")}
       >
-        <span className="relative flex items-center justify-center">
-          {isChatOpen ? (
-            <X size={22} strokeWidth={2.25} />
-          ) : (
-            <>
-              <MessageCircle
-                size={22}
-                strokeWidth={2}
-                className={isHovered || dragging ? "text-red-500" : "text-zinc-700 dark:text-zinc-200"}
-              />
-            </>
-          )}
-        </span>
-      </motion.button>
+        {isChatOpen ? <X size={22} strokeWidth={2.25} aria-hidden /> : <MessageCircle size={22} aria-hidden />}
+      </button>
     </>
   );
 }

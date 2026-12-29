@@ -1,26 +1,21 @@
 "use client";
 
-import React, { ReactNode, useState, useEffect } from 'react';
+import { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { AuthProvider } from '../context/AuthContext';
 import { CartProvider } from '../context/CartContext';
 import { ChatProvider } from '../context/ChatContext';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ThemeProvider } from '../context/ThemeContext';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, StaticRouter } from 'react-router-dom';
 import ScrollToTop from './ScrollToTop';
 import NotificationRenderer from './NotificationRenderer';
 
-function BrowserRouterWrapper({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return <>{children}</>;
-  return (
-    <BrowserRouter>
-      <ScrollToTop />
-      {children}
-    </BrowserRouter>
-  );
+/** Sul server l'indirizzo lo da' Next; nel browser BrowserRouter riprende lo stesso HTML. */
+function Router({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (typeof window === 'undefined') return <StaticRouter location={pathname}>{children}</StaticRouter>;
+  return <BrowserRouter>{children}</BrowserRouter>;
 }
 
 export default function Providers({ children }: { children: ReactNode }) {
@@ -30,10 +25,11 @@ export default function Providers({ children }: { children: ReactNode }) {
     <AuthProvider>
       <CartProvider>
         <ChatProvider>
-          <BrowserRouterWrapper>
+          <Router>
+            <ScrollToTop />
             {children}
             <NotificationRenderer />
-          </BrowserRouterWrapper>
+          </Router>
         </ChatProvider>
       </CartProvider>
     </AuthProvider>

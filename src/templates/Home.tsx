@@ -8,11 +8,11 @@ import ProgramShowcase from "../components/ProgramShowcase";
 import RigScroll from "../components/RigScroll";
 import SkillDrum from "../components/SkillDrum";
 import ChalkText from "../components/ChalkText";
-import AiSection from "../components/AiSection";
 import SectionHeading from "../components/SectionHeading";
 import Button from "../components/Button";
 import { useLanguage } from "../context/LanguageContext";
 import { PAYMENTS_ENABLED } from "../config/beta";
+import { SEO_TITLES } from "../lib/seo";
 
 /** Un attrezzo della struttura: cosa ci alleni e i programmi che lo usano. */
 function Station({ title, text, links }: { title: React.ReactNode; text: string; links: { to: string; label: string }[] }) {
@@ -39,13 +39,7 @@ const Home: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title="Home"
-        description={t(
-          "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
-          "Week-by-week calisthenics programs, an AI plan generator and a chat coach. Three programs are free."
-        )}
-      />
+      <SEO title={t(SEO_TITLES.home, "Calisthenics programs and free plans")} />
 
       {/* Un fondo nero solo: il volo si spegne e il rullo nasce nello stesso punto */}
       <div className="dark relative bg-zinc-950 text-zinc-200">
@@ -148,7 +142,6 @@ const Home: React.FC = () => {
       <SkillDrum />
       </div>
       <ProgramShowcase />
-      <AiSection />
 
       {PAYMENTS_ENABLED && (
         <section id="coaching" className="section-padding scroll-mt-16 border-t hairline">

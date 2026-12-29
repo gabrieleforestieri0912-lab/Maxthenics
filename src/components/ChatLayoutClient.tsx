@@ -1,28 +1,36 @@
 "use client";
-import { useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useChatContext } from '../context/ChatContext';
+import { useHydrated } from '../lib/useHydrated';
 import ChatToggle from './ChatToggle';
 import ChatWidget from './ChatWidget';
 
-function ChatLayoutInner() {
-  const location = useLocation();
+// Niente minichat sulla landing, nel carrello, durante l'accesso e nella chat a tutta pagina
+const HIDDEN_PATHS = ['/', '/cart', '/chat', '/login', '/register', '/welcome', '/forgot-password', '/reset-password', '/auth/callback'];
 
-  // Niente minichat sulla landing, nel carrello e nella chat a tutta pagina
-  if (['/', '/cart', '/chat'].includes(location.pathname)) return null;
+function ChatLayoutInner() {
+  const { pathname } = useLocation();
+  const { setIsChatOpen } = useChatContext();
+  const hidden = HIDDEN_PATHS.includes(pathname);
+
+  useEffect(() => {
+    if (hidden) setIsChatOpen(false);
+  }, [hidden, setIsChatOpen]);
+
+  if (hidden) return null;
 
   return (
     <>
-      <ChatToggle />
       <ChatWidget />
+      <ChatToggle />
     </>
   );
 }
 
 export default function ChatLayoutClient() {
-  // true solo nel client dopo l'hydrate, senza setState in un effect
-  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const mounted = useHydrated();
 
-  // Prima dell'hydrate (e senza router) non renderizzare nulla
   if (!mounted) return null;
 
   return <ChatLayoutInner />;

@@ -1,14 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import Button from "../components/Button";
 import { useLanguage } from "../context/LanguageContext";
+import { useHydrated } from "../lib/useHydrated";
 
 export default function NotFound() {
   const { t } = useLanguage();
-  // true solo nel client dopo l'hydrate, senza setState in un effect
-  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const mounted = useHydrated();
 
   return (
     <div className="page-shell flex items-center px-6 lg:px-8">

@@ -5,7 +5,7 @@ import StructuredData from "../components/StructuredData";
 import { Metadata } from 'next';
 import Script from 'next/script';
 import React from 'react';
-import { organizationJsonLd, SITE_URL, websiteJsonLd } from '../lib/seo';
+import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, websiteJsonLd } from '../lib/seo';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Archivo } from "next/font/google";
@@ -20,61 +20,10 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Maxthenics - Programmi di calisthenics",
-    template: "%s | Maxthenics",
-  },
-  description:
-    "Programmi di calisthenics settimana per settimana, generatore di schede con AI e coach in chat. Tre programmi sono gratuiti.",
-  keywords: [
-    "calisthenics",
-    "front lever",
-    "planche",
-    "programmi allenamento",
-    "bodyweight training",
-    "fitness",
-    "calistenics",
-  ],
-  authors: [{ name: "Maxthenics" }],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "it_IT",
-    url: SITE_URL,
-    siteName: "Maxthenics",
-    title: "Maxthenics - Programmi di calisthenics",
-    description:
-      "Sedici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
-    images: [
-      {
-        url: "/Img/programs/203.jpg",
-        width: 1280,
-        height: 960,
-        alt: "Full front lever alla sbarra",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Maxthenics - Programmi di calisthenics",
-    description:
-      "Sedici programmi settimana per settimana, schede generate con l'AI e un coach in chat. Tre programmi sono gratuiti.",
-    images: ["/Img/programs/203.jpg"],
-  },
-  icons: {
-    icon: "/maxthenics.png",
-    apple: "/maxthenics.png",
-  },
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  authors: [{ name: SITE_NAME }],
+  icons: { icon: "/maxthenics.png", apple: "/maxthenics.png" },
 };
 
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
@@ -84,12 +33,14 @@ if (googleVerification) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${archivo.variable} dark`}>
+    <html lang="it" className={`${archivo.variable} dark`} suppressHydrationWarning>
       <body className="font-sans relative antialiased bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-200">
+        {/* La pagina arriva gia' disegnata: chi usa il tema chiaro non deve vedere un lampo scuro */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("maxthenics-theme")==="light")document.documentElement.classList.remove("dark")}catch{}` }} />
         <StructuredData data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers>
           <div className="min-h-screen flex flex-col">
-            <main className="flex-1">{children}</main>
+            <div className="flex-1">{children}</div>
             {/* Plausible Analytics (solo in produzione) */}
             {process.env.NODE_ENV === 'production' && (
               <Script

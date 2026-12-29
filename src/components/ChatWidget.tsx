@@ -1,58 +1,26 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
 import { Search, X, Trash2, History, Plus, ChevronDown, Copy, Check, Pencil, RefreshCw, Download, CheckCheck } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
-import { useChatContext, IMessage, Corner } from "../context/ChatContext";
+import { useChatContext } from "../context/ChatContext";
 import { useLanguage } from "../context/LanguageContext";
 import ChatInput from "./ChatInput";
 import ChatMarkdown from "./ChatMarkdown";
+import { besideToggle, cornerStyle } from "./ChatToggle";
 import { QUICK_SUGGESTIONS } from "../lib/sthenox";
 
-const Typewriter = ({ text, onComplete, isStreaming }: { text: string; onComplete?: () => void; isStreaming?: boolean }) => {
-  const [displayedText, setDisplayedText] = useState("");
-  const indexRef = useRef(0);
-
-  useEffect(() => {
-    if (indexRef.current >= text.length) {
-      if (onComplete && !isStreaming) onComplete();
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      indexRef.current += 1;
-      setDisplayedText(text.slice(0, indexRef.current));
-    }, 15);
-    return () => clearTimeout(timeout);
-  }, [displayedText, text, onComplete, isStreaming]);
-
-  return <ChatMarkdown content={displayedText} />;
-};
-
-const FormattedMessage = ({ text }: { text: string }) => {
-  return <ChatMarkdown content={text} />;
-};
-
 const ChatWidget = () => {
-  const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setMounted(true), []);
-  return mounted ? <ChatWidgetContent /> : null;
-};
-
-const ChatWidgetContent = () => {
   const { addNotification } = useAuth();
   const { locale, t } = useLanguage();
-  const location = useLocation();
   const {
-    messages, setMessages, activeChatId, isLoading, isStreaming,
+    messages, activeChatId, isLoading, isStreaming,
     sendMessage, stopGeneration, editMessage, regenerate,
     clearChat, history, loadChat, deleteChat, renameChat,
     exportChat, copyChatToClipboard, isChatOpen, setIsChatOpen, chatCorner,
-    retry, lastError, isOffline,
+    lastError, isOffline,
   } = useChatContext();
   const [showHistory, setShowHistory] = React.useState(false);
   const [input, setInput] = React.useState("");
@@ -63,32 +31,21 @@ const ChatWidgetContent = () => {
   const [renamingChatTitle, setRenamingChatTitle] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<{ message: IMessage; index: number }[]>([]);
   const [activeSearchIndex, setActiveSearchIndex] = useState(0);
   const [copiedMessageId, setCopiedMessageId] = useState<number | null>(null);
 
-  const BTN_SIZE = 56;
-  const GAP = 16;
-  const corner = chatCorner ?? "bottom-right";
+  const corner = chatCorner;
+  const isBottom = corner.startsWith("bottom");
+  const offset = besideToggle(corner);
+  const query = searchQuery.trim().toLowerCase();
+  const searchResults = query ? messages.flatMap((m, i) => (m.content.toLowerCase().includes(query) ? [i] : [])) : [];
+  const activeResult = searchResults[activeSearchIndex];
 
-  function panelCornerStyle(c: Corner): React.CSSProperties {
-    switch (c) {
-      case "bottom-right": return { bottom: GAP + BTN_SIZE + 8, right: GAP, top: "auto", left: "auto", transformOrigin: "bottom right" };
-      case "bottom-left": return { bottom: GAP + BTN_SIZE + 8, left: GAP, top: "auto", right: "auto", transformOrigin: "bottom left" };
-      case "top-right": return { top: GAP + BTN_SIZE + 8, right: GAP, bottom: "auto", left: "auto", transformOrigin: "top right" };
-      case "top-left": return { top: GAP + BTN_SIZE + 8, left: GAP, bottom: "auto", right: "auto", transformOrigin: "top left" };
-    }
-  }
-  function panelAnimVars(c: Corner) {
-    const isBottom = c.startsWith("bottom");
-    return { initial: { opacity: 0, y: isBottom ? 20 : -20, scale: 0.95 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: isBottom ? 20 : -20, scale: 0.95 } };
-  }
-
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  /** Chi ha risalito la conversazione resta dov'e': si segue la risposta solo da in fondo. */
+  const followRef = useRef(true);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -101,28 +58,49 @@ const ChatWidgetContent = () => {
   }, []);
 
   useEffect(() => {
-    if (!isChatOpen || messages.length === 0) return;
-    // Scroll automatico solo se l'utente e gia in fondo.
+    if (!isChatOpen) return;
+    followRef.current = true;
+    // Sul telefono la tastiera coprirebbe mezza chat appena aperta
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  }, [isChatOpen]);
+
+  useEffect(() => {
     const el = messagesContainerRef.current;
-    if (el && el.scrollHeight - el.scrollTop - el.clientHeight > 160) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isChatOpen]);
-
-  // Auto-create new chat when widget opens (except on /chat page)
-  useEffect(() => {
-    if (isChatOpen && location.pathname !== '/chat') {
-      clearChat();
-    }
-  }, [isChatOpen, clearChat, location.pathname]);
+    if (!isChatOpen || !el) return;
+    if (messages[messages.length - 1]?.role === "user") followRef.current = true;
+    if (followRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages, lastError, isChatOpen]);
 
   useEffect(() => {
-    if (isChatOpen && messages.some(m => m.isNew)) {
-      setMessages(prev => prev.map(m => ({ ...m, isNew: false })));
-    }
-  }, [isChatOpen, messages, setMessages]);
+    if (activeResult === undefined) return;
+    messagesContainerRef.current?.querySelector(`[data-msg-index="${activeResult}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [activeResult]);
 
-  const hiddenPaths = ['/chat', '/login', '/register', '/welcome'];
-  const isHidden = hiddenPaths.includes(location.pathname);
+  const closeSearch = () => {
+    setShowSearch(false);
+    setSearchQuery("");
+  };
+
+  // Esc chiude una cosa per volta, dalla piu' vicina alla chat intera
+  useEffect(() => {
+    if (!isChatOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (deleteConfirmId) setDeleteConfirmId(null);
+      else if (renamingChatId) setRenamingChatId(null);
+      else if (showHistory) setShowHistory(false);
+      else if (editingMessageIndex !== null) setEditingMessageIndex(null);
+      else if (showSearch) {
+        setShowSearch(false);
+        setSearchQuery("");
+      } else {
+        setIsChatOpen(false);
+        document.getElementById("chat-toggle")?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isChatOpen, deleteConfirmId, renamingChatId, showHistory, editingMessageIndex, showSearch, setIsChatOpen]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading || isStreaming) return;
@@ -132,35 +110,29 @@ const ChatWidgetContent = () => {
     }
     const text = input;
     setInput("");
-    const ok = await sendMessage(text);
-    if (!ok) {
-      // Restore the text so nothing is lost on error.
-      setInput(text);
-    }
-    inputRef.current?.focus();
-  };
-
-  const handleInputEscape = () => {
-    if (editingMessageIndex !== null) cancelEdit();
-    if (showSearch) { setShowSearch(false); setSearchQuery(""); }
+    cancelEdit();
+    await sendMessage(text);
   };
 
   const handleNewChat = () => {
     clearChat();
+    cancelEdit();
+    closeSearch();
     setShowHistory(false);
   };
 
   const handleSelectChat = (chatId: string) => {
     loadChat(chatId);
+    cancelEdit();
+    closeSearch();
     setShowHistory(false);
-    setEditingMessageIndex(null);
   };
 
   const confirmDelete = async () => {
     if (deleteConfirmId) {
-      await deleteChat(deleteConfirmId);
       setDeleteConfirmId(null);
-      addNotification(t("Chat eliminata correttamente", "Chat deleted successfully"), "success");
+      if (await deleteChat(deleteConfirmId)) addNotification(t("Chat eliminata", "Chat deleted"), "success");
+      else addNotification(t("Chat non eliminata. Riprova.", "Chat not deleted. Try again."));
     }
   };
 
@@ -189,9 +161,8 @@ const ChatWidgetContent = () => {
 
   const saveEdit = async () => {
     if (editingMessageIndex === null || !editingMessageContent.trim()) return;
+    cancelEdit();
     await editMessage(editingMessageIndex, editingMessageContent);
-    setEditingMessageIndex(null);
-    setEditingMessageContent("");
   };
 
   const copyMessage = async (content: string, index: number) => {
@@ -207,14 +178,8 @@ const ChatWidgetContent = () => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    if (!query.trim()) { setSearchResults([]); return; }
-    const lower = query.toLowerCase();
-    const results = messages
-      .map((m, i) => ({ message: m, index: i }))
-      .filter(({ message }) => message.content.toLowerCase().includes(lower));
-    setSearchResults(results);
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
     setActiveSearchIndex(0);
   };
 
@@ -240,11 +205,6 @@ const ChatWidgetContent = () => {
     URL.revokeObjectURL(url);
     addNotification(t("Chat scaricata come Markdown", "Chat downloaded as Markdown"), "success");
   };
-
-  const anim = panelAnimVars(corner);
-  const posStyle = panelCornerStyle(corner);
-
-  if (isHidden) return null;
 
   return (
     <>
@@ -288,12 +248,14 @@ const ChatWidgetContent = () => {
             />
             <motion.div
               key="chat-panel"
-              initial={anim.initial}
-              animate={anim.animate}
-              exit={anim.exit}
+              role="dialog"
+              aria-label={t("Chat con Sthenox", "Chat with Sthenox")}
+              initial={{ opacity: 0, y: isBottom ? 20 : -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: isBottom ? 20 : -20, scale: 0.95 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[460px] sm:h-[560px] max-h-[85vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-2xl shadow-xl flex flex-col overflow-hidden"
-              style={posStyle}
+              className="fixed z-50 w-[calc(100vw-2.5rem)] sm:w-[380px] h-[560px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-2xl shadow-xl flex flex-col overflow-hidden"
+              style={{ ...cornerStyle(corner, offset), maxHeight: `calc(100dvh - ${offset + 16}px)`, transformOrigin: corner.replace("-", " ") }}
             >
               {/* ── Header ── */}
               <div className="px-4 py-3 shrink-0 border-b border-zinc-200 dark:border-white/10">
@@ -309,7 +271,7 @@ const ChatWidgetContent = () => {
                     <div className="flex flex-col">
                       <span className="text-[13px] font-medium text-zinc-900 dark:text-white tracking-tight leading-none">Sthenox AI</span>
                       <span className="text-[13px] text-zinc-500 font-medium mt-0.5" role="status">
-                        {isStreaming ? t("Sthenox sta scrivendo…", "Sthenox is typing…") : (messages.length > 0 ? `${messages.length} ${t("messaggi", "messages")}` : t("In linea", "Online"))}
+                        {isStreaming ? t("Sthenox sta scrivendo…", "Sthenox is typing…") : (messages.length > 0 ? messages.length === 1 ? t("1 messaggio", "1 message") : `${messages.length} ${t("messaggi", "messages")}` : t("In linea", "Online"))}
                       </span>
                     </div>
                   </div>
@@ -336,19 +298,22 @@ const ChatWidgetContent = () => {
                               {history.length === 0 ? (
                                 <p className="p-4 text-[13px] text-zinc-500 dark:text-zinc-600 text-center font-medium">{t("Nessuna cronologia", "No history")}</p>
                               ) : (
-                                history.map((chat: any) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
+                                history.map((chat) => (
                                   <div key={chat._id} className="relative group/item">
-                                    <button onClick={() => handleSelectChat(chat._id)} className={`w-full text-left p-3 rounded-xl text-[13px] transition-colors duration-300 ease-out hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03] ${activeChatId === chat._id ? 'bg-red-600/[0.06] border border-red-500/20 text-red-600 dark:text-red-400' : 'text-zinc-500 dark:text-zinc-400 border border-transparent'}`}>
-                                      {renamingChatId === chat._id ? (
-                                        <input value={renamingChatTitle} onChange={(e) => setRenamingChatTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') { setRenamingChatId(null); } }} onBlur={saveRename} autoFocus onClick={(e) => e.stopPropagation()} className="w-full bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white px-2 py-1 rounded text-[13px] outline-none border border-red-500/30" />
-                                      ) : (
-                                        <><div className="font-medium truncate pr-16">{chat.title || t('Nuova Conversazione', 'New Conversation')}</div><div className="text-[13px] opacity-40 mt-1 font-medium">{new Date(chat.updatedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'it-IT')}</div></>
-                                      )}
-                                    </button>
-                                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                                      <button onClick={(e) => { e.stopPropagation(); startRename(chat._id, chat.title); }} aria-label={t("Rinomina", "Rename")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-amber-400 opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-colors duration-300 ease-out"><Pencil size={11} /></button>
-                                      <button onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(chat._id); }} aria-label={t("Elimina", "Delete")} className="p-1.5 text-zinc-400 dark:text-zinc-600 hover:text-red-400 opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-colors duration-300 ease-out"><Trash2 size={11} /></button>
-                                    </div>
+                                    {renamingChatId === chat._id ? (
+                                      <input value={renamingChatTitle} onChange={(e) => setRenamingChatTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveRename(); }} onBlur={saveRename} autoFocus aria-label={t("Nuovo titolo", "New title")} className="my-1 w-full rounded-lg border border-red-500/30 bg-zinc-200 px-3 py-2 text-[13px] text-zinc-900 outline-none dark:bg-zinc-800 dark:text-white" />
+                                    ) : (
+                                      <>
+                                        <button onClick={() => handleSelectChat(chat._id)} className={`w-full text-left p-3 rounded-xl text-[13px] transition-colors duration-300 ease-out hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03] ${activeChatId === chat._id ? 'bg-red-600/[0.06] border border-red-500/20 text-red-600 dark:text-red-400' : 'text-zinc-500 dark:text-zinc-400 border border-transparent'}`}>
+                                          <div className="font-medium truncate pr-16">{chat.title || t('Nuova Conversazione', 'New Conversation')}</div>
+                                          <div className="text-[13px] opacity-60 mt-1 font-medium">{new Date(chat.updatedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'it-IT')}</div>
+                                        </button>
+                                        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                                          <button onClick={() => startRename(chat._id, chat.title)} aria-label={t("Rinomina", "Rename")} className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out"><Pencil size={13} /></button>
+                                          <button onClick={() => setDeleteConfirmId(chat._id)} aria-label={t("Elimina", "Delete")} className="p-1.5 text-zinc-500 hover:text-red-500 transition-colors duration-300 ease-out"><Trash2 size={13} /></button>
+                                        </div>
+                                      </>
+                                    )}
                                   </div>
                                 ))
                               )}
@@ -369,6 +334,8 @@ const ChatWidgetContent = () => {
                 ref={messagesContainerRef}
                 role="log"
                 aria-live="polite"
+                aria-busy={isStreaming}
+                onScroll={(e) => { const el = e.currentTarget; followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}
                 aria-label={t("Conversazione con Sthenox", "Conversation with Sthenox")}
                 className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 scrollbar-hide overscroll-contain"
               >
@@ -399,20 +366,21 @@ const ChatWidgetContent = () => {
                   </div>
                 ) : (
                   <>
-                    {messages.map((msg: any, i: number) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+                    {messages.map((msg, i) => {
                       const isEditing = editingMessageIndex === i;
                       return (
                         <motion.div
                           key={msg.id || i}
+                          data-msg-index={i}
                           initial={{ opacity: 0, y: 5 }}
-                          animate={{ opacity: 1, y: 0, ...(searchResults.length > 0 && searchResults[activeSearchIndex]?.index === i ? { scale: [1, 1.02, 1] } : {}) }}
+                          animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3 }}
-                          className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} ${searchResults.length > 0 && searchResults[activeSearchIndex]?.index === i ? 'ring-2 ring-red-500/20 rounded-2xl' : ''}`}
+                          className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} ${activeResult === i ? 'ring-2 ring-red-500/20 rounded-2xl' : ''}`}
                         >
                           <div className={`max-w-[85%] min-w-0 ${msg.role === "user" ? "text-right" : "text-left"}`}>
                             {isEditing ? (
                               <div className="space-y-2">
-                                <textarea value={editingMessageContent} onChange={(e) => setEditingMessageContent(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } if (e.key === 'Escape') cancelEdit(); }} autoFocus className="w-full bg-white dark:bg-zinc-800 border border-red-500/30 text-zinc-900 dark:text-white px-3 py-2 rounded-2xl text-xs outline-none resize-none" rows={2} />
+                                <textarea value={editingMessageContent} onChange={(e) => setEditingMessageContent(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } }} autoFocus aria-label={t("Modifica messaggio", "Edit message")} className="w-full bg-white dark:bg-zinc-800 border border-red-500/30 text-zinc-900 dark:text-white px-3 py-2 rounded-2xl text-xs outline-none resize-none" rows={2} />
                                 <div className="flex items-center gap-2 justify-end">
                                   <button onClick={cancelEdit} className="text-[13px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out">{t("Annulla", "Cancel")}</button>
                                   <button onClick={saveEdit} className="btn-primary px-3 py-1 text-[13px]"><CheckCheck size={10} /> {t("Rigenera", "Regenerate")}</button>
@@ -425,19 +393,14 @@ const ChatWidgetContent = () => {
                                     ? "bg-red-600 text-white [&_p]:text-inherit rounded-2xl rounded-tr-md"
                                     : "bg-zinc-900/[0.04] dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-zinc-700 dark:text-zinc-200 rounded-2xl rounded-tl-md"
                                 }`}>
-                                  {msg.role === "assistant" && (msg.isNew || msg.isStreaming) ? (
-                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                    <Typewriter text={msg.content} isStreaming={msg.isStreaming} onComplete={() => setMessages((prev: any[]) => prev.map((m: any, idx: number) => idx === i ? { ...m, isNew: false } : m))} />
-                                  ) : (
-                                    <FormattedMessage text={msg.content} />
-                                  )}
+                                  <ChatMarkdown content={msg.content} />
                                 </div>
                                 {!msg.isStreaming && (
                                   <div className={`flex items-center gap-1.5 mt-1.5 px-1 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                                     <span className="text-xs text-zinc-500 font-medium">{formatTime(msg.createdAt)}</span>
                                     <span className="text-zinc-300 dark:text-zinc-800">·</span>
                                     <button onClick={() => copyMessage(msg.content, i)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Copia", "Copy")}>{copiedMessageId === i ? <Check size={13} className="text-green-500" /> : <Copy size={13} />}</button>
-                                    {msg.role === "user" && <button onClick={() => startEdit(i, msg.content)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Modifica", "Edit")}><Pencil size={13} /></button>}
+                                    {msg.role === "user" && !isLoading && <button onClick={() => startEdit(i, msg.content)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Modifica", "Edit")}><Pencil size={13} /></button>}
                                     {msg.role === "assistant" && !isLoading && !isStreaming && i === messages.length - 1 && <button onClick={() => regenerate()} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 ease-out" title={t("Rigenera", "Regenerate")}><RefreshCw size={13} /></button>}
                                   </div>
                                 )}
@@ -447,7 +410,7 @@ const ChatWidgetContent = () => {
                         </motion.div>
                       );
                     })}
-                    {isLoading && (
+                    {isLoading && !messages[messages.length - 1]?.isStreaming && (
                       <div className="flex justify-start">
                         <div className="bg-zinc-900/[0.04] dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] px-4 py-3 rounded-2xl rounded-tl-md flex items-center gap-2">
                           {[0, 1, 2].map((i) => <motion.span key={i} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }} className="w-1.5 h-1.5 bg-red-600 rounded-full" />)}
@@ -457,19 +420,18 @@ const ChatWidgetContent = () => {
                     )}
                     {lastError && !isLoading && (
                       <div role="alert" className="flex items-center justify-between gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[13px] font-medium text-red-600 dark:text-red-400">
-                        <span>{lastError}</span>
-                        <button
+                        <span>{lastError.text}</span>
+                        {lastError.retryable && <button
                           type="button"
-                          onClick={() => retry()}
+                          onClick={() => regenerate()}
                           className="flex shrink-0 items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-red-700 transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
-                          <RefreshCw size={10} aria-hidden /> {t("Riprova", "Retry")}
-                        </button>
+                          <RefreshCw size={12} aria-hidden /> {t("Riprova", "Retry")}
+                        </button>}
                       </div>
                     )}
                   </>
                 )}
-                <div ref={messagesEndRef} />
               </div>
 
               {/* ── Footer / Input ── */}
@@ -486,13 +448,12 @@ const ChatWidgetContent = () => {
                   textareaRef={inputRef}
                   onPlus={handleNewChat}
                   plusLabel={t("Nuova chat", "New chat")}
-                  onEscape={handleInputEscape}
                 />
                 <div className="flex items-center justify-between mt-2 px-1">
                   <div className="flex items-center gap-2">
                     {messages.length > 0 && (
                       <>
-                        <button onClick={() => { setShowSearch(!showSearch); if (!showSearch) setTimeout(() => searchInputRef.current?.focus(), 100); else setSearchQuery(""); }} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1">{showSearch ? <X size={13} /> : <Search size={13} />} {t("Cerca", "Search")}</button>
+                        <button onClick={() => (showSearch ? closeSearch() : setShowSearch(true))} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1">{showSearch ? <X size={13} /> : <Search size={13} />} {t("Cerca", "Search")}</button>
                         <button onClick={handleExportText} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1"><Copy size={13} /> {t("Copia", "Copy")}</button>
                         <button onClick={handleExportMarkdown} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors duration-300 ease-out flex items-center gap-1"><Download size={13} /> .md</button>
                       </>
@@ -501,7 +462,7 @@ const ChatWidgetContent = () => {
                 </div>
                 {showSearch && (
                   <div className="mt-2">
-                    <input ref={searchInputRef} type="text" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder={t("Cerca nei messaggi...", "Search messages...")} className="w-full bg-zinc-900/[0.03] dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-zinc-900 dark:text-white px-3 py-2 rounded-xl text-[13px] outline-none focus:border-red-500/30 focus:bg-zinc-900/[0.06] dark:focus:bg-white/[0.06] transition-colors" />
+                    <input autoFocus type="text" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} placeholder={t("Cerca nei messaggi...", "Search messages...")} className="w-full bg-zinc-900/[0.03] dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-zinc-900 dark:text-white px-3 py-2 rounded-xl text-[13px] outline-none focus:border-red-500/30 focus:bg-zinc-900/[0.06] dark:focus:bg-white/[0.06] transition-colors" />
                     {searchResults.length > 0 && (
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-[13px] text-zinc-500 font-medium">{activeSearchIndex + 1}/{searchResults.length}</span>

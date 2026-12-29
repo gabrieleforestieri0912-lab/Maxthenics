@@ -363,11 +363,7 @@ const ProgramContent: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={`Programma ${program.title}`}
-        description={t(`Visualizza il contenuto del programma ${program.title} su Maxthenics. Esercizi, serie, ripetizioni e progressioni dettagliate.`, `View the ${program.title} program content on Maxthenics. Detailed exercises, sets, reps and progressions.`)}
-        keywords={`programma calisthenics ${program.title.toLowerCase()}, workout, esercizi, progressioni`}
-      />
+      <SEO title={`Programma ${program.title}`} />
       <div className="page-shell px-6 lg:px-8">
         <div className="container-max max-w-5xl">
           <div className="flex items-center justify-between gap-4 mb-6">

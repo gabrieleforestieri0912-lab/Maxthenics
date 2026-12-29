@@ -41,7 +41,7 @@ const PurchaseHistoryPage: React.FC = () => {
 
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO title={t("I tuoi acquisti", "Your purchases")} description={t("I programmi e gli accessi del tuo account Maxthenics.", "The programs and access in your Maxthenics account.")} />
+      <SEO title={t("I tuoi acquisti", "Your purchases")} />
       <div className="container-max max-w-4xl">
         <PageHeader
           eyebrow="Account"

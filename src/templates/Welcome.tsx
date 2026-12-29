@@ -98,7 +98,7 @@ const Welcome: React.FC = () => {
 
   return (
     <div className="page-shell pt-10 px-6 lg:px-8">
-      <SEO title={t("Benvenuto", "Welcome")} description={t("Configura Maxthenics in un minuto.", "Set up Maxthenics in a minute.")} />
+      <SEO title={t("Benvenuto", "Welcome")} />
 
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4 mb-10">

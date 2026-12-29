@@ -2,9 +2,11 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from "react";
 import { useAuth } from "./AuthContext";
+import { useLanguage } from "./LanguageContext";
 import {
   extractProfileHints,
   loadProfile,
+  readChatStream,
   saveProfile,
   type SthenoxProfile,
 } from "../lib/sthenox";
@@ -13,7 +15,6 @@ export interface IMessage {
   id?: string;
   role: "user" | "assistant";
   content: string;
-  isNew?: boolean;
   isStreaming?: boolean;
   createdAt?: string;
   feedback?: "up" | "down" | null;
@@ -26,6 +27,12 @@ interface ChatHistoryItem {
   updatedAt: string;
 }
 
+/** retryable: ripetere la stessa richiesta puo' funzionare (rete, attese), non i limiti raggiunti. */
+export interface ChatError {
+  text: string;
+  retryable: boolean;
+}
+
 export type Corner = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
 interface ChatContextType {
@@ -36,15 +43,14 @@ interface ChatContextType {
   history: ChatHistoryItem[];
   chatCorner: Corner;
   setChatCorner: React.Dispatch<React.SetStateAction<Corner>>;
-  sendMessage: (content: string) => Promise<boolean>;
+  sendMessage: (content: string) => Promise<void>;
   stopGeneration: () => void;
-  retry: () => Promise<boolean>;
   editMessage: (index: number, newContent: string) => Promise<void>;
   regenerate: () => Promise<void>;
   loadChat: (chatId: string) => Promise<void>;
   clearChat: () => void;
   refreshHistory: () => Promise<void>;
-  deleteChat: (chatId: string) => Promise<void>;
+  deleteChat: (chatId: string) => Promise<boolean>;
   renameChat: (chatId: string, title: string) => Promise<void>;
   exportChat: (format: "text" | "markdown") => string;
   copyChatToClipboard: () => Promise<void>;
@@ -53,9 +59,14 @@ interface ChatContextType {
   setIsChatOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setMessages: React.Dispatch<React.SetStateAction<IMessage[]>>;
   setActiveChatId: React.Dispatch<React.SetStateAction<string | null>>;
-  lastError: string | null;
-  lastFailedInput: string | null;
+  lastError: ChatError | null;
   isOffline: boolean;
+}
+
+class ChatRequestError extends Error {
+  constructor(readonly status: number, message = "") {
+    super(message);
+  }
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -69,7 +80,8 @@ export const useChatContext = () => {
 };
 
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
-  const { user } = useAuth();
+  const { user, addNotification } = useAuth();
+  const { locale, t } = useLanguage();
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -77,8 +89,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [history, setHistory] = useState<ChatHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [lastError, setLastError] = useState<string | null>(null);
-  const [lastFailedInput, setLastFailedInput] = useState<string | null>(null);
+  const [lastError, setLastError] = useState<ChatError | null>(null);
   const [isOffline, setIsOffline] = useState(
     () => typeof navigator !== "undefined" && !navigator.onLine
   );
@@ -86,11 +97,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesRef = useRef<IMessage[]>([]);
-  const isLoadingRef = useRef(false);
   const activeChatIdRef = useRef<string | null>(null);
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
-  useEffect(() => { isLoadingRef.current = isLoading; }, [isLoading]);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
 
   useEffect(() => {
@@ -121,28 +130,29 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
+  /** Chiude la risposta in arrivo: quel che e' gia' scritto resta. */
+  const stopGeneration = useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsStreaming(false);
+    setIsLoading(false);
+    setMessages((prev) => prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m)));
+  }, []);
+
   const clearChat = useCallback(() => {
+    stopGeneration();
     setMessages([]);
     setActiveChatId(null);
     setLastError(null);
-    setLastFailedInput(null);
-  }, []);
+  }, [stopGeneration]);
 
-  const deleteChat = useCallback(async (chatId: string) => {
-    try {
-      const response = await fetch(`/api/chat/${chatId}`, {
-        method: "DELETE",
-      });
-      if (response.ok) {
-        if (activeChatId === chatId) {
-          clearChat();
-        }
-        setHistory((prev) => prev.filter((chat) => chat._id !== chatId));
-      }
-    } catch (error) {
-      console.error("Failed to delete chat:", error);
-    }
-  }, [activeChatId, clearChat]);
+  const deleteChat = useCallback(async (chatId: string): Promise<boolean> => {
+    const response = await fetch(`/api/chat/${chatId}`, { method: "DELETE" }).catch(() => null);
+    if (!response?.ok) return false;
+    if (activeChatIdRef.current === chatId) clearChat();
+    setHistory((prev) => prev.filter((chat) => chat._id !== chatId));
+    return true;
+  }, [clearChat]);
 
   const renameChat = useCallback(async (chatId: string, title: string) => {
     try {
@@ -181,450 +191,141 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  // Entrando, uscendo o cambiando account la conversazione aperta non e' piu' di chi guarda
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    clearChat();
     refreshHistory();
-  }, [refreshHistory, user?.email]);
+  }, [clearChat, refreshHistory, user?.email]);
 
   const loadChat = useCallback(async (chatId: string) => {
+    stopGeneration();
+    setLastError(null);
     setIsLoading(true);
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
     try {
-      const response = await fetch(`/api/chat/${chatId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setMessages(data.messages.map((m: IMessage, i: number) => ({
-          ...m,
-          id: m.id || `msg-${chatId}-${i}`,
-          isNew: false,
-          isStreaming: false,
-        })));
-        setActiveChatId(chatId);
-      }
+      const response = await fetch(`/api/chat/${chatId}`, { signal: abortController.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (abortController.signal.aborted) return;
+      setMessages(data.messages.map((m: IMessage, i: number) => ({ ...m, id: m.id || `msg-${chatId}-${i}` })));
+      setActiveChatId(chatId);
     } catch (error) {
+      if (abortController.signal.aborted) return;
       console.error("Failed to load chat:", error);
+      addNotification(t("Non riesco ad aprire questa chat. Riprova.", "Could not open this chat. Try again."));
     } finally {
-      setIsLoading(false);
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null;
+        setIsLoading(false);
+      }
     }
-  }, []);
+  }, [stopGeneration, addNotification, t]);
 
-  const stopGeneration = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
+  /** Chiede la risposta all'ultimo messaggio di `base`, che diventa la conversazione mostrata. */
+  const streamReply = useCallback(async (base: IMessage[]): Promise<void> => {
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    setMessages(base);
+    setLastError(null);
+    setIsLoading(true);
+    setIsStreaming(true);
+
+    const replyId = `msg-ai-${Date.now()}`;
+    const createdAt = new Date().toISOString();
+    const show = (content: string, streaming: boolean) =>
+      setMessages([...base, { id: replyId, role: "assistant", content, isStreaming: streaming, createdAt }]);
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          messages: base.map(({ role, content }) => ({ role, content })),
+          chatId: activeChatIdRef.current,
+          profile: profileRef.current,
+          stream: true,
+        }),
+        signal: abortController.signal,
+      });
+
+      if (!response.ok || !response.body) {
+        const data = await response.json().catch(() => null);
+        throw new ChatRequestError(response.status, data?.message?.content);
+      }
+
+      let content = "";
+      for await (const event of readChatStream(response.body)) {
+        // Fermata o sostituita mentre arrivava questo pezzo: non deve piu' toccare lo schermo
+        if (abortController.signal.aborted) return;
+        if (event.error) throw new ChatRequestError(event.code === "timeout" ? 504 : 502, event.message);
+        if (event.token) {
+          content += event.token;
+          show(content, true);
+        }
+        if (event.chatId) setActiveChatId(event.chatId);
+      }
+      if (abortController.signal.aborted) return;
+      if (!content) throw new ChatRequestError(502);
+      show(content, false);
+      refreshHistory();
+    } catch (error) {
+      if (abortController.signal.aborted) return;
+      setMessages((prev) => prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m)));
+      const status = error instanceof ChatRequestError ? error.status : 0;
+      const serverText = error instanceof ChatRequestError && locale === "it" ? error.message : "";
+      const text =
+        status === 403
+          ? t("Hai finito i messaggi gratuiti. Registrati per continuare.", "You have used your free messages. Sign up to continue.")
+          : status === 429
+            ? t("Troppe richieste. Aspetta un minuto e premi Riprova.", "Too many requests. Wait a minute and press Retry.")
+            : status === 408 || status === 504
+              ? t("La risposta ha impiegato troppo tempo. Premi Riprova.", "The answer took too long. Press Retry.")
+              : status === 0
+                ? t("Connessione interrotta. Controlla la rete e premi Riprova.", "Connection lost. Check your network and press Retry.")
+                : serverText || t("Sthenox non è riuscito a rispondere. Premi Riprova.", "Sthenox could not answer. Press Retry.");
+      setLastError({ text, retryable: status !== 400 && status !== 403 });
+    } finally {
+      // Se nel frattempo e' partita un'altra risposta, gli indicatori sono i suoi
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null;
+        setIsLoading(false);
+        setIsStreaming(false);
+      }
     }
-    setIsStreaming(false);
-    setIsLoading(false);
-    setMessages((prev) =>
-      prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false, isNew: false } : m))
-    );
-  }, []);
+  }, [locale, refreshHistory, t]);
 
-  const sendMessage = useCallback(async (content: string): Promise<boolean> => {
-    const currentMessages = messagesRef.current;
-    const currentActiveChatId = activeChatIdRef.current;
-
-    if (!content.trim() || isLoadingRef.current) return false;
+  const sendMessage = useCallback(async (content: string): Promise<void> => {
+    if (!content.trim() || abortControllerRef.current) return;
 
     // Raccogli hint di profilo dal testo (una domanda mirata alla volta la fa il modello).
-    const updated = extractProfileHints(content, profileRef.current);
-    profileRef.current = updated;
-    saveProfile(updated);
-    setLastError(null);
+    profileRef.current = extractProfileHints(content, profileRef.current);
+    saveProfile(profileRef.current);
 
-    const userMsg: IMessage = {
-      id: `msg-user-${Date.now()}`,
-      role: "user",
-      content,
-      isNew: false,
-      createdAt: new Date().toISOString(),
-    };
-    const updatedMessages = [...currentMessages, userMsg];
-    setMessages(updatedMessages);
+    await streamReply([
+      ...messagesRef.current,
+      { id: `msg-user-${Date.now()}`, role: "user", content, createdAt: new Date().toISOString() },
+    ]);
+  }, [streamReply]);
 
-    setIsLoading(true);
-    setIsStreaming(true);
+  const editMessage = useCallback(async (index: number, newContent: string): Promise<void> => {
+    if (!newContent.trim() || abortControllerRef.current) return;
+    const base = messagesRef.current.slice(0, index + 1);
+    base[index] = { ...base[index], content: newContent };
+    await streamReply(base);
+  }, [streamReply]);
 
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          messages: updatedMessages,
-          chatId: currentActiveChatId,
-          profile: profileRef.current,
-          stream: true,
-        }),
-        signal: abortController.signal,
-      });
-
-      if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error('RATE_LIMIT');
-        }
-        if (response.status === 408 || response.status === 504) {
-          throw new Error('TIMEOUT');
-        }
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const contentType = response.headers.get('Content-Type') || '';
-
-      if (contentType.includes('text/event-stream')) {
-        const reader = response.body?.getReader();
-        if (!reader) throw new Error('No response body');
-
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let fullContent = '';
-        const streamingMsgId = `msg-ai-${Date.now()}`;
-
-        const placeholder: IMessage = {
-          id: streamingMsgId,
-          role: "assistant",
-          content: "",
-          isNew: true,
-          isStreaming: true,
-          createdAt: new Date().toISOString(),
-        };
-        setMessages((prev) => [...prev, placeholder]);
-
-        let savedChatId: string | null = null;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            try {
-              const data = JSON.parse(line.slice(6));
-
-              if (data.error) {
-                throw new Error(data.message || 'Stream error');
-              }
-
-              if (data.token) {
-                fullContent += data.token;
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === streamingMsgId
-                      ? { ...m, content: fullContent }
-                      : m
-                  )
-                );
-              }
-
-              if (data.done) {
-                savedChatId = data.chatId;
-
-
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === streamingMsgId
-                      ? { ...m, content: fullContent, isStreaming: false, isNew: false }
-                      : m
-                  )
-                );
-              }
-            } catch (e) {
-              if (e instanceof SyntaxError) continue;
-              throw e;
-            }
-          }
-        }
-
-        if (savedChatId) {
-          setActiveChatId(savedChatId);
-          refreshHistory();
-        }
-      } else {
-        const data = await response.json();
-        const aiMsg: IMessage = {
-          id: `msg-ai-${Date.now()}`,
-          ...data.message,
-          isNew: true,
-          isStreaming: false,
-          createdAt: new Date().toISOString(),
-        };
-        setMessages((prev) => [...prev, aiMsg]);
-        setActiveChatId(data.chatId);
-
-
-        refreshHistory();
-      }
-    } catch (error: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
-      if (error?.name === 'AbortError') {
-        return true;
-      }
-
-      const kind = error?.message === 'RATE_LIMIT' ? 'rate' : error?.message === 'TIMEOUT' ? 'timeout' : 'network';
-      const friendly =
-        kind === 'rate'
-          ? 'Troppe richieste. Aspetta un minuto e premi Riprova.'
-          : kind === 'timeout'
-            ? 'La risposta ha impiegato troppo tempo. Premi Riprova.'
-            : 'Errore di connessione. Verifica la rete e premi Riprova.';
-      setLastError(friendly);
-      setLastFailedInput(content);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `msg-err-${Date.now()}`,
-          role: "assistant",
-          content: friendly,
-          isNew: false,
-          isStreaming: false,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-      return false;
-    } finally {
-      setIsLoading(false);
-      setIsStreaming(false);
-      abortControllerRef.current = null;
-    }
-    return true;
-  }, [refreshHistory]);
-
-  const editMessage = useCallback(async (index: number, newContent: string) => {
-    const currentMessages = messagesRef.current;
-    const currentActiveChatId = activeChatIdRef.current;
-
-    const msgsToKeep = currentMessages.slice(0, index + 1).map((m, i) =>
-      i === index ? { ...m, content: newContent, isNew: false } : m
-    );
-    setMessages(msgsToKeep);
-
-    setIsLoading(true);
-    setIsStreaming(true);
-
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          messages: msgsToKeep.map(({ id: _id, isNew: _isNew, isStreaming: _isStreaming, createdAt: _createdAt, ..._rest }) => _rest),
-          chatId: currentActiveChatId,
-          profile: profileRef.current,
-          stream: true,
-        }),
-        signal: abortController.signal,
-      });
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
-
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let fullContent = '';
-      const streamingMsgId = `msg-ai-${Date.now()}`;
-
-      const placeholder: IMessage = {
-        id: streamingMsgId,
-        role: "assistant",
-        content: "",
-        isNew: true,
-        isStreaming: true,
-        createdAt: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, placeholder]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const data = JSON.parse(line.slice(6));
-            if (data.error) throw new Error(data.message);
-            if (data.token) {
-              fullContent += data.token;
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === streamingMsgId ? { ...m, content: fullContent } : m
-                )
-              );
-            }
-            if (data.done) {
-              if (data.chatId) setActiveChatId(data.chatId);
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === streamingMsgId
-                    ? { ...m, content: fullContent, isStreaming: false, isNew: false }
-                    : m
-                )
-              );
-              refreshHistory();
-            }
-          } catch (e) {
-            if (e instanceof SyntaxError) continue;
-            throw e;
-          }
-        }
-      }
-    } catch {
-      setLastError("Errore durante la rigenerazione. Premi Riprova.");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `msg-err-${Date.now()}`,
-          role: "assistant",
-          content: "Errore durante la rigenerazione. Riprova.",
-          isNew: false,
-          isStreaming: false,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-      setIsStreaming(false);
-      abortControllerRef.current = null;
-    }
-  }, [refreshHistory]);
-
-  const regenerate = useCallback(async () => {
-    const currentMessages = messagesRef.current;
-    const currentActiveChatId = activeChatIdRef.current;
-
-    let lastUserIdx = -1;
-    for (let i = currentMessages.length - 1; i >= 0; i--) {
-      if (currentMessages[i].role === 'user') {
-        lastUserIdx = i;
-        break;
-      }
-    }
-
-    if (lastUserIdx === -1) return;
-
-    const msgsToKeep = currentMessages.slice(0, lastUserIdx + 1);
-    setMessages(msgsToKeep);
-
-    setIsLoading(true);
-    setIsStreaming(true);
-
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          messages: msgsToKeep.map(({ id: _id, isNew: _isNew, isStreaming: _isStreaming, createdAt: _createdAt, ..._rest }) => _rest),
-          chatId: currentActiveChatId,
-          profile: profileRef.current,
-          stream: true,
-        }),
-        signal: abortController.signal,
-      });
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
-
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let fullContent = '';
-      const streamingMsgId = `msg-ai-${Date.now()}`;
-
-      const placeholder: IMessage = {
-        id: streamingMsgId,
-        role: "assistant",
-        content: "",
-        isNew: true,
-        isStreaming: true,
-        createdAt: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, placeholder]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const data = JSON.parse(line.slice(6));
-            if (data.error) throw new Error(data.message);
-            if (data.token) {
-              fullContent += data.token;
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === streamingMsgId ? { ...m, content: fullContent } : m
-                )
-              );
-            }
-            if (data.done) {
-              if (data.chatId) setActiveChatId(data.chatId);
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === streamingMsgId
-                    ? { ...m, content: fullContent, isStreaming: false, isNew: false }
-                    : m
-                )
-              );
-              refreshHistory();
-            }
-          } catch (e) {
-            if (e instanceof SyntaxError) continue;
-            throw e;
-          }
-        }
-      }
-    } catch {
-      setLastError("Errore durante la rigenerazione. Premi Riprova.");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `msg-err-${Date.now()}`,
-          role: "assistant",
-          content: "Errore durante la rigenerazione. Riprova.",
-          isNew: false,
-          isStreaming: false,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-      setIsStreaming(false);
-      abortControllerRef.current = null;
-    }
-  }, [refreshHistory]);
+  /** Rifa' la risposta all'ultima domanda. Serve anche a riprovare dopo un errore. */
+  const regenerate = useCallback(async (): Promise<void> => {
+    const lastUser = messagesRef.current.findLastIndex((m) => m.role === "user");
+    if (lastUser === -1 || abortControllerRef.current) return;
+    await streamReply(messagesRef.current.slice(0, lastUser + 1));
+  }, [streamReply]);
 
   const exportChat = useCallback((format: "text" | "markdown"): string => {
     const msgs = messagesRef.current;
@@ -664,19 +365,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
       .filter(({ message }) => message.content.toLowerCase().includes(lowerQuery));
   }, []);
 
-  const retry = useCallback(async (): Promise<boolean> => {
-    if (isLoadingRef.current) return false;
-    setLastError(null);
-    setLastFailedInput(null);
-    // Rimuove i bubble di errore; regenerate riusa l'ultimo messaggio utente
-    // gia presente (non duplica il messaggio).
-    setMessages((prev) =>
-      prev.filter((m) => !(m.id?.startsWith("msg-err-") && m.role === "assistant"))
-    );
-    await regenerate();
-    return true;
-  }, [regenerate]);
-
   return (
     <ChatContext.Provider
       value={{
@@ -687,7 +375,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         history,
         sendMessage,
         stopGeneration,
-        retry,
         editMessage,
         regenerate,
         loadChat,
@@ -705,7 +392,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setMessages,
         setActiveChatId,
         lastError,
-        lastFailedInput,
         isOffline,
       }}
     >

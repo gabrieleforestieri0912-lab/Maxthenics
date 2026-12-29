@@ -10,10 +10,6 @@ const TermsPage: React.FC = () => {
   return (
     <LegalPage
       seoTitle={t("Termini di Servizio", "Terms of Service")}
-      seoDescription={t(
-        "I termini e le condizioni per l'utilizzo di Maxthenics.",
-        "The terms and conditions for using Maxthenics."
-      )}
       eyebrow={t("Legale", "Legal")}
       title={t("Termini di Servizio", "Terms of Service")}
       intro={t(

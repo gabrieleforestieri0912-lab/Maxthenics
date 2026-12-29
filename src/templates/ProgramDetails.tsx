@@ -23,6 +23,7 @@ import { PAYMENTS_ENABLED } from "../config/beta";
 import { getCurriculum } from "../data/curriculum";
 import { getProgramByIdList, localizeProgram } from "../data/programs";
 import { hasProgramAccess } from "../lib/access";
+import { programSeoTitle } from "../lib/seo";
 
 const FAQ_ITEMS = [
   {
@@ -155,12 +156,7 @@ const ProgramDetails: React.FC = () => {
 
   return (
     <div className="page-shell px-6 lg:px-8">
-      <SEO
-        title={`${program.localizedTitle} | ${t("Programma", "Program")}`}
-        description={program.localizedDescription}
-        keywords={`calisthenics, ${program.localizedTitle}, ${t("allenamento", "training")}, skills, ${program.localizedLevel}`}
-        image={program.image}
-      />
+      <SEO title={t(programSeoTitle(program), program.localizedTitle)} />
 
       <div className="container-max">
         <div className="flex items-center justify-between gap-4 mb-10">
@@ -299,7 +295,7 @@ const ProgramDetails: React.FC = () => {
             <div className="relative rounded-2xl overflow-hidden aspect-4/3">
               <Image
                 src={program.image}
-                alt={program.localizedTitle}
+                alt={t(programSeoTitle(program), program.localizedTitle)}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Share2, Check, Link2 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import { useHydrated } from "../lib/useHydrated";
 
 interface ShareButtonProps {
   /** Absolute URL to share (falls back to current page URL). */
@@ -16,6 +17,7 @@ interface ShareButtonProps {
 const ShareButton: React.FC<ShareButtonProps> = ({ url, title, text, compact = false }) => {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const hydrated = useHydrated();
 
   const getUrl = () => {
     if (url) return url;
@@ -75,7 +77,7 @@ const ShareButton: React.FC<ShareButtonProps> = ({ url, title, text, compact = f
           <Check size={13} />
           {t("Copiato!", "Copied!")}
         </>
-      ) : typeof navigator !== "undefined" && typeof navigator.share === "function" ? (
+      ) : hydrated && typeof navigator.share === "function" ? (
         <>
           <Share2 size={13} />
           {t("Condividi", "Share")}

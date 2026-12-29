@@ -1140,11 +1140,7 @@ const Create: React.FC = () => {
   // ─── RENDER ────────────────────────────────────────────────────────────
   return (
     <>
-      <SEO
-        title={t("Crea Programma", "Create Program")}
-        description={t("Crea il tuo programma di calisthenics personalizzato con Maxthenics.", "Create your custom calisthenics program with Maxthenics.")}
-        keywords={t("creare programma calisthenics, personalizza workout, allenamento personalizzato", "create calisthenics program, customize workout, personalized training")}
-      />
+      <SEO title={t("Crea Programma", "Create Program")} />
       <div className="page-shell relative overflow-hidden px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           {/* Page header */}
