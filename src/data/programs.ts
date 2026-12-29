@@ -84,7 +84,7 @@ export const programData: ProgramData = {
       price: 0,
       level: 'Principiante',
       levelEn: 'Beginner',
-      image: '/Img/athletes/101.jpg',
+      image: '/Img/stencil/101.png',
       features: [
         'Spinta, gambe, tirata e un circuito completo',
         'Piano settimana per settimana',
@@ -109,7 +109,7 @@ export const programData: ProgramData = {
       price: 0,
       level: 'Principiante',
       levelEn: 'Beginner',
-      image: '/Img/athletes/102.jpg',
+      image: '/Img/stencil/102.png',
       features: [
         'Core contro estensione e rotazione',
         'Respirazione sotto sforzo',
@@ -136,7 +136,7 @@ export const programData: ProgramData = {
       price: 0,
       level: 'Principiante',
       levelEn: 'Beginner',
-      image: '/Img/athletes/103.jpg',
+      image: '/Img/stencil/103.png',
       features: [
         'Tecnica di trazioni, piegamenti e dip',
         'Lavoro per spalle e gomiti',
@@ -169,7 +169,7 @@ export const programData: ProgramData = {
       price: 19,
       level: 'Intermedio',
       levelEn: 'Intermediate',
-      image: '/Img/athletes/201.jpg',
+      image: '/Img/stencil/201.png',
       features: [
         'Forza Scapolare',
         'Propedeutiche FL',
@@ -196,7 +196,7 @@ export const programData: ProgramData = {
       price: 29,
       level: 'Avanzato',
       levelEn: 'Advanced',
-      image: '/Img/athletes/202.jpg',
+      image: '/Img/stencil/202.png',
       features: [
         'Progressioni Straddle',
         'Esercizi Complementari',
@@ -225,7 +225,7 @@ export const programData: ProgramData = {
       price: 39,
       level: 'Elite',
       levelEn: 'Elite',
-      image: '/Img/athletes/203.jpg',
+      image: '/Img/stencil/203.png',
       features: [
         'Full front lever',
         'Pull-ups in FL',
@@ -254,7 +254,7 @@ export const programData: ProgramData = {
       price: 19,
       level: 'Intermedio',
       levelEn: 'Intermediate',
-      image: '/Img/athletes/301.jpg',
+      image: '/Img/stencil/301.png',
       features: [
         'Rinforzo Polsi',
         'Lean & Tuck Planche',
@@ -283,7 +283,7 @@ export const programData: ProgramData = {
       price: 29,
       level: 'Avanzato',
       levelEn: 'Advanced',
-      image: '/Img/athletes/302.jpg',
+      image: '/Img/stencil/302.png',
       features: [
         'Straddle Planche',
         'Condizionamento Tendineo',
@@ -312,7 +312,7 @@ export const programData: ProgramData = {
       price: 39,
       level: 'Elite',
       levelEn: 'Elite',
-      image: '/Img/athletes/303.jpg',
+      image: '/Img/stencil/303.png',
       features: [
         'Full Planche',
         'Planche Pushups',
@@ -341,7 +341,7 @@ export const programData: ProgramData = {
       price: 29,
       level: 'Intermedio',
       levelEn: 'Intermediate',
-      image: '/Img/athletes/401.jpg',
+      image: '/Img/stencil/401.png',
       features: [
         'Verticale libera, senza parete',
         'Handstand Push-up (HSPU)',
@@ -372,7 +372,7 @@ export const programData: ProgramData = {
       price: 29,
       level: 'Avanzato',
       levelEn: 'Advanced',
-      image: '/Img/athletes/402.jpg',
+      image: '/Img/stencil/402.png',
       features: [
         'German Hang → Tuck → Straddle → Full Back Lever',
         'Lavoro per trapezio e romboidi',
@@ -403,7 +403,7 @@ export const programData: ProgramData = {
       price: 39,
       level: 'Elite',
       levelEn: 'Elite',
-      image: '/Img/athletes/403.jpg',
+      image: '/Img/stencil/403.png',
       features: [
         'Tuck → Straddle → Full Human Flag',
         'Lavoro di base verso la Maltese',
@@ -434,7 +434,7 @@ export const programData: ProgramData = {
       price: 19,
       level: 'Intermedio',
       levelEn: 'Intermediate',
-      image: '/Img/athletes/404.jpg',
+      image: '/Img/stencil/404.png',
       features: [
         'Tutta la scala della Dragon Flag',
         'Discese lente e controllate',
@@ -465,7 +465,7 @@ export const programData: ProgramData = {
       price: 19,
       level: 'Principiante',
       levelEn: 'Beginner',
-      image: '/Img/athletes/405.jpg',
+      image: '/Img/stencil/405.png',
       features: [
         'Flussi per le spalle',
         'Flussi per gomiti e polsi',
@@ -498,7 +498,7 @@ export const programData: ProgramData = {
       price: 19,
       level: 'Principiante',
       levelEn: 'Beginner',
-      image: '/Img/athletes/406.jpg',
+      image: '/Img/stencil/406.png',
       features: [
         'Cinque sedute: push, pull, legs, upper, lower',
         '40+ esercizi diversi',
@@ -527,7 +527,7 @@ export const programData: ProgramData = {
       price: 29,
       level: 'Intermedio',
       levelEn: 'Intermediate',
-      image: '/Img/athletes/407.jpg',
+      image: '/Img/stencil/407.png',
       features: [
         'Support stabile, anche con anelli ruotati in fuori',
         'L-sit agli anelli, dal tuck a gambe tese',

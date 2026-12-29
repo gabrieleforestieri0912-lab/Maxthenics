@@ -93,7 +93,7 @@ interface MetaOptions {
 function makeMetadata(opts: MetaOptions): Metadata {
   const url = absoluteUrl(opts.path);
   // Il logo e' quadrato: nelle anteprime social va una copertina, tutte 1280x960
-  const image = absoluteImage(opts.image ?? "/Img/athletes/203.jpg");
+  const image = absoluteImage(opts.image ?? "/Img/stencil/203.png");
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
