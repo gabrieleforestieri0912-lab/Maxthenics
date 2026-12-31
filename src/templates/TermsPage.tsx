@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Link } from "react-router-dom";
 import LegalPage from "../components/LegalPage";
 import { COMPANY, CONTACT_EMAIL } from "../config/company";
 import { useLanguage } from "../context/LanguageContext";
@@ -28,9 +29,20 @@ const TermsPage: React.FC = () => {
         },
         {
           heading: t("2. Acquisti, piani e recesso", "2. Purchases, plans and withdrawal"),
-          body: t(
-            `I pagamenti passano da Stripe e i prezzi sono in euro. I programmi singoli si pagano una volta e restano nel tuo account. I piani mensili si rinnovano ogni mese finché non li disdici dalla dashboard: restano attivi fino alla fine del periodo pagato. La Calisthenics Room si paga una volta per la durata scelta e non si rinnova. Entro 14 giorni dall'acquisto puoi cambiare idea e chiedere il rimborso scrivendoci dalla pagina Contattaci o a ${CONTACT_EMAIL}; dopo il rimborso l'accesso si chiude.`,
-            `Payments go through Stripe and prices are in euros. Single programs are paid once and stay in your account. Monthly plans renew every month until you cancel from your dashboard, and stay active until the end of the paid period. The Calisthenics Room is paid once for the chosen duration and does not renew. Within 14 days of purchase you can change your mind and ask for a refund by writing to us from the Contact page or at ${CONTACT_EMAIL}; access closes after the refund.`
+          body: (
+            <>
+              {t(
+                "I pagamenti passano da Stripe e i prezzi sono in euro. I programmi singoli si pagano una volta e restano nel tuo account. I piani mensili si rinnovano ogni mese finché non li disdici dalla dashboard: restano attivi fino alla fine del periodo pagato. La Calisthenics Room si paga una volta per la durata scelta e non si rinnova. Entro 14 giorni dall'acquisto puoi recedere senza dare spiegazioni e senza costi: compila il modulo ",
+                "Payments go through Stripe and prices are in euros. Single programs are paid once and stay in your account. Monthly plans renew every month until you cancel from your dashboard, and stay active until the end of the paid period. The Calisthenics Room is paid once for the chosen duration and does not renew. Within 14 days of purchase you can withdraw without giving a reason and at no cost: fill in the form "
+              )}
+              <Link to="/recesso" className="font-semibold underline underline-offset-4">
+                {t("Recedere dal contratto qui", "Withdraw from contract here")}
+              </Link>
+              {t(
+                `, che trovi anche in fondo a ogni pagina e nella dashboard, oppure scrivi a ${CONTACT_EMAIL}. Dopo la conferma ricevi una ricevuta con data e ora. Ti rimborsiamo l'intero importo di quell'acquisto entro 14 giorni dalla tua comunicazione, con lo stesso metodo di pagamento, e l'accesso si chiude. La disdetta dalla dashboard ferma solo i rinnovi: per il rimborso serve il recesso.`,
+                `, also at the bottom of every page and in your dashboard, or write to ${CONTACT_EMAIL}. After confirming you get a receipt with date and time. We refund the full amount of that purchase within 14 days of your notice, using the same payment method, and access closes. Cancelling from the dashboard only stops renewals: for a refund you need to withdraw.`
+              )}
+            </>
           ),
         },
         {

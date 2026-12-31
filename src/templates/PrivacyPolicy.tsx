@@ -29,8 +29,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("Quali dati raccogliamo", "What data we collect"),
           body: t(
-            "Account: nome, email e password (salvata solo in forma cifrata), oppure nome, email e foto se accedi con Google. Allenamento: quello che inserisci nel generatore, come età, peso, altezza, sesso, obiettivi e attrezzatura. Messaggi: le conversazioni con Sthenox e ciò che ci scrivi dalla pagina Contattaci. Acquisti: cosa hai comprato e lo stato del tuo piano.",
-            "Account: name, email and password (stored only in hashed form), or name, email and photo if you sign in with Google. Training: what you enter in the generator, such as age, weight, height, sex, goals and equipment. Messages: your conversations with Sthenox and what you write to us from the Contact page. Purchases: what you bought and your plan status."
+            "Account: nome, email e password (salvata solo in forma cifrata), oppure nome, email e foto se accedi con Google. Allenamento: quello che inserisci nel generatore, come età, peso, altezza, sesso, obiettivi e attrezzatura. Messaggi: le conversazioni con Sthenox e ciò che ci scrivi dalla pagina Contattaci o dal modulo di recesso. Acquisti: cosa hai comprato e lo stato del tuo piano.",
+            "Account: name, email and password (stored only in hashed form), or name, email and photo if you sign in with Google. Training: what you enter in the generator, such as age, weight, height, sex, goals and equipment. Messages: your conversations with Sthenox and what you write to us from the Contact page or the withdrawal form. Purchases: what you bought and your plan status."
           ),
         },
         {

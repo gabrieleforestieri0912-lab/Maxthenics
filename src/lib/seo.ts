@@ -413,6 +413,15 @@ export function resolveCatchAllRoute(slug: string[]): ResolvedRoute {
         ),
         jsonLd: [],
       };
+    case "recesso":
+      return {
+        metadata: legalMetadata(
+          "Recedere dal contratto",
+          "Hai acquistato su Maxthenics da meno di 14 giorni? Recedi da qui e ricevi subito una ricevuta con data e ora.",
+          "/recesso"
+        ),
+        jsonLd: [],
+      };
     default:
       return { metadata: noindexMetadata(path), jsonLd: [] };
   }

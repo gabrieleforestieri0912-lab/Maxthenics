@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Dumbbell, History, Languages, Loader2, Palette, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Dumbbell, History, Languages, Loader2, Palette, ShieldCheck, SlidersHorizontal, Undo2 } from "lucide-react";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import LanguageToggle from "../components/LanguageToggle";
@@ -180,6 +180,7 @@ const Dashboard: React.FC = () => {
                 {[
                   { label: t("Preferenze di allenamento", "Training preferences"), icon: SlidersHorizontal, path: "/welcome?next=/dashboard" },
                   { label: t("I tuoi acquisti", "Your purchases"), icon: History, path: "/purchase-history" },
+                  { label: t("Recedere dal contratto", "Withdraw from contract"), icon: Undo2, path: "/recesso" },
                   ...(roomUntil ? [{ label: "Calisthenics Room", icon: ShieldCheck, path: "/calisthenics-room" }] : []),
                 ].map((item) => (
                   <li key={item.path}>

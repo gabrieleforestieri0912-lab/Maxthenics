@@ -76,6 +76,7 @@ function Footer() {
     legale: [
       { name: "Privacy Policy", to: "/privacy" },
       { name: t("Termini di Servizio", "Terms of Service"), to: "/terms" },
+      { name: t("Recedere dal contratto qui", "Withdraw from contract here"), to: "/recesso" },
       { name: t("Cookie Policy", "Cookie Policy"), to: "/privacy" },
     ],
   };

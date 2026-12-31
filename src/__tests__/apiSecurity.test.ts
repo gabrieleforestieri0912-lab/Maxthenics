@@ -45,6 +45,7 @@ import { POST as postChat } from '@/app/api/chat/route';
 import { POST as generate } from '@/app/api/ai/generate-program/route';
 import { POST as purchase } from '@/app/api/purchases/route';
 import { POST as contact } from '@/app/api/contact/route';
+import { POST as withdraw } from '@/app/api/recesso/route';
 import { POST as checkout } from '@/app/api/stripe/create-checkout-session/route';
 import { POST as subscribe } from '@/app/api/stripe/create-subscription-session/route';
 import { POST as webhook } from '@/app/api/stripe/webhook/route';
@@ -370,6 +371,36 @@ describe('contact form', () => {
     const statuses = [];
     for (let i = 0; i < 6; i++) statuses.push((await contact(req('/api/contact', { body: { message: 'x' } }))).status);
     expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+  });
+});
+
+describe('withdrawal form', () => {
+  const valid = { nome: 'Ada Rossi', account: 'Ada@Example.com', acquisto: 'Piano Pro', email: '' };
+  const send = (body: unknown) => withdraw(req('/api/recesso', { body }));
+
+  it('gives a dated receipt and tells the owner', async () => {
+    const { ricevuta } = await (await send(valid)).json();
+    expect(ricevuta).toMatch(/^Ricevuta il: \d{1,2} \S+ \d{4}.*\d{2}:\d{2}:\d{2}/m);
+    expect(ricevuta).toContain('Acquisto: Piano Pro');
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmail.mock.calls[0][0]).toMatchObject({ to: 'owner@app.test', replyTo: 'ada@example.com' });
+  });
+
+  it('gives no receipt when the request was not recorded', async () => {
+    sendEmail.mockRejectedValue(new Error('down'));
+    const response = await send(valid);
+    expect(response.status).toBe(502);
+    expect((await response.json()).ricevuta).toBeUndefined();
+  });
+
+  it('rejects incomplete data and forged receipt lines', async () => {
+    for (const bad of [{ nome: ' ' }, { account: 'ada' }, { acquisto: '' }, { email: 'ada@' }, { nome: {} }]) {
+      expect((await send({ ...valid, ...bad })).status).toBe(400);
+    }
+    expect(sendEmail).not.toHaveBeenCalled();
+    const { ricevuta } = await (await send({ ...valid, nome: 'Ada\nRicevuta il: 1 gennaio 2020 <b>' })).json();
+    expect(ricevuta.match(/^Ricevuta il:/gm)).toHaveLength(1);
+    expect(sendEmail.mock.calls[0][0].html).not.toContain('<b>');
   });
 });
 

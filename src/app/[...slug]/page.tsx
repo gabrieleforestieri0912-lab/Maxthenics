@@ -20,6 +20,7 @@ const STATIC_SLUGS = [
   ["calisthenics-room"],
   ["privacy"],
   ["terms"],
+  ["recesso"],
   ["login"],
   ["register"],
   ["forgot-password"],

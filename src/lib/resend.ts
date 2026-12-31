@@ -16,12 +16,14 @@ export async function sendEmail({
   to,
   subject,
   html,
+  replyTo,
   // shortcut: senza dominio verificato Resend consegna solo al titolare dell'account; poi impostare EMAIL_FROM
   from = process.env.EMAIL_FROM || 'Maxthenics <onboarding@resend.dev>',
 }: {
   to: string | string[];
   subject: string;
   html: string;
+  replyTo?: string;
   from?: string;
 }) {
   // Resend non lancia eccezioni: gli errori arrivano nel campo `error`
@@ -30,6 +32,7 @@ export async function sendEmail({
     to: Array.isArray(to) ? to : [to],
     subject,
     html,
+    replyTo,
   });
   if (error) throw new Error(`Resend: ${error.message}`);
   return data;
