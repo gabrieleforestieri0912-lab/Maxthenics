@@ -9,9 +9,12 @@ interface Options {
   to: number;
   /** Stabile: useCallback o funzione di modulo */
   load: () => Promise<Build>;
-  /** Muove il testo: riceve la stessa tappa che sta disegnando la scena */
-  paint: (t: number) => void;
+  /** Muove il testo: riceve la stessa tappa che sta disegnando la scena. `false` quando la scena non si vede */
+  paint: (t: number) => boolean;
 }
+
+/** Le scene si preparano una alla volta e subito, non quando si arriva: costruirle durante lo scroll lo bloccherebbe. */
+let queue: Promise<unknown> = Promise.resolve();
 
 /** Collega una sezione alta a una scena 3D. Il testo segue `paint` anche se il 3D non parte. */
 export function useScrollScene({ from, to, load, paint }: Options) {
@@ -33,10 +36,16 @@ export function useScrollScene({ from, to, load, paint }: Options) {
       const t = from + f * (to - from);
       return reducedMotion ? Math.round(t) : t;
     };
-    const onScroll = () => (scene ? scene.wake() : paint(progress()));
+    const onScroll = () => {
+      if (scene) scene.wake();
+      else paint(progress());
+    };
     const start = () => {
+      queue = queue.then(mount);
+    };
+    const mount = () => {
       if (disposed) return;
-      Promise.all([import("../lib/scrollScene"), load(), document.fonts.ready])
+      return Promise.all([import("../lib/scrollScene"), load(), document.fonts.ready])
         .then(([{ mountScrollScene }, build]) => (disposed ? undefined : mountScrollScene(target, { build, progress, onFrame: paint, reducedMotion })))
         .then((mounted) => {
           if (!mounted) return;
@@ -49,22 +58,12 @@ export function useScrollScene({ from, to, load, paint }: Options) {
     };
     // Prima il testo, poi il 3D: su un telefono lento la scena bloccherebbe il primo disegno della pagina
     const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 300));
-    // Three.js si scarica solo quando la sezione sta per comparire
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        near.disconnect();
-        if (document.readyState === "complete") whenIdle();
-        else window.addEventListener("load", whenIdle, { once: true });
-      },
-      { rootMargin: "60% 0px" }
-    );
-    near.observe(el);
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     paint(progress());
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       disposed = true;
-      near.disconnect();
       window.removeEventListener("load", whenIdle);
       window.removeEventListener("scroll", onScroll);
       scene?.dispose();

@@ -6,7 +6,7 @@ interface Grain { x: number; y: number; vx: number; vy: number; r: number; a: nu
 
 /** Spazio attorno alla parola in cui la polvere puo' volare, in multipli del corpo del testo. */
 const ROOM = 1.4;
-const MAX = 520;
+const MAX = 260;
 
 /** Uno sbuffo sfumato, disegnato una volta sola. */
 function softPuff() {
@@ -111,9 +111,8 @@ export default function ChalkText({ children }: { children: string }) {
           g.drawImage(sprite, p.x - r, p.y - r, r * 2, r * 2);
           continue;
         }
-        g.beginPath();
-        g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        g.fill();
+        // Granelli di un pixel: un quadratino e' identico a un cerchio e costa molto meno
+        g.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
       }
       g.globalAlpha = 1;
       frame = grains.length ? requestAnimationFrame(draw) : 0;
@@ -124,7 +123,7 @@ export default function ChalkText({ children }: { children: string }) {
         visible = entry.isIntersecting;
         if (visible && !burst) {
           burst = true;
-          document.fonts.ready.then(() => add(260, 0));
+          document.fonts.ready.then(() => add(180, 0));
         }
       },
       { threshold: 0.8 }

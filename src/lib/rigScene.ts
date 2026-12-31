@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BACKGROUND, clamp, createMaterials, plateGeometry, smooth, Spring, sun, type Build } from './scrollScene';
+import { BACKGROUND, clamp, createMaterials, pause, plateGeometry, smooth, Spring, sun, type Build } from './scrollScene';
 
 type Vec = [number, number, number];
 
@@ -144,7 +144,7 @@ const HALL = 5.4; // distanza dei muri dal centro
 const ROOF = 5.6;
 
 /** Una struttura di allenamento lunga venti metri. La camera ci vola in mezzo: sotto le sbarre, fra gli anelli, lungo le parallele. */
-export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
+export const buildRig: Build = async ({ scene, camera, canvas, dust }) => {
   const m = createMaterials();
   const post = m.black.clone();
   post.map = punched();
@@ -192,13 +192,16 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
   };
 
   // Pavimento
+  await pause();
   const floor = new Mesh(new PlaneGeometry(88, 44), new MeshStandardMaterial({ map: rubber(), roughness: 0.95 }));
   floor.position.x = 10;
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.renderOrder = 1; // dopo gli attrezzi: si calcolano solo i pixel che restano scoperti
   scene.add(floor);
   for (const z of [-1.75, 1.75]) box(24, 0.004, 0.06, m.red, [9.6, 0.002, z]);
 
+  await pause();
   // Telaio: montanti con piastra a terra, travi, fazzoletti d'angolo e una lampada per ogni portale
   const corner = new Shape().moveTo(0, 0).lineTo(0.3, 0).lineTo(0.3, -0.05).lineTo(0.05, -0.3).lineTo(0, -0.3).closePath();
   const gusset = (x: number, z: number, along: 1 | -1) => {
@@ -251,6 +254,7 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
     }
   }
 
+  await pause();
   // Parallele basse
   for (const z of [-0.24, 0.24]) {
     rod(0.02, 0.75, m.wood, [13.75, 0.34, z], 'x');
@@ -308,6 +312,7 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
   }
 
   for (const [material, pieces] of fixed) {
+    await pause();
     const mesh = new Mesh(mergeGeometries(pieces), material);
     for (const piece of pieces) piece.dispose();
     mesh.castShadow = material !== lamp && material !== wall;
@@ -321,6 +326,7 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
       const mesh = new Mesh(new PlaneGeometry(w, h), material);
       mesh.position.set(...at);
       mesh.rotation.set(...turn);
+      mesh.renderOrder = 1;
       scene.add(mesh);
       return mesh;
     };
@@ -336,23 +342,24 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
 
     // I fasci stanno di taglio rispetto al muro: guardando lungo la sala si vedono pieni
     const glass = new MeshBasicMaterial({ color: new Color(0xffdfb0).multiplyScalar(1.25) });
-    const ray = new MeshBasicMaterial({ map: beamOfLight(), color: 0xffd9a6, transparent: true, opacity: 0.075, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false });
+    const ray = new MeshBasicMaterial({ map: beamOfLight(), color: 0xffd9a6, transparent: true, opacity: 0.15, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false });
     const rays: BufferGeometry[] = [];
+    const panes: BufferGeometry[] = [];
+    const frames: BufferGeometry[] = [];
+    const pane = (w: number, h: number, x: number, depth: number) => new PlaneGeometry(w, h).translate(x, 4.05, depth - HALL);
     for (let x = -1.6; x < 26; x += 3.2) {
-      plane(1.7, 1.25, glass, [x, 4.05, -HALL + 0.02], [0, 0, 0]);
-      for (const dx of [-0.58, 0, 0.58]) plane(0.05, 1.25, m.black, [x + dx, 4.05, -HALL + 0.04], [0, 0, 0]);
-      plane(1.7, 0.05, m.black, [x, 4.05, -HALL + 0.04], [0, 0, 0]);
-      for (const dx of [-0.6, -0.2, 0.2, 0.6]) {
+      panes.push(pane(1.7, 1.25, x, 0.02));
+      for (const dx of [-0.58, 0, 0.58]) frames.push(pane(0.05, 1.25, x + dx, 0.04));
+      frames.push(pane(1.7, 0.05, x, 0.04), new BoxGeometry(0.16, 0.3, HALL * 2).translate(x + 1.6, ROOF - 0.3, 0));
+      for (const dx of [-0.35, 0.35]) {
         const g = new BufferGeometry();
         const [top, low, back, front] = [[x + dx, 4.67, -HALL], [x + dx, 3.43, -HALL], [x + dx, 0, 1.6], [x + dx, 0, -0.9]];
         g.setAttribute('position', new Float32BufferAttribute([...top, ...low, ...back, ...low, ...front, ...back], 3));
         g.setAttribute('uv', new Float32BufferAttribute([0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1], 2));
         rays.push(g);
       }
-      const truss = new Mesh(new BoxGeometry(0.16, 0.3, HALL * 2), m.black);
-      truss.position.set(x + 1.6, ROOF - 0.3, 0);
-      scene.add(truss);
     }
+    scene.add(new Mesh(mergeGeometries(panes), glass), new Mesh(mergeGeometries(frames), m.black));
     const light = new Mesh(mergeGeometries(rays), ray);
     light.renderOrder = 10;
     scene.add(light);
@@ -388,6 +395,7 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
     return { mesh, landed: false };
   });
 
+  await pause();
   hall();
 
   // Pulviscolo sospeso: fermo nell'aria, e' la camera che ci passa attraverso
@@ -406,9 +414,8 @@ export const buildRig: Build = ({ scene, camera, canvas, dust }) => {
   scene.add(air);
 
   let roll = 0;
-  return ({ t, speed, dt, wide, time, look }) => {
+  return ({ t, speed, dt, width: w, height: h, wide, time, look }) => {
     // Il centro del volo sta nella zona libera dal testo: a destra su desktop, in alto sul telefono. Fra un testo e l'altro torna in mezzo
-    const { clientWidth: w, clientHeight: h } = canvas;
     const text = t > 6 ? 1 - smooth(t, 6.1, 6.5) : 1 - smooth(Math.abs(t - Math.round(t)), 0.16, 0.46);
     camera.fov = (wide ? 58 : 72) + Math.abs(speed) * 9;
     camera.setViewOffset(w, h, wide ? -w * 0.15 * text : 0, h * (wide ? 0.02 : 0.03 + 0.11 * text), w, h);

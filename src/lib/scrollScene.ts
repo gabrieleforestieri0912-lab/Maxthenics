@@ -1,7 +1,7 @@
 import {
   ACESFilmicToneMapping, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, LatheGeometry, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Points, Scene, ShaderMaterial, Vector2, WebGLRenderer,
-  type Object3D,
+  type Object3D, type Texture,
 } from 'three';
 import { Glide } from './glide';
 
@@ -13,6 +13,9 @@ export interface Frame {
   t: number;
   speed: number;
   dt: number;
+  /** Misure del canvas: chiederle al DOM a ogni fotogramma costringe il browser a reimpaginare */
+  width: number;
+  height: number;
   wide: boolean;
   /** Secondi passati da quando la scena e' stata montata */
   time: number;
@@ -28,14 +31,17 @@ export interface Stage {
 }
 
 /** Costruisce gli oggetti e restituisce la funzione che li muove: `true` se qualcosa si sta ancora muovendo. */
-export type Build = (stage: Stage) => (frame: Frame) => boolean;
+export type Build = (stage: Stage) => Promise<(frame: Frame) => boolean>;
+
+/** Lascia respirare la pagina fra un pezzo di lavoro e l'altro: chi scorre mentre la scena si prepara non si blocca. */
+export const pause = () => new Promise<void>((done) => setTimeout(done));
 
 export interface MountOptions {
   build: Build;
   /** Tappa richiesta dallo scroll */
   progress: () => number;
-  /** Chiamata a ogni fotogramma con la tappa disegnata: il testo si muove insieme alla scena */
-  onFrame: (t: number) => void;
+  /** Chiamata a ogni fotogramma con la tappa disegnata: il testo si muove insieme alla scena. `false` se la scena e' coperta e non serve disegnarla */
+  onFrame: (t: number) => boolean;
   reducedMotion: boolean;
 }
 
@@ -209,6 +215,19 @@ function disposeTree(root: Object3D) {
   });
 }
 
+function maps(root: Object3D) {
+  const found = new Set<Texture>();
+  root.traverse((o) => {
+    if (!(o instanceof Mesh || o instanceof Points)) return;
+    for (const m of [o.material].flat()) if ((m as MeshStandardMaterial).map) found.add((m as MeshStandardMaterial).map!);
+  });
+  return found;
+}
+
+/** Pixel disegnati al massimo: quanti ne regge una scheda grafica integrata senza scatti. */
+const PIXELS = 1e6;
+const MIN_RATIO = 0.7;
+
 /** Monta una scena nel canvas. `wake` va chiamata allo scroll: quando tutto e' fermo non si disegna nulla. */
 export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progress, onFrame, reducedMotion }: MountOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -216,31 +235,38 @@ export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progr
   renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   const scene = new Scene();
   scene.background = new Color(BACKGROUND);
+  await pause();
   const environment = studio(renderer);
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(35, 1, 0.1, 80);
   const dust = new Dust(reducedMotion ? 1 : 900);
   scene.add(dust.points);
-  const update = build({ scene, camera, canvas, dust });
+  await pause();
+  const update = await build({ scene, camera, canvas, dust });
 
   const glide = new Glide(progress());
   const pointer = new Vector2();
   const look = new Vector2();
   let ratio = 0;
+  let shade = false;
+  let width = 0;
+  let height = 0;
   let slow = 0;
   let time = 0;
   let last = 0;
   let frame = 0;
   let visible = true;
-  const draw = (dt: number) => {
-    const h = canvas.clientHeight;
-    if (!h) return false;
-    onFrame(glide.value);
+  const draw = (dt: number, covered = false) => {
+    if (!height) return false;
+    if (!onFrame(glide.value) && !covered) return false;
     const speed = reducedMotion ? 0 : clamp(glide.velocity / 1.6, -1.4, 1.4);
-    const moving = update({ t: glide.value, speed, dt, wide: canvas.clientWidth >= 1024, time, look });
+    const moving = update({ t: glide.value, speed, dt, width, height, wide: width >= 1024, time, look });
     const dusty = dust.step(dt, renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360)));
+    // Le ombre si rifanno un fotogramma si' e uno no: non si nota e costano meta'
+    renderer.shadowMap.needsUpdate = shade = reducedMotion || !shade;
     renderer.render(scene, camera);
     return moving || dusty;
   };
@@ -259,28 +285,30 @@ export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progr
     }
     const moving = draw(dt);
     // Se il dispositivo non regge, meglio meno nitido che a scatti
-    slow = real > 0.026 && real < 0.2 ? slow + 1 : Math.max(slow - 1, 0);
-    if (slow > 24 && ratio > 0.8) {
-      ratio *= 0.78;
+    slow = real > 0.018 && real < 0.5 ? slow + 1 : Math.max(slow - 1, 0);
+    if (slow > 20 && ratio > MIN_RATIO) {
+      ratio = Math.max(ratio * 0.8, MIN_RATIO);
       slow = 0;
       layout();
     }
-    if (going || (moving && !reducedMotion && visible)) wake();
+    if (going || (moving && !reducedMotion)) wake();
     else last = 0;
   };
+  /** Fuori dallo schermo non si disegna: lo scroll del resto della pagina resta libero. */
   const wake = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
+    if (!frame && visible) frame = requestAnimationFrame(tick);
   };
   const layout = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (!w || !h) return;
-    ratio ||= Math.min(window.devicePixelRatio, w >= 1024 ? 1.75 : 1.5);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    ratio ||= Math.max(Math.min(window.devicePixelRatio, 1.5, Math.sqrt(PIXELS / (width * height))), MIN_RATIO);
     renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    draw(0.001);
+    // Anche se e' coperta: il primo disegno, il piu' lento, avviene prima che la sezione compaia
+    draw(0.001, true);
   };
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || !visible) return;
@@ -288,11 +316,21 @@ export async function mountScrollScene(canvas: HTMLCanvasElement, { build, progr
     wake();
   };
   const seen = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === visible) return;
     visible = entry.isIntersecting;
-    if (visible) wake();
+    last = 0;
+    if (!visible) return;
+    glide.value = progress();
+    glide.velocity = 0;
+    wake();
   });
   // Gli shader si compilano in parallelo, senza fermare la pagina
   await renderer.compileAsync(scene, camera);
+  // Una texture alla volta: tutte insieme al primo disegno fermerebbero lo scroll
+  for (const map of maps(scene)) {
+    await pause();
+    renderer.initTexture(map);
+  }
   const resize = new ResizeObserver(layout);
   resize.observe(canvas);
   seen.observe(canvas);

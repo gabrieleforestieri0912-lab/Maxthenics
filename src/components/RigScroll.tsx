@@ -34,7 +34,9 @@ export default function RigScroll({ blocks, label }: RigScrollProps) {
       el.style.transform = seen ? `translate3d(${(-Math.max(d, 0) * 14).toFixed(2)}%, ${(-d * 12).toFixed(2)}svh, 0) scale(${(1 + d * 0.42).toFixed(4)})` : "translateY(120svh)";
     });
     if (shade.current) shade.current.style.opacity = most.toFixed(3);
-    if (veil.current) veil.current.style.opacity = Math.min(Math.max((t - last - 0.22) / (EXIT - 0.26), 0), 1).toFixed(3);
+    const dark = Math.min(Math.max((t - last - 0.22) / (EXIT - 0.26), 0), 1);
+    if (veil.current) veil.current.style.opacity = dark.toFixed(3);
+    return dark < 1;
   }, [last]);
 
   const { section, canvas, state, reveal } = useScrollScene({ from: 0, to: last + EXIT, load: loadRig, paint });

@@ -1,11 +1,10 @@
 import {
   CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
-import { clamp, createMaterials, mix, plateGeometry, sun, type Build } from './scrollScene';
+import { clamp, createMaterials, mix, pause, plateGeometry, sun, type Build } from './scrollScene';
 
 const RADIUS = 1.62;
 const WIDTH = 6.3;
-const TEXTURE = 2048;
 
 /** Grana del gesso: toglie colore qua e la', come una scritta fatta a mano su una lavagna. */
 function grain() {
@@ -20,7 +19,8 @@ function grain() {
 }
 
 /** Le parole girano attorno a un bilanciere. Quella davanti e' scritta con la magnesite, e la perde quando cambia. */
-export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, dust }) => {
+export const buildDrum = (words: string[]): Build => async ({ scene, camera, canvas, dust }) => {
+  const TEXTURE = window.innerWidth >= 1024 ? 2048 : 1024;
   const m = createMaterials();
   sun(scene, [-2, 4, 6], 2.2, 6);
   const angle = (Math.PI * 2) / words.length;
@@ -32,7 +32,9 @@ export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, d
   const barbell = new Group();
   scene.add(drum, barbell);
 
-  const items = words.map((word, i) => {
+  const items: { mesh: Mesh<PlaneGeometry, MeshBasicMaterial>; ink: [number, number][] }[] = [];
+  for (const [i, word] of words.entries()) {
+    await pause();
     const c = document.createElement('canvas');
     c.width = TEXTURE;
     c.height = texH;
@@ -71,11 +73,11 @@ export const buildDrum = (words: string[]): Build => ({ scene, camera, canvas, d
       p.setY(k, RADIUS * Math.sin(a));
       p.setZ(k, RADIUS * Math.cos(a));
     }
-    const mesh = new Mesh(geometry, new MeshBasicMaterial({ map, transparent: true, side: DoubleSide, depthWrite: false, toneMapped: false }));
+    const mesh = new Mesh(geometry, new MeshBasicMaterial({ map, transparent: true, side: DoubleSide, forceSinglePass: true, depthWrite: false, toneMapped: false }));
     mesh.rotation.x = i * angle;
     drum.add(mesh);
-    return { mesh, ink };
-  });
+    items.push({ mesh, ink });
+  }
 
   // Il bilanciere si interrompe al centro: l'impugnatura e' la parola
   for (const side of [-1, 1]) {

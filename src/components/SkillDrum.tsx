@@ -44,6 +44,7 @@ export default function SkillDrum() {
       const link = el.firstElementChild as HTMLElement;
       link.style.pointerEvents = seen > 0.5 && shown > 0.5 ? "auto" : "none";
     });
+    return shown > 0;
   }, [last]);
   const { section, canvas, state, reveal } = useScrollScene({ from: -LEAD, to: last + 0.4, load, paint });
 
