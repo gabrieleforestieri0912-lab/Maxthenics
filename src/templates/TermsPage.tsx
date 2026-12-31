@@ -2,6 +2,7 @@
 
 import React from "react";
 import LegalPage from "../components/LegalPage";
+import { COMPANY, CONTACT_EMAIL } from "../config/company";
 import { useLanguage } from "../context/LanguageContext";
 
 const TermsPage: React.FC = () => {
@@ -16,20 +17,20 @@ const TermsPage: React.FC = () => {
         "Benvenuto in Maxthenics. Questi termini regolano il tuo accesso e utilizzo dei nostri servizi. Utilizzando Maxthenics, accetti di essere vincolato da questi termini.",
         "Welcome to Maxthenics. These terms govern your access to and use of our services. By using Maxthenics, you agree to be bound by these terms."
       )}
-      lastUpdated={t("25 Dicembre 2026", "December 25, 2026")}
+      lastUpdated={t("31 Dicembre 2026", "December 31, 2026")}
       sections={[
         {
           heading: t("1. Il servizio", "1. The service"),
           body: t(
-            "Maxthenics offre programmi di calisthenics, un generatore di schede con AI e un coach AI in chat. A pagamento offre anche programmi singoli, piani mensili e il coaching della Calisthenics Room. Il servizio può cambiare, avere errori o interrompersi.",
-            "Maxthenics offers calisthenics programs, an AI plan generator and an AI chat coach. It also sells single programs, monthly plans and Calisthenics Room coaching. The service may change, contain errors or be interrupted."
+            `Maxthenics è un servizio offerto da ${COMPANY}. Offre programmi di calisthenics, un generatore di schede con AI e un coach AI in chat. A pagamento offre anche programmi singoli, piani mensili e il coaching della Calisthenics Room. Il servizio può cambiare, avere errori o interrompersi.`,
+            `Maxthenics is a service provided by ${COMPANY}. It offers calisthenics programs, an AI plan generator and an AI chat coach. It also sells single programs, monthly plans and Calisthenics Room coaching. The service may change, contain errors or be interrupted.`
           ),
         },
         {
           heading: t("2. Acquisti, piani e recesso", "2. Purchases, plans and withdrawal"),
           body: t(
-            "I pagamenti passano da Stripe e i prezzi sono in euro. I programmi singoli si pagano una volta e restano nel tuo account. I piani mensili si rinnovano ogni mese finché non li disdici dalla dashboard: restano attivi fino alla fine del periodo pagato. La Calisthenics Room si paga una volta per la durata scelta e non si rinnova. Entro 14 giorni dall'acquisto puoi cambiare idea e chiedere il rimborso scrivendoci dalla pagina Contattaci; dopo il rimborso l'accesso si chiude.",
-            "Payments go through Stripe and prices are in euros. Single programs are paid once and stay in your account. Monthly plans renew every month until you cancel from your dashboard, and stay active until the end of the paid period. The Calisthenics Room is paid once for the chosen duration and does not renew. Within 14 days of purchase you can change your mind and ask for a refund by writing to us from the Contact page; access closes after the refund."
+            `I pagamenti passano da Stripe e i prezzi sono in euro. I programmi singoli si pagano una volta e restano nel tuo account. I piani mensili si rinnovano ogni mese finché non li disdici dalla dashboard: restano attivi fino alla fine del periodo pagato. La Calisthenics Room si paga una volta per la durata scelta e non si rinnova. Entro 14 giorni dall'acquisto puoi cambiare idea e chiedere il rimborso scrivendoci dalla pagina Contattaci o a ${CONTACT_EMAIL}; dopo il rimborso l'accesso si chiude.`,
+            `Payments go through Stripe and prices are in euros. Single programs are paid once and stay in your account. Monthly plans renew every month until you cancel from your dashboard, and stay active until the end of the paid period. The Calisthenics Room is paid once for the chosen duration and does not renew. Within 14 days of purchase you can change your mind and ask for a refund by writing to us from the Contact page or at ${CONTACT_EMAIL}; access closes after the refund.`
           ),
         },
         {
@@ -56,8 +57,8 @@ const TermsPage: React.FC = () => {
         {
           heading: t("6. Proprietà intellettuale", "6. Intellectual property"),
           body: t(
-            "Testi, grafica e software di Maxthenics sono protetti dal diritto d'autore. Puoi usare le tue schede per allenarti, non rivenderle.",
-            "Maxthenics text, graphics and software are protected by copyright. You may use your plans to train, not resell them."
+            `Testi, grafica e software di Maxthenics appartengono a ${COMPANY} e sono protetti dal diritto d'autore. Puoi usare le tue schede per allenarti, non rivenderle.`,
+            `Maxthenics text, graphics and software belong to ${COMPANY} and are protected by copyright. You may use your plans to train, not resell them.`
           ),
         },
         {
@@ -65,6 +66,13 @@ const TermsPage: React.FC = () => {
           body: t(
             "Possiamo aggiornare questi termini: la data qui sotto indica l'ultima versione. Si applica la legge italiana, fermi i diritti che la legge riconosce ai consumatori.",
             "We may update these terms: the date below shows the latest version. Italian law applies, without prejudice to the rights the law grants consumers."
+          ),
+        },
+        {
+          heading: t("8. Contatti", "8. Contact"),
+          body: t(
+            `Maxthenics è un servizio di ${COMPANY}. Per domande su questi termini scrivi a ${CONTACT_EMAIL}.`,
+            `Maxthenics is a service of ${COMPANY}. For questions about these terms write to ${CONTACT_EMAIL}.`
           ),
         },
       ]}

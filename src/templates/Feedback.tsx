@@ -8,6 +8,7 @@ import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
+import { CONTACT_EMAIL } from "../config/company";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -57,6 +58,7 @@ const Feedback: React.FC = () => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setSending(true);
+    const failed = t(`Invio non riuscito. Scrivici a ${CONTACT_EMAIL}.`, `Sending failed. Write to us at ${CONTACT_EMAIL}.`);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -68,14 +70,21 @@ const Feedback: React.FC = () => {
           message: form.get("message"),
         }),
       });
-      if (response.ok) {
-        setSubmitted(true);
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        addNotification(data?.error || failed);
         return;
       }
-      const data = await response.json().catch(() => null);
-      addNotification(data?.error || t("Invio non riuscito. Riprova.", "Sending failed. Try again."));
+      const sent = await fetch(data.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data.fields),
+      });
+      // FormSubmit risponde 200 anche quando rifiuta: l'esito è in `success`, come stringa
+      if (String((await sent.json()).success) !== "true") throw new Error("FormSubmit");
+      setSubmitted(true);
     } catch {
-      addNotification(t("Invio non riuscito. Riprova.", "Sending failed. Try again."));
+      addNotification(failed);
     } finally {
       setSending(false);
     }

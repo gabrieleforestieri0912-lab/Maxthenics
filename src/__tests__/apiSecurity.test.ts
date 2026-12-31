@@ -357,13 +357,14 @@ describe('Stripe webhook', () => {
 });
 
 describe('contact form', () => {
-  it('escapes HTML and reports a failed delivery', async () => {
-    const body = { message: '<img src=x>', name: '<b>a</b>' };
-    expect((await contact(req('/api/contact', { body }))).status).toBe(200);
-    expect(sendEmail.mock.calls[0][0].html).not.toMatch(/<img|<b>/);
+  it('prepares the FormSubmit message for the browser and refuses bad input', async () => {
+    const res = await contact(req('/api/contact', { body: { message: ' ciao ', name: 'Ada', email: 'A@B.it', subject: 'Bug' } }));
+    const { action, fields } = await res.json();
+    expect(action).toMatch(/^https:\/\/formsubmit\.co\/ajax\/[^/]+@[^/]+$/);
+    expect(fields).toMatchObject({ _subject: '[Maxthenics] Bug da Ada', email: 'a@b.it', Messaggio: 'ciao' });
 
-    sendEmail.mockRejectedValue(new Error('domain not verified'));
-    expect((await contact(req('/api/contact', { body }))).status).toBe(502);
+    expect((await contact(req('/api/contact', { body: { message: ' ' } }))).status).toBe(400);
+    expect((await contact(req('/api/contact', { body: { message: 'x', email: 'no' } }))).status).toBe(400);
   });
 
   it('is rate limited', async () => {

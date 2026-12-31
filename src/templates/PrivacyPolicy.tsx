@@ -2,6 +2,7 @@
 
 import React from "react";
 import LegalPage from "../components/LegalPage";
+import { COMPANY, CONTACT_EMAIL } from "../config/company";
 import { useLanguage } from "../context/LanguageContext";
 
 const PrivacyPolicyPage: React.FC = () => {
@@ -16,8 +17,15 @@ const PrivacyPolicyPage: React.FC = () => {
         "Qui trovi quali dati tratta Maxthenics, perché, chi li riceve e come puoi farli cancellare.",
         "This page explains what data Maxthenics handles, why, who receives it and how you can have it deleted."
       )}
-      lastUpdated={t("25 Dicembre 2026", "December 25, 2026")}
+      lastUpdated={t("31 Dicembre 2026", "December 31, 2026")}
       sections={[
+        {
+          heading: t("Titolare del trattamento", "Data controller"),
+          body: t(
+            `Maxthenics è un servizio di ${COMPANY}, titolare del trattamento dei tuoi dati personali. Per qualsiasi richiesta scrivi a ${CONTACT_EMAIL}.`,
+            `Maxthenics is a service of ${COMPANY}, the controller of your personal data. For any request write to ${CONTACT_EMAIL}.`
+          ),
+        },
         {
           heading: t("Quali dati raccogliamo", "What data we collect"),
           body: t(
@@ -42,8 +50,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("Chi li riceve", "Who receives them"),
           body: t(
-            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), Stripe (pagamenti: i dati della carta li vede solo Stripe), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
-            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), Stripe (payments: only Stripe sees your card details), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
+            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), FormSubmit (messaggi dalla pagina Contattaci), Stripe (pagamenti: i dati della carta li vede solo Stripe), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
+            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), FormSubmit (messages from the Contact page), Stripe (payments: only Stripe sees your card details), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
           ),
         },
         {
@@ -63,8 +71,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("I tuoi diritti", "Your rights"),
           body: t(
-            "Puoi chiedere di vedere, correggere, scaricare o cancellare i tuoi dati, limitarne l'uso o ritirare il consenso scrivendoci dalla pagina Contattaci o all'email indicata a fondo pagina. Puoi anche rivolgerti al Garante per la protezione dei dati personali.",
-            "You can ask to see, correct, download or delete your data, restrict its use or withdraw consent by writing to us from the Contact page or to the email in the footer. You can also contact your data protection authority."
+            `Puoi chiedere di vedere, correggere, scaricare o cancellare i tuoi dati, limitarne l'uso o ritirare il consenso scrivendoci dalla pagina Contattaci o a ${CONTACT_EMAIL}. Puoi anche rivolgerti al Garante per la protezione dei dati personali.`,
+            `You can ask to see, correct, download or delete your data, restrict its use or withdraw consent by writing to us from the Contact page or at ${CONTACT_EMAIL}. You can also contact your data protection authority.`
           ),
         },
         {

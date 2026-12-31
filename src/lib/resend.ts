@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
+import { CONTACT_EMAIL } from '@/config/company';
 
-export const OWNER_EMAIL = process.env.CONTACT_EMAIL || 'gabriele.forestieri0912@gmail.com';
+export const OWNER_EMAIL = process.env.CONTACT_EMAIL || CONTACT_EMAIL;
 
 let resend: Resend | null = null;
 

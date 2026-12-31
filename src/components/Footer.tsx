@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
 import Image from "next/image";
+import { COMPANY, CONTACT_EMAIL } from "../config/company";
 import { useLanguage } from "../context/LanguageContext";
 
 interface IconProps {
@@ -129,7 +130,10 @@ function Footer() {
             </nav>
           ))}
         </div>
-        <p className="mt-12 border-t hairline pt-6 text-sm">© {currentYear} Maxthenics</p>
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-1 border-t hairline pt-6 text-sm">
+          <p>© {currentYear} Maxthenics, {t("un servizio di", "a service of")} {COMPANY}</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block break-all py-1.5 transition-smooth hover:text-zinc-900 dark:hover:text-white">{CONTACT_EMAIL}</a>
+        </div>
       </div>
     </footer>
   );

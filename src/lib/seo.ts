@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PAYMENTS_ENABLED } from "@/config/beta";
+import { COMPANY, CONTACT_EMAIL } from "@/config/company";
 import { faqs } from "@/data/faq";
 import { programData, type ProgramDataItem } from "@/data/programs";
 
@@ -213,6 +214,8 @@ export function organizationJsonLd(): JsonLd {
     logo: { "@type": "ImageObject", url: DEFAULT_IMAGE, width: 1024, height: 1024 },
     image: DEFAULT_IMAGE,
     description: SITE_DESCRIPTION,
+    email: CONTACT_EMAIL,
+    parentOrganization: { "@type": "Organization", name: COMPANY },
     sameAs: [],
   };
 }
