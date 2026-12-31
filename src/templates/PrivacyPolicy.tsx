@@ -50,8 +50,8 @@ const PrivacyPolicyPage: React.FC = () => {
         {
           heading: t("Chi li riceve", "Who receives them"),
           body: t(
-            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), FormSubmit (messaggi dalla pagina Contattaci), Stripe (pagamenti: i dati della carta li vede solo Stripe), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
-            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), FormSubmit (messages from the Contact page), Stripe (payments: only Stripe sees your card details), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
+            "Usiamo fornitori esterni: Supabase (database e accesso), Vercel (hosting e statistiche), Plausible (statistiche), Resend (email), Stripe (pagamenti: i dati della carta li vede solo Stripe), Google (se accedi con Google) e un fornitore di modelli AI, che riceve i dati del generatore e i messaggi della chat per produrre la risposta. Alcuni possono trattare i dati fuori dall'Unione Europea. Non vendiamo i tuoi dati.",
+            "We use external providers: Supabase (database and sign-in), Vercel (hosting and analytics), Plausible (analytics), Resend (email), Stripe (payments: only Stripe sees your card details), Google (if you sign in with Google) and an AI model provider, which receives generator data and chat messages to produce the answer. Some may process data outside the European Union. We do not sell your data."
           ),
         },
         {

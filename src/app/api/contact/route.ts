@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server';
 import { CONTACT_EMAIL } from '@/config/company';
+import { OWNER_EMAIL, sendEmail } from '@/lib/resend';
+import { escHtml } from '@/lib/exportProgram';
 import { getClientId, isRateLimited } from '@/lib/rateLimiter';
 
-/**
- * Controlla il messaggio e prepara l'invio con FormSubmit. Lo spedisce il browser
- * (vedi Feedback.tsx): FormSubmit risponde 403 ai server di Vercel.
- */
 export async function POST(request: Request) {
   try {
     if (!isRateLimited(`contact_${getClientId(request)}`, 'contact').allowed) {
@@ -39,18 +37,28 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({
-      action: `https://formsubmit.co/ajax/${CONTACT_EMAIL}`,
-      fields: {
-        _subject: `[Maxthenics] ${subjectPulito}${nomePulito ? ` da ${nomePulito}` : ''}`,
-        _template: 'box',
-        Nome: nomePulito || 'Anonimo',
-        // FormSubmit usa `email` come indirizzo di risposta
-        ...(emailPulita ? { email: emailPulita } : {}),
-        Categoria: subjectPulito,
-        Messaggio: messaggioPulito,
-      },
-    });
+    try {
+      await sendEmail({
+        to: OWNER_EMAIL,
+        subject: `${subjectPulito}${nomePulito ? ` da ${nomePulito}` : ''}`,
+        html: `
+          <h2>Nuovo messaggio da Maxthenics</h2>
+          <p><strong>Nome:</strong> ${escHtml(nomePulito) || 'Anonimo'}</p>
+          <p><strong>Email:</strong> ${escHtml(emailPulita) || 'non fornita'}</p>
+          <p><strong>Oggetto:</strong> ${escHtml(subjectPulito)}</p>
+          <p><strong>Messaggio:</strong></p>
+          <p style="white-space:pre-wrap">${escHtml(messaggioPulito)}</p>
+        `,
+      });
+    } catch (emailError) {
+      console.error('Email send error:', emailError);
+      return NextResponse.json(
+        { error: `Invio non riuscito. Scrivici a ${CONTACT_EMAIL}.` },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Contact error:', error);
     return NextResponse.json(
