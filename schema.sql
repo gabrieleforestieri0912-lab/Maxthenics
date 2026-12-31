@@ -4,6 +4,7 @@
 -- ============================================
 
 -- Drop existing tables if they exist (in correct order due to foreign keys)
+DROP TABLE IF EXISTS agentcloud_links;
 DROP TABLE IF EXISTS chats;
 DROP TABLE IF EXISTS programs;
 DROP TABLE IF EXISTS users;
@@ -77,3 +78,7 @@ ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE programs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chats ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON users, programs, chats FROM anon, authenticated;
+
+-- ============================================
+-- Collegamento con AgentCloud: eseguire anche supabase-agentcloud.sql
+-- ============================================

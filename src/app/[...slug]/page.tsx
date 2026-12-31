@@ -21,6 +21,7 @@ const STATIC_SLUGS = [
   ["privacy"],
   ["terms"],
   ["recesso"],
+  ["connect", "agentcloud"],
   ["login"],
   ["register"],
   ["forgot-password"],

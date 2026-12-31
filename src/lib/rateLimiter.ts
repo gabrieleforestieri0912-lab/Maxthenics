@@ -30,6 +30,7 @@ export const RATE_LIMIT_CONFIG = {
   'chat/guest': { maxRequests: 20, windowMs: 60 * 60 * 1000 }, // 20 per hour
 
   contact: { maxRequests: 5, windowMs: 60 * 60 * 1000 }, // 5 per hour
+  agentcloud: { maxRequests: 10, windowMs: 60 * 1000 }, // 10 per minute
 
   // Default for other endpoints
   default: { maxRequests: 60, windowMs: 60 * 1000 }, // 60 per minute

@@ -4,12 +4,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Dumbbell, AlertCircle, Download, FileText, FileJson, Printer, Pencil, Trash2, Plus, Search, XCircle } from "lucide-react";
-import { downloadTxt, downloadJson, downloadPdf, downloadCsv, downloadWeeksTxt, downloadWeeksCsv, downloadWeeksPdf, downloadWeeksJson } from "../lib/exportProgram";
-import type { ProgramForExport, ExerciseExport } from "../lib/exportProgram";
+import { ChevronDown, Dumbbell, AlertCircle, Bot, Download, FileText, FileJson, Printer, Pencil, Trash2, Plus, Search, XCircle } from "lucide-react";
+import { exportToTxt, downloadTxt, downloadJson, downloadPdf, downloadCsv, downloadWeeksTxt, downloadWeeksCsv, downloadWeeksPdf, downloadWeeksJson } from "../lib/exportProgram";
+import type { ProgramForExport } from "../lib/exportProgram";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { safeJsonParse } from "../lib/safeJson";
+import AgentHandoffDialog from "../components/AgentHandoffDialog";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import SEO from "../components/SEO";
@@ -35,12 +36,16 @@ const MyWorkouts: React.FC = () => {
   const [viewMode] = useState<"grid" | "list">("grid");
   const [filterLevel, setFilterLevel] = useState<string | null>(null);
   const [lastEdited, setLastEdited] = useState<string | null>(null);
+  const [handoff, setHandoff] = useState<SavedProgram | null>(null);
+  const [agentCloudReady, setAgentCloudReady] = useState(false);
 
   useEffect(() => {
     const local: SavedProgram[] = safeJsonParse(localStorage.getItem("maxthenicsPrograms"), []);
 
     // Sessione via cookie httpOnly: basta sapere se l'utente è autenticato
     if (user) {
+      // Senza la tabella del collegamento il pulsante non compare
+      fetch("/api/agentcloud").then((res) => setAgentCloudReady(res.ok)).catch(() => {});
       fetch("/api/programs/user", { credentials: "include" })
         .then((res) => (res.ok ? res.json() : []))
         .then((serverPrograms: any[]) => {
@@ -147,34 +152,37 @@ const MyWorkouts: React.FC = () => {
     }
   };
 
-  const handleExport = (
-    format: "txt" | "json" | "pdf" | "csv" | "weeks-txt" | "weeks-csv" | "weeks-pdf" | "weeks-json",
-    program: SavedProgram
-  ) => {
-    setExportOpenId(null);
-    const flatExercises: ExerciseExport[] = (program.exercises || []).map((ex: any) => ({
+  const toExport = (program: SavedProgram): ProgramForExport => ({
+    _id: program.id,
+    title: program.title,
+    description: program.description,
+    level: program.level,
+    price: program.price,
+    exercises: (program.exercises || []).map((ex: any) => ({
       name: ex.exercise?.name || ex.name || t('Esercizio', 'Exercise'),
       sets: ex.sets ?? 3,
       reps: ex.reps ?? '10',
       rest: ex.rest ?? '60s',
       notes: ex.notes,
-    }));
+    })),
+    date: program.date,
+    daysPerWeek: program.daysPerWeek,
+    goals: program.goals,
+    equipment: program.equipment,
+    focus: program.focus,
+  });
+
+  const handleExport = (
+    format: "txt" | "json" | "pdf" | "csv" | "weeks-txt" | "weeks-csv" | "weeks-pdf" | "weeks-json",
+    program: SavedProgram
+  ) => {
+    setExportOpenId(null);
     const p: ProgramForExport = {
-      _id: program.id,
-      title: program.title,
-      description: program.description,
-      level: program.level,
-      price: program.price,
-      exercises: flatExercises,
-      date: program.date,
-      daysPerWeek: program.daysPerWeek,
-      goals: program.goals,
+      ...toExport(program),
       age: program.age,
       weight: program.weight,
       height: program.height,
       experience: program.experience,
-      equipment: program.equipment,
-      focus: program.focus,
       injury: program.injury,
     };
     if (format === "txt") downloadTxt(p);
@@ -237,6 +245,7 @@ const MyWorkouts: React.FC = () => {
   return (
     <>
       <SEO title={t("I Miei Allenamenti", "My Workouts")} />
+      {handoff && <AgentHandoffDialog title={handoff.title} text={exportToTxt(toExport(handoff))} onClose={() => setHandoff(null)} />}
 
       <div className="page-shell px-6 lg:px-8">
         {/* Background atmosphere */}
@@ -437,6 +446,15 @@ const MyWorkouts: React.FC = () => {
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
+                          {agentCloudReady && (
+                            <button
+                              onClick={() => setHandoff(p)}
+                              className="p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-900/5 dark:hover:bg-white/5 rounded-xl transition-smooth"
+                              title={t("Passa a un agente", "Hand to an agent")}
+                            >
+                              <Bot className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <div className="relative">
                             <button
                               onClick={() => setExportOpenId(isExportOpen ? null : p.id)}

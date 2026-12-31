@@ -8,6 +8,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import SEO from "../components/SEO";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import AgentCloudCard from "../components/AgentCloudCard";
 import PlanCard from "../components/PlanCard";
 import { programData } from "../data/programs";
 import { hasActivePlan, hasProgramAccess, roomAccessUntil } from "../lib/access";
@@ -173,6 +174,8 @@ const Dashboard: React.FC = () => {
             </div>
 
             <PlanCard name={tier} active={activePlan} />
+
+            <AgentCloudCard />
 
             <nav className="card p-6" aria-label={t("Account", "Account")}>
               <h2 className="mb-3 text-lg">{t("Account", "Account")}</h2>

@@ -27,6 +27,7 @@ import Welcome from '../templates/Welcome';
 import Dashboard from '../templates/Dashboard';
 import ForgotPassword from '../templates/ForgotPassword';
 import ResetPassword from '../templates/ResetPassword';
+import ConnectAgentCloud from '../templates/ConnectAgentCloud';
 import Withdrawal from '../templates/Withdrawal';
 import Success from '../templates/Success';
 import NotFound from '../templates/NotFound';
@@ -65,6 +66,7 @@ const AppContent: React.FC = () => {
           <Route path="/calisthenics-room" element={PAYMENTS_ENABLED ? <CalisthenicsRoom /> : <Navigate to="/programs" replace />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/connect/agentcloud" element={<ConnectAgentCloud />} />
           <Route path="/recesso" element={<Withdrawal />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/welcome" element={<Welcome />} />
